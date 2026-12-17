@@ -1,0 +1,248 @@
+package com.newrozsoft.salname.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.newrozsoft.salname.data.AppLanguage
+import com.newrozsoft.salname.data.AppLocalization
+import com.newrozsoft.salname.data.KurdishEventsProvider
+import com.newrozsoft.salname.model.EventCategory
+import com.newrozsoft.salname.model.KurdishEvent
+import com.newrozsoft.salname.ui.CalendarUiState
+import com.newrozsoft.salname.ui.components.KurdishSunLogo
+import com.newrozsoft.salname.ui.components.VectorEventsIcon
+
+@Composable
+fun EventsListScreen(
+    uiState: CalendarUiState,
+    modifier: Modifier = Modifier
+) {
+    val lang = uiState.currentLanguage
+    val digits = uiState.digitType
+
+    val screenTitle = when (lang) {
+        AppLanguage.KURMANJI -> "Bûyer û Cejnên Kurdistanê"
+        AppLanguage.SORANI -> "بۆنە و ڕووداوەکانی کوردستان"
+    }
+
+    val searchPlaceholder = when (lang) {
+        AppLanguage.KURMANJI -> "Lêgerîn di bûyeran de..."
+        AppLanguage.SORANI -> "گەڕان لە بۆنەکاندا..."
+    }
+
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedCategoryFilter by remember { mutableStateOf<EventCategory?>(null) }
+    var onlyHolidaysFilter by remember { mutableStateOf(false) }
+
+    val allEvents = KurdishEventsProvider.events
+
+    val filteredEvents = allEvents.filter { event ->
+        val title = AppLocalization.toLatinDigits(if (lang == AppLanguage.SORANI) event.titleSorani else event.titleKurmanji)
+        val desc = AppLocalization.toLatinDigits(if (lang == AppLanguage.SORANI) event.descriptionSorani else event.descriptionKurmanji)
+
+        val matchesSearch = searchQuery.isBlank() || title.contains(searchQuery, ignoreCase = true) || desc.contains(searchQuery, ignoreCase = true)
+        val matchesCategory = selectedCategoryFilter == null || event.category == selectedCategoryFilter
+        val matchesHoliday = !onlyHolidaysFilter || event.isHoliday
+
+        matchesSearch && matchesCategory && matchesHoliday
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            VectorEventsIcon(
+                modifier = Modifier.size(26.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = screenTitle,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Search Bar
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            placeholder = { Text(searchPlaceholder) },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Category Filter Chips
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            item {
+                FilterChip(
+                    selected = selectedCategoryFilter == null && !onlyHolidaysFilter,
+                    onClick = {
+                        selectedCategoryFilter = null
+                        onlyHolidaysFilter = false
+                    },
+                    label = { Text(if (lang == AppLanguage.SORANI) "همه" else "Hemû") },
+                    shape = RoundedCornerShape(20.dp)
+                )
+            }
+            item {
+                FilterChip(
+                    selected = onlyHolidaysFilter,
+                    onClick = {
+                        onlyHolidaysFilter = !onlyHolidaysFilter
+                        selectedCategoryFilter = null
+                    },
+                    label = { Text(if (lang == AppLanguage.SORANI) "تعطیلات رسمی" else "Cejn / Pşû") },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.error,
+                        selectedLabelColor = Color.White
+                    )
+                )
+            }
+            item {
+                FilterChip(
+                    selected = selectedCategoryFilter == EventCategory.KURDISH,
+                    onClick = {
+                        selectedCategoryFilter = if (selectedCategoryFilter == EventCategory.KURDISH) null else EventCategory.KURDISH
+                        onlyHolidaysFilter = false
+                    },
+                    label = { Text(if (lang == AppLanguage.SORANI) "کردی" else "Kurdî") },
+                    shape = RoundedCornerShape(20.dp)
+                )
+            }
+            item {
+                FilterChip(
+                    selected = selectedCategoryFilter == EventCategory.HISTORICAL,
+                    onClick = {
+                        selectedCategoryFilter = if (selectedCategoryFilter == EventCategory.HISTORICAL) null else EventCategory.HISTORICAL
+                        onlyHolidaysFilter = false
+                    },
+                    label = { Text(if (lang == AppLanguage.SORANI) "تاریخی" else "Dîrokî") },
+                    shape = RoundedCornerShape(20.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Events List
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(filteredEvents) { event ->
+                EventCard(event = event, uiState = uiState)
+            }
+        }
+    }
+}
+
+@Composable
+fun EventCard(event: KurdishEvent, uiState: CalendarUiState) {
+    val lang = uiState.currentLanguage
+    val digits = uiState.digitType
+
+    val monthName = AppLocalization.getKurdishMonthName(event.month, lang)
+    val formattedDay = AppLocalization.formatNumber(event.day, digits)
+    val title = AppLocalization.toLatinDigits(if (lang == AppLanguage.SORANI) event.titleSorani else event.titleKurmanji)
+    val desc = AppLocalization.toLatinDigits(if (lang == AppLanguage.SORANI) event.descriptionSorani else event.descriptionKurmanji)
+
+    val holidayLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Bêhnvedan"
+        AppLanguage.SORANI -> "پشوو"
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(2.dp, shape = RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    KurdishSunLogo(modifier = Modifier.size(18.dp), sunColor = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "$formattedDay $monthName",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                if (event.isHoliday) {
+                    SuggestionChip(
+                        onClick = {},
+                        label = { Text(holidayLabel, fontSize = 11.sp, color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            if (desc.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = desc,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
