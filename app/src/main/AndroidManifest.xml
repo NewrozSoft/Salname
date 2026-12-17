@@ -27,7 +27,7 @@
         <receiver
             android:name=".widget.SalnameWidgetProvider"
             android:exported="true"
-            android:label="Salnama Kurdî Widget">
+            android:label="Salnameya Kurdî Widget">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

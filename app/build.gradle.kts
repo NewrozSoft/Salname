@@ -1,16 +1,16 @@
-plugins {
+﻿plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
-    namespace = "com.newrozsoft.salname"
+    namespace = "com.newrozSoft.rojhejmer"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.newrozsoft.salname"
+        applicationId = "com.newrozSoft.rojhejmer"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
