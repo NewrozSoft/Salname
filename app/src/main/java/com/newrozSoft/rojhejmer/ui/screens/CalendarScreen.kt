@@ -1,19 +1,10 @@
 package com.newrozSoft.rojhejmer.ui.screens
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +21,10 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,11 +49,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,7 +64,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -103,6 +102,7 @@ import com.newrozSoft.rojhejmer.ui.components.VectorGoToDateIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorRefreshIcon
 import com.newrozSoft.rojhejmer.ui.theme.SalnameDarkSection
 import com.newrozSoft.rojhejmer.ui.theme.SalnameLightSection
+import kotlin.math.abs
 
 @Composable
 fun CalendarScreen(
@@ -167,7 +167,11 @@ fun CalendarScreen(
         ) {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = lerp(
+                    MaterialTheme.colorScheme.surfaceContainerLow,
+                    Color.White,
+                    0.08f
+                ),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -231,8 +235,7 @@ fun CalendarScreen(
                     // Swipeable & Animated Month Days Grid
                     SwipeableMonthGrid(
                         uiState = uiState,
-                        onNextMonth = { viewModel.nextMonth() },
-                        onPreviousMonth = { viewModel.previousMonth() },
+                        onMonthSelected = { year, month -> viewModel.setDisplayedMonth(year, month) },
                         onDayClick = { fullDate -> viewModel.selectDate(fullDate) }
                     )
                 }
@@ -471,99 +474,100 @@ fun WeekdayHeader(uiState: CalendarUiState) {
 @Composable
 fun SwipeableMonthGrid(
     uiState: CalendarUiState,
-    onNextMonth: () -> Unit,
-    onPreviousMonth: () -> Unit,
+    onMonthSelected: (Int, Int) -> Unit,
     onDayClick: (FullCalendarDate) -> Unit
 ) {
-    val isRtl = uiState.currentLanguage.isRtl
-    val currentOnNextMonth by rememberUpdatedState(onNextMonth)
-    val currentOnPreviousMonth by rememberUpdatedState(onPreviousMonth)
+    val activeCalendar = uiState.activeCalendar
+    val today = uiState.todayDate
+    val todayYear = when (activeCalendar) {
+        ActiveCalendarType.KURDISH -> today.kurdishDate.year
+        ActiveCalendarType.PERSIAN -> today.persianDate.year
+        ActiveCalendarType.GREGORIAN -> today.gregorianDate.year
+    }
+    val todayMonth = when (activeCalendar) {
+        ActiveCalendarType.KURDISH -> today.kurdishDate.month
+        ActiveCalendarType.PERSIAN -> today.persianDate.month
+        ActiveCalendarType.GREGORIAN -> today.gregorianDate.month
+    }
+    val todayMonthIndex = todayYear * 12 + (todayMonth - 1)
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .pointerInput(isRtl) {
-                val swipeThreshold = 56.dp.toPx()
-                var totalDrag = 0f
+    val pageCount = 2400 // ±100 years around today
+    val centerPage = pageCount / 2
 
-                detectHorizontalDragGestures(
-                    onDragStart = { totalDrag = 0f },
-                    onHorizontalDrag = { change, dragAmount ->
-                        change.consume()
-                        totalDrag += dragAmount
-                    },
-                    onDragEnd = {
-                        val drag = totalDrag
-                        totalDrag = 0f
-                        when {
-                            drag <= -swipeThreshold -> {
-                                if (isRtl) currentOnPreviousMonth() else currentOnNextMonth()
-                            }
-                            drag >= swipeThreshold -> {
-                                if (isRtl) currentOnNextMonth() else currentOnPreviousMonth()
-                            }
-                        }
-                    },
-                    onDragCancel = { totalDrag = 0f }
+    fun pageForMonth(year: Int, month: Int): Int {
+        val targetIndex = year * 12 + (month - 1)
+        return (centerPage + targetIndex - todayMonthIndex).coerceIn(0, pageCount - 1)
+    }
+
+    fun monthForPage(page: Int): Pair<Int, Int> {
+        val monthIndex = todayMonthIndex + (page - centerPage)
+        val year = Math.floorDiv(monthIndex, 12)
+        val month = Math.floorMod(monthIndex, 12) + 1
+        return year to month
+    }
+
+    val targetPage = pageForMonth(uiState.displayedYear, uiState.displayedMonth)
+
+    // Recreate the pager state when the active calendar changes so the
+    // displayed month stays aligned with the selected calendar.
+    val pagerState = key(activeCalendar) {
+        rememberPagerState(initialPage = targetPage, pageCount = { pageCount })
+    }
+
+    val currentOnMonthSelected by rememberUpdatedState(onMonthSelected)
+
+    // Keep the pager in sync when month/year changes from buttons or "go to date".
+    LaunchedEffect(pagerState, targetPage) {
+        if (pagerState.currentPage != targetPage) {
+            pagerState.animateScrollToPage(
+                page = targetPage,
+                animationSpec = spring(
+                    dampingRatio = 0.85f,
+                    stiffness = 1800f
                 )
-            }
-    ) {
-        AnimatedContent(
-            targetState = Triple(uiState.activeCalendar, uiState.displayedYear, uiState.displayedMonth),
-            transitionSpec = {
-                val monthDelta = if (initialState.first == targetState.first) {
-                    (targetState.second * 12 + targetState.third) -
-                        (initialState.second * 12 + initialState.third)
-                } else {
-                    0
-                }
-
-                val enterTransition = when {
-                    monthDelta > 0 -> if (isRtl) {
-                        slideInHorizontally(animationSpec = tween(340)) { -it } + fadeIn(tween(240))
-                    } else {
-                        slideInHorizontally(animationSpec = tween(340)) { it } + fadeIn(tween(240))
-                    }
-                    monthDelta < 0 -> if (isRtl) {
-                        slideInHorizontally(animationSpec = tween(340)) { it } + fadeIn(tween(240))
-                    } else {
-                        slideInHorizontally(animationSpec = tween(340)) { -it } + fadeIn(tween(240))
-                    }
-                    else -> fadeIn(tween(220)) + scaleIn(
-                        initialScale = 0.96f,
-                        animationSpec = tween(220)
-                    )
-                }
-
-                val exitTransition = when {
-                    monthDelta > 0 -> if (isRtl) {
-                        slideOutHorizontally(animationSpec = tween(340)) { it } + fadeOut(tween(180))
-                    } else {
-                        slideOutHorizontally(animationSpec = tween(340)) { -it } + fadeOut(tween(180))
-                    }
-                    monthDelta < 0 -> if (isRtl) {
-                        slideOutHorizontally(animationSpec = tween(340)) { -it } + fadeOut(tween(180))
-                    } else {
-                        slideOutHorizontally(animationSpec = tween(340)) { it } + fadeOut(tween(180))
-                    }
-                    else -> fadeOut(tween(150))
-                }
-
-                (enterTransition togetherWith exitTransition).using(SizeTransform(clip = false))
-            },
-            label = "MonthGridTransition"
-        ) { (activeCal, targetYear, targetMonth) ->
-            MonthGrid(
-                activeCalendar = activeCal,
-                displayedYear = targetYear,
-                displayedMonth = targetMonth,
-                todayDate = uiState.todayDate,
-                selectedDate = uiState.selectedDate,
-                uiState = uiState,
-                userNotes = uiState.userNotes,
-                onDayClick = onDayClick
             )
         }
+    }
+
+    // Reflect the settled page back into the ViewModel.
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            val (year, month) = monthForPage(page)
+            currentOnMonthSelected(year, month)
+        }
+    }
+
+    HorizontalPager(
+        state = pagerState,
+        modifier = Modifier.fillMaxWidth(),
+        flingBehavior = PagerDefaults.flingBehavior(
+            state = pagerState,
+            pagerSnapDistance = PagerSnapDistance.atMost(1),
+            snapAnimationSpec = spring(
+                dampingRatio = 0.85f,
+                stiffness = 2000f
+            )
+        )
+    ) { page ->
+        val (year, month) = monthForPage(page)
+        MonthGrid(
+            activeCalendar = activeCalendar,
+            displayedYear = year,
+            displayedMonth = month,
+            todayDate = today,
+            selectedDate = uiState.selectedDate,
+            uiState = uiState,
+            userNotes = uiState.userNotes,
+            onDayClick = onDayClick,
+            modifier = Modifier.graphicsLayer {
+                val offset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                val absOffset = abs(offset).coerceIn(0f, 1f)
+                alpha = 1f - absOffset * 0.15f
+                val scale = 1f - absOffset * 0.02f
+                scaleX = scale
+                scaleY = scale
+            }
+        )
     }
 }
 
@@ -576,7 +580,8 @@ fun MonthGrid(
     selectedDate: FullCalendarDate,
     uiState: CalendarUiState,
     userNotes: List<UserNote>,
-    onDayClick: (FullCalendarDate) -> Unit
+    onDayClick: (FullCalendarDate) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val firstDayOfMonthFullDate = when (activeCalendar) {
         ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(displayedYear, displayedMonth, 1)
@@ -594,7 +599,7 @@ fun MonthGrid(
     val totalCells = startDayOfWeek + totalDaysInMonth
     val rows = (totalCells + 6) / 7
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         for (r in 0 until rows) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 for (c in 0 until 7) {

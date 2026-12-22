@@ -266,6 +266,13 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
+    fun setDisplayedMonth(year: Int, month: Int) {
+        val state = _uiState.value
+        if (state.displayedYear != year || state.displayedMonth != month) {
+            _uiState.value = state.copy(displayedYear = year, displayedMonth = month)
+        }
+    }
+
     fun previousMonth() {
         var year = _uiState.value.displayedYear
         var month = _uiState.value.displayedMonth - 1
