@@ -7,6 +7,7 @@ import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.DiDirokeDeIroProvider
 import com.newrozSoft.rojhejmer.data.KurdishEventsProvider
 import com.newrozSoft.rojhejmer.data.PreferencesManager
+import com.newrozSoft.rojhejmer.data.WidgetTextSize
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.model.DigitType
 import com.newrozSoft.rojhejmer.model.FullCalendarDate
@@ -47,6 +48,7 @@ data class CalendarUiState(
     val widgetShowHistory: Boolean = true,
     val widgetPrimaryCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
     val widgetTransparency: Int = 20,
+    val widgetTextSize: WidgetTextSize = WidgetTextSize.MEDIUM,
     // Notification Bar settings
     val notificationEnabled: Boolean = true,
     val notificationShowEvent: Boolean = true,
@@ -112,6 +114,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             widgetShowHistory = prefsManager.isWidgetShowHistory,
             widgetPrimaryCalendar = prefsManager.widgetPrimaryCalendar,
             widgetTransparency = prefsManager.widgetTransparency,
+            widgetTextSize = prefsManager.widgetTextSize,
             notificationEnabled = prefsManager.isNotificationEnabled,
             notificationShowEvent = prefsManager.isNotificationShowEvent,
             notificationPrimaryCalendar = prefsManager.notificationPrimaryCalendar,
@@ -181,18 +184,21 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         showEvent: Boolean,
         showHistory: Boolean,
         primaryCalendar: ActiveCalendarType,
-        transparency: Int
+        transparency: Int,
+        textSize: WidgetTextSize
     ) {
         prefsManager.isWidgetShowEvent = showEvent
         prefsManager.isWidgetShowHistory = showHistory
         prefsManager.widgetPrimaryCalendar = primaryCalendar
         prefsManager.widgetTransparency = transparency
+        prefsManager.widgetTextSize = textSize
 
         _uiState.value = _uiState.value.copy(
             widgetShowEvent = showEvent,
             widgetShowHistory = showHistory,
             widgetPrimaryCalendar = primaryCalendar,
-            widgetTransparency = transparency
+            widgetTransparency = transparency,
+            widgetTextSize = textSize
         )
 
         SalnameWidgetProvider.updateAllWidgets(getApplication())

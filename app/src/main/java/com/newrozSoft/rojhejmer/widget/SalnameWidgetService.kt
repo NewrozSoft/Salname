@@ -2,6 +2,7 @@ package com.newrozSoft.rojhejmer.widget
 
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.newrozSoft.rojhejmer.R
@@ -21,6 +22,7 @@ class SalnameHistoryWidgetFactory(
 ) : RemoteViewsService.RemoteViewsFactory {
 
     private var historyList: List<String> = emptyList()
+    private var textScale: Float = PreferencesManager(context).widgetTextSize.scale
 
     override fun onCreate() {
         loadData()
@@ -32,6 +34,7 @@ class SalnameHistoryWidgetFactory(
 
     private fun loadData() {
         val prefs = PreferencesManager(context)
+        textScale = prefs.widgetTextSize.scale
         if (!prefs.isWidgetShowHistory) {
             historyList = emptyList()
             return
@@ -63,6 +66,7 @@ class SalnameHistoryWidgetFactory(
 
         val views = RemoteViews(context.packageName, R.layout.widget_history_item)
         views.setTextViewText(R.id.widget_item_text, historyList[position])
+        views.setTextViewTextSize(R.id.widget_item_text, TypedValue.COMPLEX_UNIT_SP, 11.5f * textScale)
 
         val fillInIntent = Intent()
         views.setOnClickFillInIntent(R.id.widget_item_text, fillInIntent)

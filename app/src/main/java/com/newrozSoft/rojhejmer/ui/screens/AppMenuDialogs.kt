@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -44,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.AppLocalization
+import com.newrozSoft.rojhejmer.data.WidgetTextSize
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 import com.newrozSoft.rojhejmer.ui.theme.previewColors
@@ -266,7 +269,14 @@ fun WidgetSettingsDialog(
     showHistory: Boolean,
     primaryCalendar: ActiveCalendarType,
     transparency: Int,
-    onSave: (showEvent: Boolean, showHistory: Boolean, primaryCalendar: ActiveCalendarType, transparency: Int) -> Unit,
+    textSize: WidgetTextSize,
+    onSave: (
+        showEvent: Boolean,
+        showHistory: Boolean,
+        primaryCalendar: ActiveCalendarType,
+        transparency: Int,
+        textSize: WidgetTextSize
+    ) -> Unit,
     onDismiss: () -> Unit
 ) {
     val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -274,6 +284,7 @@ fun WidgetSettingsDialog(
     var localShowHistory by remember { mutableStateOf(showHistory) }
     var localPrimaryCalendar by remember { mutableStateOf(primaryCalendar) }
     var localTransparency by remember { mutableFloatStateOf(transparency.toFloat()) }
+    var localTextSize by remember { mutableStateOf(textSize) }
 
     val title = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Rêkxistina Wîcetan"
@@ -304,6 +315,34 @@ fun WidgetSettingsDialog(
         AppLanguage.SORANI -> "ترنسپرنتی (شفافیت) پس زمینه"
         AppLanguage.PERSIAN -> "شفافیت پس‌زمینه"
         AppLanguage.TURKISH -> "Arka plan şeffaflığı"
+    }
+    val sectionTextSize = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Mezinahiya nivîsê"
+        AppLanguage.SORANI -> "قەبارەی نووسین"
+        AppLanguage.PERSIAN -> "اندازه متن"
+        AppLanguage.TURKISH -> "Metin boyutu"
+    }
+    val textSizeLabel: (WidgetTextSize) -> String = { size ->
+        when (size) {
+            WidgetTextSize.SMALL -> when (currentLanguage) {
+                AppLanguage.KURMANJI -> "Biçûk"
+                AppLanguage.SORANI -> "بچووک"
+                AppLanguage.PERSIAN -> "کوچک"
+                AppLanguage.TURKISH -> "Küçük"
+            }
+            WidgetTextSize.MEDIUM -> when (currentLanguage) {
+                AppLanguage.KURMANJI -> "Navîn"
+                AppLanguage.SORANI -> "ناوەند"
+                AppLanguage.PERSIAN -> "متوسط"
+                AppLanguage.TURKISH -> "Orta"
+            }
+            WidgetTextSize.LARGE -> when (currentLanguage) {
+                AppLanguage.KURMANJI -> "Mezin"
+                AppLanguage.SORANI -> "گەورە"
+                AppLanguage.PERSIAN -> "بزرگ"
+                AppLanguage.TURKISH -> "Büyük"
+            }
+        }
     }
     val saveLabel = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Têkildar Bike"
@@ -400,6 +439,43 @@ fun WidgetSettingsDialog(
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
+                    Text(
+                        text = sectionTextSize,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        WidgetTextSize.entries.forEach { size ->
+                            val isSelected = localTextSize == size
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { localTextSize = size },
+                                label = {
+                                    Text(
+                                        text = textSizeLabel(size),
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -434,7 +510,8 @@ fun WidgetSettingsDialog(
                             localShowEvent,
                             localShowHistory,
                             localPrimaryCalendar,
-                            localTransparency.roundToInt()
+                            localTransparency.roundToInt(),
+                            localTextSize
                         )
                         onDismiss()
                     }

@@ -365,8 +365,9 @@ fun MainAppScreen(
                                 showHistory = uiState.widgetShowHistory,
                                 primaryCalendar = uiState.widgetPrimaryCalendar,
                                 transparency = uiState.widgetTransparency,
-                                onSave = { ev, hist, pri, trans ->
-                                    viewModel.updateWidgetSettings(ev, hist, pri, trans)
+                                textSize = uiState.widgetTextSize,
+                                onSave = { ev, hist, pri, trans, size ->
+                                    viewModel.updateWidgetSettings(ev, hist, pri, trans, size)
                                 },
                                 onDismiss = { showWidgetSettingsDialog = false }
                             )

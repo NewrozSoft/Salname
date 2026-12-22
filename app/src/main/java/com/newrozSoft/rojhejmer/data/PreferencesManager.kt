@@ -12,6 +12,12 @@ enum class AppLanguage(val code: String, val nativeName: String, val isRtl: Bool
     TURKISH("tr", "Türkçe", false)
 }
 
+enum class WidgetTextSize(val scale: Float) {
+    SMALL(0.85f),
+    MEDIUM(1.0f),
+    LARGE(1.2f)
+}
+
 class PreferencesManager(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("salname_prefs", Context.MODE_PRIVATE)
@@ -28,6 +34,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_WIDGET_SHOW_HISTORY = "key_widget_show_history"
         private const val KEY_WIDGET_PRIMARY_CALENDAR = "key_widget_primary_calendar"
         private const val KEY_WIDGET_TRANSPARENCY = "key_widget_transparency"
+        private const val KEY_WIDGET_TEXT_SIZE = "key_widget_text_size"
 
         // Notification Bar Settings
         private const val KEY_NOTIF_ENABLED = "key_notif_enabled"
@@ -105,6 +112,15 @@ class PreferencesManager(context: Context) {
         get() = prefs.getInt(KEY_WIDGET_TRANSPARENCY, 20)
         set(value) {
             prefs.edit().putInt(KEY_WIDGET_TRANSPARENCY, value.coerceIn(0, 100)).apply()
+        }
+
+    var widgetTextSize: WidgetTextSize
+        get() {
+            val name = prefs.getString(KEY_WIDGET_TEXT_SIZE, WidgetTextSize.MEDIUM.name) ?: WidgetTextSize.MEDIUM.name
+            return WidgetTextSize.entries.firstOrNull { it.name == name } ?: WidgetTextSize.MEDIUM
+        }
+        set(value) {
+            prefs.edit().putString(KEY_WIDGET_TEXT_SIZE, value.name).apply()
         }
 
     // --- Notification Preferences ---

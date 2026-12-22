@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.newrozSoft.rojhejmer.MainActivity
@@ -104,6 +105,13 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_day_name, dowName)
             views.setTextViewText(R.id.widget_kurdish_date, mainDateText)
             views.setTextViewText(R.id.widget_secondary_dates, secondaryText)
+
+            // Apply selected widget text size
+            val textScale = prefs.widgetTextSize.scale
+            views.setTextViewTextSize(R.id.widget_day_name, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
+            views.setTextViewTextSize(R.id.widget_kurdish_date, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
+            views.setTextViewTextSize(R.id.widget_secondary_dates, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
+            views.setTextViewTextSize(R.id.widget_event_text, TypedValue.COMPLEX_UNIT_SP, 12f * textScale)
 
             // Daily Event
             if (prefs.isWidgetShowEvent) {
