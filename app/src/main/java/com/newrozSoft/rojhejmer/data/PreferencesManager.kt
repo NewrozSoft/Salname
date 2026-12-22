@@ -80,7 +80,7 @@ class PreferencesManager(context: Context) {
         }
 
     var isDarkTheme: Boolean
-        get() = prefs.getBoolean(KEY_DARK_THEME, false)
+        get() = prefs.getBoolean(KEY_DARK_THEME, true)
         set(value) {
             prefs.edit().putBoolean(KEY_DARK_THEME, value).apply()
         }
@@ -141,7 +141,7 @@ class PreferencesManager(context: Context) {
         }
 
     var isNotificationShowEvent: Boolean
-        get() = prefs.getBoolean(KEY_NOTIF_SHOW_EVENT, true)
+        get() = prefs.getBoolean(KEY_NOTIF_SHOW_EVENT, false)
         set(value) {
             prefs.edit().putBoolean(KEY_NOTIF_SHOW_EVENT, value).apply()
         }
@@ -162,7 +162,7 @@ class PreferencesManager(context: Context) {
         }
 
     var isNotificationShowPersian: Boolean
-        get() = prefs.getBoolean(KEY_NOTIF_SHOW_PERSIAN, true)
+        get() = prefs.getBoolean(KEY_NOTIF_SHOW_PERSIAN, false)
         set(value) {
             prefs.edit().putBoolean(KEY_NOTIF_SHOW_PERSIAN, value).apply()
         }
@@ -174,7 +174,7 @@ class PreferencesManager(context: Context) {
         }
 
     var isNotificationShowHijri: Boolean
-        get() = prefs.getBoolean(KEY_NOTIF_SHOW_HIJRI, true)
+        get() = prefs.getBoolean(KEY_NOTIF_SHOW_HIJRI, false)
         set(value) {
             prefs.edit().putBoolean(KEY_NOTIF_SHOW_HIJRI, value).apply()
         }
@@ -182,7 +182,7 @@ class PreferencesManager(context: Context) {
     // --- Prayer Times Preferences ---
 
     var isPrayerTimesEnabled: Boolean
-        get() = prefs.getBoolean(KEY_PRAYER_ENABLED, true)
+        get() = prefs.getBoolean(KEY_PRAYER_ENABLED, false)
         set(value) {
             prefs.edit().putBoolean(KEY_PRAYER_ENABLED, value).apply()
         }

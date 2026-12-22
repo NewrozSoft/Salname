@@ -96,22 +96,57 @@ fun AppDrawerContent(
         AppLanguage.TURKISH -> "Hakkında"
     }
     val menuLanguageLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Rêkxistina Ziman"
-        AppLanguage.SORANI -> "ڕێکخستنی زمان"
-        AppLanguage.PERSIAN -> "تنظیمات زبان"
-        AppLanguage.TURKISH -> "Dil Ayarları"
+        AppLanguage.KURMANJI -> "Ziman"
+        AppLanguage.SORANI -> "زمان"
+        AppLanguage.PERSIAN -> "زبان"
+        AppLanguage.TURKISH -> "Dil"
+    }
+    val menuWidgetLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Wîcet"
+        AppLanguage.SORANI -> "ویجت"
+        AppLanguage.PERSIAN -> "ویجت"
+        AppLanguage.TURKISH -> "Widget"
+    }
+    val menuWidgetSubtitle = when (lang) {
+        AppLanguage.KURMANJI -> "Bûyer · Dîrok · Paşxan"
+        AppLanguage.SORANI -> "بۆنەی ڕۆژ · مێژوو · شفافیت"
+        AppLanguage.PERSIAN -> "رویداد روز · تاریخ · شفافیت"
+        AppLanguage.TURKISH -> "Günün Etkinliği · Tarih · Şeffaflık"
+    }
+    val menuNotifLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Agahdarî"
+        AppLanguage.SORANI -> "ئاگاداری"
+        AppLanguage.PERSIAN -> "اعلان‌ها"
+        AppLanguage.TURKISH -> "Bildirimler"
+    }
+    val menuNotifSubtitle = when (lang) {
+        AppLanguage.KURMANJI -> "Bûyer û Cureyên Salnamyê"
+        AppLanguage.SORANI -> "بۆنەی ڕۆژ · نوع و اولویت تقویم"
+        AppLanguage.PERSIAN -> "رویداد روز · اولویت تقویم"
+        AppLanguage.TURKISH -> "Günün Etkinliği · Takvim Önceliği"
+    }
+    val menuPrayerLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Demên nimêjê"
+        AppLanguage.SORANI -> "کاتی نوێژەکان"
+        AppLanguage.PERSIAN -> "اوقات شرعی"
+        AppLanguage.TURKISH -> "Ezan Vakitleri"
+    }
+    val menuPrayerSubtitle = when (lang) {
+        AppLanguage.KURMANJI -> "Demên nimêjê yên bajarê te · GPS"
+        AppLanguage.SORANI -> "کاتەکانی نوێژ · GPS"
+        AppLanguage.PERSIAN -> "اوقات شرعی شهر شما · GPS"
+        AppLanguage.TURKISH -> "Ezan vakitleri · GPS"
     }
     val menuThemeLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Rêkxistina Temayê"
-        AppLanguage.SORANI -> "ڕێکخستنی تم و ڕووبەنگ"
-        AppLanguage.PERSIAN -> "تنظیمات پوسته"
-        AppLanguage.TURKISH -> "Tema Ayarları"
+        AppLanguage.KURMANJI -> "Têma"
+        AppLanguage.SORANI -> "تەم"
+        AppLanguage.PERSIAN -> "تم"
+        AppLanguage.TURKISH -> "Tema"
     }
-
     val seasonName = when (themeMode) {
         AppThemeMode.SPRING -> when (lang) {
             AppLanguage.KURMANJI, AppLanguage.TURKISH -> "Bahar 🌸"
-            AppLanguage.SORANI -> "بەهار 🌸"
+            AppLanguage.SORANI -> "بهار 🌸"
             AppLanguage.PERSIAN -> "بهار 🌸"
         }
         AppThemeMode.SUMMER -> when (lang) {
@@ -134,41 +169,10 @@ fun AppDrawerContent(
         }
     }
     val menuThemeSubtitle = seasonName
-    val menuWidgetLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Rêkxistina Wîcetan"
-        AppLanguage.SORANI -> "ڕێکخستنی ویجت"
-        AppLanguage.PERSIAN -> "تنظیمات ویجت"
-        AppLanguage.TURKISH -> "Widget Ayarları"
-    }
-    val menuWidgetSubtitle = when (lang) {
-        AppLanguage.KURMANJI -> "Bûyer · Dîrok · Paşxan"
-        AppLanguage.SORANI -> "بۆنەی ڕۆژ · مێژوو · شفافیت"
-        AppLanguage.PERSIAN -> "رویداد روز · تاریخ · شفافیت"
-        AppLanguage.TURKISH -> "Günün Etkinliği · Tarih · Şeffaflık"
-    }
-    val menuNotifLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Agahdarî"
-        AppLanguage.SORANI -> "ڕێکخستنی ناتیفیکیشن بار"
-        AppLanguage.PERSIAN -> "تنظیمات اعلان‌ها"
-        AppLanguage.TURKISH -> "Bildirim Ayarları"
-    }
-    val menuNotifSubtitle = when (lang) {
-        AppLanguage.KURMANJI -> "Bûyer û Cureyên Salnamyê"
-        AppLanguage.SORANI -> "بۆنەی ڕۆژ · نوع و اولویت تقویم"
-        AppLanguage.PERSIAN -> "رویداد روز · اولویت تقویم"
-        AppLanguage.TURKISH -> "Günün Etkinliği · Takvim Önceliği"
-    }
-    val menuPrayerLabel = AppLocalization.getPrayerSettingsTitle(lang)
-    val menuPrayerSubtitle = when (lang) {
-        AppLanguage.KURMANJI -> "Hesabkirina Ahl el-Sunne · GPS"
-        AppLanguage.SORANI -> "میتۆدی ئەژمارکردنی ئەهل سوننەت · GPS"
-        AppLanguage.PERSIAN -> "روش محاسباتی اهل سنت · GPS"
-        AppLanguage.TURKISH -> "Sünni Hesaplama Metodu · GPS"
-    }
     val menuConverterLabel = when (lang) {
         AppLanguage.KURMANJI -> "Guhervana dîrokê"
-        AppLanguage.SORANI -> "بەروار گۆڕینەر"
-        AppLanguage.PERSIAN -> "تبدیل تاریخ"
+        AppLanguage.SORANI -> "گۆڕینی بەروار"
+        AppLanguage.PERSIAN -> "مبدل تاریخ"
         AppLanguage.TURKISH -> "Tarih Dönüştürücü"
     }
     val menuConverterSubtitle = when (lang) {
@@ -177,15 +181,9 @@ fun AppDrawerContent(
         AppLanguage.PERSIAN -> "میلادی · شمسی · قمری"
         AppLanguage.TURKISH -> "Miladi · Şemsi · Hicri"
     }
-    val menuAboutLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Der barê Salnameya Kurdî"
-        AppLanguage.SORANI -> "دەربارەی ڕۆژژمێری کوردی"
-        AppLanguage.PERSIAN -> "درباره سالنامه کردی"
-        AppLanguage.TURKISH -> "Kürtçe Takvim Hakkında"
-    }
     val menuCompassLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Kompas"
-        AppLanguage.SORANI -> "قیبلەنما"
+        AppLanguage.KURMANJI -> "Rûgehnas"
+        AppLanguage.SORANI -> "ڕووگەناس"
         AppLanguage.PERSIAN -> "قبله‌نما"
         AppLanguage.TURKISH -> "Pusula"
     }
@@ -194,6 +192,12 @@ fun AppDrawerContent(
         AppLanguage.SORANI -> "ئاراستەی باکوور"
         AppLanguage.PERSIAN -> "جهت شمال"
         AppLanguage.TURKISH -> "Kuzey Yönü"
+    }
+    val menuAboutLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Derbare"
+        AppLanguage.SORANI -> "دەربارە"
+        AppLanguage.PERSIAN -> "درباره"
+        AppLanguage.TURKISH -> "Hakkında"
     }
 
     ModalDrawerSheet(

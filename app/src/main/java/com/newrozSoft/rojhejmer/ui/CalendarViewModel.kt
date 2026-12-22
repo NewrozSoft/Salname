@@ -40,7 +40,7 @@ enum class AppNavigationTab {
 data class CalendarUiState(
     val currentLanguage: AppLanguage = AppLanguage.SORANI,
     val isOnboardingCompleted: Boolean = false,
-    val isDarkTheme: Boolean = false,
+    val isDarkTheme: Boolean = true,
     val themeMode: AppThemeMode = AppThemeMode.SPRING,
     val selectedTab: AppNavigationTab = AppNavigationTab.CALENDAR,
     val activeCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
@@ -58,12 +58,12 @@ data class CalendarUiState(
     val widgetTextSize: WidgetTextSize = WidgetTextSize.MEDIUM,
     // Notification Bar settings
     val notificationEnabled: Boolean = true,
-    val notificationShowEvent: Boolean = true,
+    val notificationShowEvent: Boolean = false,
     val notificationPrimaryCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
     val notificationShowKurdish: Boolean = true,
-    val notificationShowPersian: Boolean = true,
+    val notificationShowPersian: Boolean = false,
     val notificationShowGregorian: Boolean = true,
-    val notificationShowHijri: Boolean = true,
+    val notificationShowHijri: Boolean = false,
     // Date Converter State
     val converterInputYear: String = "2026",
     val converterInputMonth: String = "3",
@@ -71,7 +71,7 @@ data class CalendarUiState(
     val converterInputCalendar: ActiveCalendarType = ActiveCalendarType.GREGORIAN,
     val converterResultDate: FullCalendarDate? = null,
     // Prayer Times State
-    val prayerTimesEnabled: Boolean = true,
+    val prayerTimesEnabled: Boolean = false,
     val prayerAutoGps: Boolean = true,
     val prayerLatitude: Double = 36.19,
     val prayerLongitude: Double = 44.01,
