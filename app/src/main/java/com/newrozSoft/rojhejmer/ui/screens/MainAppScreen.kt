@@ -1,12 +1,15 @@
 package com.newrozSoft.rojhejmer.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
@@ -18,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -30,12 +32,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newrozSoft.rojhejmer.calendar.KurdishCalendarHelper
+import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.ui.AppNavigationTab
 import com.newrozSoft.rojhejmer.ui.CalendarViewModel
@@ -43,7 +49,12 @@ import com.newrozSoft.rojhejmer.ui.components.VectorCalendarIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorConverterIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorEventsIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorMenuIcon
+import com.newrozSoft.rojhejmer.ui.components.VectorMoonIcon
+import com.newrozSoft.rojhejmer.ui.components.VectorThemeIcon
+import com.newrozSoft.rojhejmer.ui.theme.NightBackgroundGradient
+import com.newrozSoft.rojhejmer.ui.theme.SalnameOnGradient
 import com.newrozSoft.rojhejmer.ui.theme.SalnameTheme
+import com.newrozSoft.rojhejmer.ui.theme.dayBackgroundGradient
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -74,11 +85,23 @@ fun MainAppScreen(
     var showCompassDialog by remember { mutableStateOf(false) }
     var headerMonth by remember { mutableIntStateOf(currentKurdishMonth()) }
 
-    SalnameTheme(darkTheme = uiState.isDarkTheme) {
+    SalnameTheme(
+        darkTheme = uiState.isDarkTheme,
+        themeMode = uiState.themeMode
+    ) {
         CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
             Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        if (uiState.isDarkTheme) {
+                            NightBackgroundGradient
+                        } else {
+                            uiState.themeMode.dayBackgroundGradient()
+                        }
+                    ),
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onBackground
             ) {
                 if (!uiState.isOnboardingCompleted) {
                     LanguageOnboardingScreen(
@@ -95,6 +118,12 @@ fun MainAppScreen(
                     val tabCalendarText = AppLocalization.getTabCalendar(lang)
                     val tabConverterText = AppLocalization.getTabConverter(lang)
                     val tabEventsText = AppLocalization.getTabEvents(lang)
+                    val nightModeLabel = when (lang) {
+                        AppLanguage.KURMANJI -> if (uiState.isDarkTheme) "Moda Rojê" else "Moda Şevê"
+                        AppLanguage.SORANI -> if (uiState.isDarkTheme) "دۆخی ڕۆژ" else "دۆخی شەو"
+                        AppLanguage.PERSIAN -> if (uiState.isDarkTheme) "حالت روز" else "حالت شب"
+                        AppLanguage.TURKISH -> if (uiState.isDarkTheme) "Gündüz modu" else "Gece modu"
+                    }
 
                     val todayDayNum = when (uiState.activeCalendar) {
                         com.newrozSoft.rojhejmer.model.ActiveCalendarType.KURDISH -> uiState.todayDate.kurdishDate.day
@@ -119,6 +148,7 @@ fun MainAppScreen(
                             AppDrawerContent(
                                 lang = lang,
                                 isDarkTheme = uiState.isDarkTheme,
+                                themeMode = uiState.themeMode,
                                 appTitle = appTitle,
                                 kurdishMonth = headerMonth,
                                 todayDayText = todayDayText,
@@ -154,6 +184,7 @@ fun MainAppScreen(
                         }
                     ) {
                         Scaffold(
+                            containerColor = Color.Transparent,
                             topBar = {
                                 TopAppBar(
                                     navigationIcon = {
@@ -165,7 +196,7 @@ fun MainAppScreen(
                                             modifier = Modifier.size(48.dp)
                                         ) {
                                             VectorMenuIcon(
-                                                tint = MaterialTheme.colorScheme.onSurface,
+                                                tint = SalnameOnGradient,
                                                 modifier = Modifier.size(26.dp)
                                             )
                                         }
@@ -175,30 +206,61 @@ fun MainAppScreen(
                                             text = appTitle,
                                             fontSize = 20.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            color = SalnameOnGradient
                                         )
                                     },
+                                    actions = {
+                                        FilledTonalIconButton(
+                                            onClick = { viewModel.setDarkTheme(!uiState.isDarkTheme) },
+                                            modifier = Modifier
+                                                .padding(end = 10.dp)
+                                                .size(40.dp)
+                                                .semantics { contentDescription = nightModeLabel },
+                                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        ) {
+                                            if (uiState.isDarkTheme) {
+                                                VectorThemeIcon(
+                                                    modifier = Modifier.size(20.dp),
+                                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                                )
+                                            } else {
+                                                VectorMoonIcon(
+                                                    modifier = Modifier.size(20.dp),
+                                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                                )
+                                            }
+                                        }
+                                    },
                                     colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
+                                        containerColor = Color.Transparent,
+                                        scrolledContainerColor = Color.Transparent,
+                                        titleContentColor = SalnameOnGradient,
+                                        navigationIconContentColor = SalnameOnGradient
                                     )
                                 )
                             },
                             bottomBar = {
                                 NavigationBar(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    tonalElevation = 6.dp
+                                    containerColor = Color.Transparent,
+                                    contentColor = SalnameOnGradient,
+                                    tonalElevation = 0.dp
                                 ) {
                                     val isCalendarSelected = uiState.selectedTab == AppNavigationTab.CALENDAR
                                     val isConverterSelected = uiState.selectedTab == AppNavigationTab.CONVERTER
                                     val isEventsSelected = uiState.selectedTab == AppNavigationTab.EVENTS
 
                                     val navColors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        selectedTextColor = SalnameOnGradient,
+                                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        unselectedIconColor = SalnameOnGradient.copy(alpha = 0.68f),
+                                        unselectedTextColor = SalnameOnGradient.copy(alpha = 0.68f)
                                     )
+                                    val selectedIconTint = MaterialTheme.colorScheme.onSecondaryContainer
+                                    val unselectedIconTint = SalnameOnGradient.copy(alpha = 0.68f)
 
                                     NavigationBarItem(
                                         selected = isCalendarSelected,
@@ -206,7 +268,7 @@ fun MainAppScreen(
                                         icon = {
                                             VectorCalendarIcon(
                                                 modifier = Modifier.size(24.dp),
-                                                tint = if (isCalendarSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                tint = if (isCalendarSelected) selectedIconTint else unselectedIconTint,
                                                 dayNumber = todayDayText
                                             )
                                         },
@@ -223,7 +285,7 @@ fun MainAppScreen(
                                         onClick = { viewModel.selectTab(AppNavigationTab.CONVERTER) },
                                         icon = {
                                             VectorConverterIcon(
-                                                tint = if (isConverterSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                tint = if (isConverterSelected) selectedIconTint else unselectedIconTint
                                             )
                                         },
                                         label = {
@@ -239,7 +301,7 @@ fun MainAppScreen(
                                         onClick = { viewModel.selectTab(AppNavigationTab.EVENTS) },
                                         icon = {
                                             VectorEventsIcon(
-                                                tint = if (isEventsSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                tint = if (isEventsSelected) selectedIconTint else unselectedIconTint
                                             )
                                         },
                                         label = {
@@ -290,8 +352,8 @@ fun MainAppScreen(
                         if (showThemeDialog) {
                             ThemeSettingsDialog(
                                 currentLanguage = lang,
-                                isDarkTheme = uiState.isDarkTheme,
-                                onThemeSelected = { dark -> viewModel.setDarkTheme(dark) },
+                                themeMode = uiState.themeMode,
+                                onThemeModeSelected = { mode -> viewModel.setThemeMode(mode) },
                                 onDismiss = { showThemeDialog = false }
                             )
                         }

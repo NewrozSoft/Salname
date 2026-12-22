@@ -65,21 +65,29 @@ fun CompassDialog(
     val title = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Kompas"
         AppLanguage.SORANI -> "قیبلەنما"
+        AppLanguage.PERSIAN -> "قبله‌نما"
+        AppLanguage.TURKISH -> "Pusula"
     }
     val hint = if (hasSensor) {
         when (currentLanguage) {
             AppLanguage.KURMANJI -> "Telefonê li ser astê bigire da ku aliyê Bakur were nîşandan."
             AppLanguage.SORANI -> "مۆبایلەکە بە ئاست ڕابگرە بۆ ئەوەی ئاراستەی باکوور پیشان بدرێت."
+            AppLanguage.PERSIAN -> "تلفن را افقی نگه دارید تا جهت شمال نشان داده شود."
+            AppLanguage.TURKISH -> "Kuzey yönünü göstermek için telefonu düz tutun."
         }
     } else {
         when (currentLanguage) {
             AppLanguage.KURMANJI -> "Ev cîhaz xwediyê sensora kompasê nîne."
             AppLanguage.SORANI -> "ئەم ئامێرە هەستەوەری قیبلەنمای تێدا نییە."
+            AppLanguage.PERSIAN -> "این دستگاه حسگر قطب‌نما ندارد."
+            AppLanguage.TURKISH -> "Bu cihazda pusula sensörü bulunmuyor."
         }
     }
     val closeLabel = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Girtin"
         AppLanguage.SORANI -> "داخستن"
+        AppLanguage.PERSIAN -> "بستن"
+        AppLanguage.TURKISH -> "Kapat"
     }
 
     DisposableEffect(context) {

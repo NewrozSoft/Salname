@@ -34,6 +34,8 @@ object SalnameNotificationManager {
             val name = when (PreferencesManager(context).language) {
                 AppLanguage.KURMANJI -> "Agahdarkirina Salnameyê"
                 AppLanguage.SORANI -> "ئاگاداریی ڕۆژژمێر"
+                AppLanguage.PERSIAN -> "اعلان‌های سالنامه"
+                AppLanguage.TURKISH -> "Takvim Bildirimleri"
             }
             val descriptionText = "Daily status bar notification showing date and events"
             val importance = NotificationManager.IMPORTANCE_LOW
@@ -112,14 +114,16 @@ object SalnameNotificationManager {
         if (prefs.isNotificationShowEvent) {
             val events = KurdishEventsProvider.getEventsForDay(today.kurdishDate.month, today.kurdishDate.day)
             if (events.isNotEmpty()) {
-                val evTitle = if (lang == AppLanguage.KURMANJI) {
-                    events.first().titleKurmanji
-                } else {
+                val evTitle = if (lang.isRtl) {
                     events.first().titleSorani
+                } else {
+                    events.first().titleKurmanji
                 }
                 val evPrefix = when (lang) {
                     AppLanguage.KURMANJI -> "Bûyera rojê"
                     AppLanguage.SORANI -> "بۆنەی ڕۆژ"
+                    AppLanguage.PERSIAN -> "رویداد روز"
+                    AppLanguage.TURKISH -> "Günün Etkinliği"
                 }
                 eventLines.add("🎉 $evPrefix: $evTitle")
             }

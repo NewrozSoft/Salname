@@ -15,12 +15,16 @@ enum class DigitType(val id: String) {
 
 enum class LanguageDialect(val code: String, val displayName: String, val isRtl: Boolean) {
     SORANI("ckb", "سۆرانی", true),
-    KURMANJI("kmr", "Kurmancî", false);
+    KURMANJI("kmr", "Kurmancî", false),
+    PERSIAN("fa", "فارسی", true),
+    TURKISH("tr", "Türkçe", false);
 
     fun toAppLanguage(): AppLanguage {
         return when (this) {
             SORANI -> AppLanguage.SORANI
             KURMANJI -> AppLanguage.KURMANJI
+            PERSIAN -> AppLanguage.PERSIAN
+            TURKISH -> AppLanguage.TURKISH
         }
     }
 }

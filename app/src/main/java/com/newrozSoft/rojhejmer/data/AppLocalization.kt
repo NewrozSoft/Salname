@@ -25,12 +25,21 @@ object AppLocalization {
         "Mehr", "Aban", "Azer", "Dey", "Behmen", "Esfend"
     )
 
+    val farsiMonthsTurkish = listOf(
+        "Fervardin", "Ordibeheşt", "Hordad", "Tir", "Mordad", "Şehriver",
+        "Mehr", "Aban", "Azer", "Dey", "Behmen", "Esfend"
+    )
+
     val kurmanjiDays = listOf("Şemî", "Yekşem", "Duşem", "Sêşem", "Çarşem", "Pêncşem", "În")
     val soraniDays = listOf("شەممە", "یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی")
+    val persianDays = listOf("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")
+    val turkishDays = listOf("Cumartesi", "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma")
 
     // Abbreviated weekday names shown in the calendar page header.
     val kurmanjiShortDays = listOf("Şe", "Ye", "Du", "Sê", "Ça", "Pê", "În")
     val soraniShortDays = listOf("ش", "ی", "د", "س", "چ", "پ", "ه")
+    val persianShortDays = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
+    val turkishShortDays = listOf("Cmt", "Paz", "Pzt", "Sal", "Çar", "Per", "Cum")
 
     val gregorianMonthsSorani = listOf(
         "کانوونی دووەم", "شوبات", "ئادار", "نیسان", "ئایار", "حوزەیران",
@@ -39,6 +48,14 @@ object AppLocalization {
     val gregorianMonthsKurmanji = listOf(
         "Rêbendan", "Reşemî", "Adar", "Nîsan", "Gulan", "Cuhêran",
         "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Kanûn"
+    )
+    val gregorianMonthsPersian = listOf(
+        "ژانویه", "فوریه", "مارس", "آوریل", "می", "ژوئن",
+        "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"
+    )
+    val gregorianMonthsTurkish = listOf(
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
     )
 
     val hijriMonthsSorani = listOf(
@@ -51,12 +68,24 @@ object AppLocalization {
         "Cemadîul-Ula", "Cemadîul-Axire", "Receb", "Şeban",
         "Remezan", "Şevval", "Zulqede", "Zulhice"
     )
+    val hijriMonthsPersian = listOf(
+        "محرم", "صفر", "ربیع‌الاول", "ربیع‌الثانی",
+        "جمادی‌الاول", "جمادی‌الثانی", "رجب", "شعبان",
+        "رمضان", "شوال", "ذیقعده", "ذیحجه"
+    )
+    val hijriMonthsTurkish = listOf(
+        "Muharrem", "Safer", "Rebiülevvel", "Rebiülahir",
+        "Cemaziyelevvel", "Cemaziyelahir", "Recep", "Şaban",
+        "Ramazan", "Şevval", "Zilkade", "Zilhicce"
+    )
 
     fun getKurdishMonthName(month: Int, lang: AppLanguage): String {
         val idx = (month - 1).coerceIn(0, 11)
         return when (lang) {
             AppLanguage.KURMANJI -> kurmanjiMonths[idx]
             AppLanguage.SORANI -> soraniMonths[idx]
+            AppLanguage.PERSIAN -> soraniMonths[idx]
+            AppLanguage.TURKISH -> kurmanjiMonths[idx]
         }
     }
 
@@ -65,6 +94,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> farsiMonthsKurmanji[idx]
             AppLanguage.SORANI -> farsiMonthsSorani[idx]
+            AppLanguage.PERSIAN -> farsiMonthsSorani[idx]
+            AppLanguage.TURKISH -> farsiMonthsTurkish[idx]
         }
     }
 
@@ -81,6 +112,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> gregorianMonthsKurmanji[idx]
             AppLanguage.SORANI -> gregorianMonthsSorani[idx]
+            AppLanguage.PERSIAN -> gregorianMonthsPersian[idx]
+            AppLanguage.TURKISH -> gregorianMonthsTurkish[idx]
         }
     }
 
@@ -89,6 +122,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> hijriMonthsKurmanji[idx]
             AppLanguage.SORANI -> hijriMonthsSorani[idx]
+            AppLanguage.PERSIAN -> hijriMonthsPersian[idx]
+            AppLanguage.TURKISH -> hijriMonthsTurkish[idx]
         }
     }
 
@@ -96,6 +131,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> kurmanjiDays
             AppLanguage.SORANI -> soraniDays
+            AppLanguage.PERSIAN -> persianDays
+            AppLanguage.TURKISH -> turkishDays
         }
     }
 
@@ -103,6 +140,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> kurmanjiShortDays
             AppLanguage.SORANI -> soraniShortDays
+            AppLanguage.PERSIAN -> persianShortDays
+            AppLanguage.TURKISH -> turkishShortDays
         }
     }
 
@@ -156,6 +195,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> "Salnameya Kurdî"
             AppLanguage.SORANI -> "ساڵنامەی کوردی"
+            AppLanguage.PERSIAN -> "سالنامه کردی"
+            AppLanguage.TURKISH -> "Kürtçe Takvim"
         }
     }
 
@@ -163,13 +204,17 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> "Salname"
             AppLanguage.SORANI -> "ساڵنامە"
+            AppLanguage.PERSIAN -> "تقویم"
+            AppLanguage.TURKISH -> "Takvim"
         }
     }
 
     fun getTabConverter(lang: AppLanguage): String {
         return when (lang) {
-            AppLanguage.KURMANJI -> "Gûhartin"
-            AppLanguage.SORANI -> "گۆڕینی بەروار"
+            AppLanguage.KURMANJI -> "Guhervana dîrokê"
+            AppLanguage.SORANI -> "بەروار گۆڕینەر"
+            AppLanguage.PERSIAN -> "تبدیل تاریخ"
+            AppLanguage.TURKISH -> "Tarih Dönüştürücü"
         }
     }
 
@@ -177,6 +222,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> "Bûyer"
             AppLanguage.SORANI -> "بۆنەکان"
+            AppLanguage.PERSIAN -> "رویدادها"
+            AppLanguage.TURKISH -> "Etkinlikler"
         }
     }
 
@@ -184,6 +231,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> "Salê Kebese"
             AppLanguage.SORANI -> "ساڵی کژەت"
+            AppLanguage.PERSIAN -> "سال کبیسه"
+            AppLanguage.TURKISH -> "Artık Yıl"
         }
     }
 
@@ -191,6 +240,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> "Îro"
             AppLanguage.SORANI -> "ئەمڕۆ"
+            AppLanguage.PERSIAN -> "امروز"
+            AppLanguage.TURKISH -> "Bugün"
         }
     }
 
@@ -198,6 +249,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> "Cejn û Bûyer"
             AppLanguage.SORANI -> "جەژن و بۆنەکان"
+            AppLanguage.PERSIAN -> "جشن‌ها و رویدادها"
+            AppLanguage.TURKISH -> "Bayramlar ve Etkinlikler"
         }
     }
 
@@ -205,6 +258,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> "Di dîrokê de îro"
             AppLanguage.SORANI -> "لە مێژوودا ئەمڕۆ"
+            AppLanguage.PERSIAN -> "امروز در تاریخ"
+            AppLanguage.TURKISH -> "Tarihte Bugün"
         }
     }
 
@@ -212,6 +267,8 @@ object AppLocalization {
         return when (lang) {
             AppLanguage.KURMANJI -> "Têbînî"
             AppLanguage.SORANI -> "تێبینییەکان"
+            AppLanguage.PERSIAN -> "یادداشت‌ها"
+            AppLanguage.TURKISH -> "Notlar"
         }
     }
 
@@ -220,22 +277,28 @@ object AppLocalization {
             ActiveCalendarType.KURDISH -> when (lang) {
                 AppLanguage.KURMANJI -> "Kurdî"
                 AppLanguage.SORANI -> "کوردی"
+                AppLanguage.PERSIAN -> "کردی"
+                AppLanguage.TURKISH -> "Kürtçe"
             }
             ActiveCalendarType.PERSIAN -> when (lang) {
                 AppLanguage.KURMANJI -> "Şemsî"
                 AppLanguage.SORANI -> "شمسی"
+                AppLanguage.PERSIAN -> "شمسی"
+                AppLanguage.TURKISH -> "Hicri Şemsi"
             }
             ActiveCalendarType.GREGORIAN -> when (lang) {
                 AppLanguage.KURMANJI -> "Zayînî"
                 AppLanguage.SORANI -> "زایینی"
+                AppLanguage.PERSIAN -> "میلادی"
+                AppLanguage.TURKISH -> "Miladi"
             }
         }
     }
 
     /**
      * Permanent Rule for Date Formatting across all 4 calendars:
-     * - Latin / LTR languages (Kurmanji): "Day Month Year (Type)"
-     * - Non-Latin / RTL languages (Sorani): "Year Month Day (Type)"
+     * - Latin / LTR languages (Kurmanji, Turkish): "Day Month Year (Type)"
+     * - Non-Latin / RTL languages (Sorani, Persian): "Year Month Day (Type)"
      */
     fun formatDate(
         day: Int,
@@ -249,10 +312,10 @@ object AppLocalization {
         val yStr = formatNumber(year, digits)
         val typeSuffix = if (!typeLabel.isNullOrBlank()) " ($typeLabel)" else ""
         return if (lang.isRtl) {
-            // Non-Latin / RTL (Sorani): Year Month Day (Type)
+            // Non-Latin / RTL (Sorani, Persian): Year Month Day (Type)
             "\u2067$yStr $monthName $dStr$typeSuffix\u2069"
         } else {
-            // Latin / LTR (Kurmanji): Day Month Year (Type)
+            // Latin / LTR (Kurmanji, Turkish): Day Month Year (Type)
             "\u2066$dStr $monthName $yStr$typeSuffix\u2069"
         }
     }
@@ -277,7 +340,14 @@ object AppLocalization {
 
     fun formatHijriDate(day: Int, month: Int, year: Int, digits: DigitType, lang: AppLanguage, showType: Boolean = true): String {
         val mName = getHijriMonthName(month, lang)
-        val typeLabel = if (showType) (if (lang == AppLanguage.KURMANJI) "Hicrî" else "قمری") else null
+        val typeLabel = if (showType) {
+            when (lang) {
+                AppLanguage.KURMANJI -> "Hicrî"
+                AppLanguage.SORANI -> "قمری"
+                AppLanguage.PERSIAN -> "قمری"
+                AppLanguage.TURKISH -> "Hicri"
+            }
+        } else null
         return formatDate(day, mName, year, typeLabel, digits, lang)
     }
 }

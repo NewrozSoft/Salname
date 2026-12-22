@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,12 +42,14 @@ import com.newrozSoft.rojhejmer.ui.components.VectorLanguageIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorNotificationIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorThemeIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorWidgetIcon
+import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 import com.newrozSoft.rojhejmer.ui.theme.KurdishSunGold
 
 @Composable
 fun AppDrawerContent(
     lang: AppLanguage,
     isDarkTheme: Boolean,
+    themeMode: AppThemeMode = AppThemeMode.SPRING,
     appTitle: String,
     kurdishMonth: Int,
     todayDayText: String = "",
@@ -63,9 +64,12 @@ fun AppDrawerContent(
     val drawerBackground = MaterialTheme.colorScheme.surface
     val titleColor = MaterialTheme.colorScheme.onSurface
     val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val iconContainer = MaterialTheme.colorScheme.primaryContainer
-    val iconBorder = MaterialTheme.colorScheme.outlineVariant
-    val iconTint = MaterialTheme.colorScheme.primary
+    val iconContainer = MaterialTheme.colorScheme.secondaryContainer
+    val iconBorder = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+    val iconTint = MaterialTheme.colorScheme.onSecondaryContainer
+    // The drawer header sits on a dark illustrated gradient, so keep a bright
+    // brand accent regardless of the active light/dark palette.
+    val headerAccent = KurdishSunGold
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val groupTitleColor = MaterialTheme.colorScheme.primary
     val chevronColor = subtitleColor.copy(alpha = 0.7f)
@@ -73,68 +77,119 @@ fun AppDrawerContent(
     val headerSubtitle = when (lang) {
         AppLanguage.KURMANJI -> "Rojhejmer"
         AppLanguage.SORANI -> "ڕۆژژمێری کوردی"
+        AppLanguage.PERSIAN -> "تقویم کردی"
+        AppLanguage.TURKISH -> "Kürtçe Takvim"
     }
     val monthLabel = AppLocalization.getKurdishMonthName(kurdishMonth, lang)
     val groupGeneral = when (lang) {
         AppLanguage.KURMANJI -> "Giştî"
         AppLanguage.SORANI -> "گشتی"
+        AppLanguage.PERSIAN -> "عمومی"
+        AppLanguage.TURKISH -> "Genel"
     }
     val groupAbout = when (lang) {
         AppLanguage.KURMANJI -> "Der barê"
         AppLanguage.SORANI -> "دەربارە"
+        AppLanguage.PERSIAN -> "درباره"
+        AppLanguage.TURKISH -> "Hakkında"
     }
     val menuLanguageLabel = when (lang) {
         AppLanguage.KURMANJI -> "Rêkxistina Ziman"
         AppLanguage.SORANI -> "ڕێکخستنی زمان"
+        AppLanguage.PERSIAN -> "تنظیمات زبان"
+        AppLanguage.TURKISH -> "Dil Ayarları"
     }
     val menuThemeLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Tema Ron û Tarî"
-        AppLanguage.SORANI -> "ڕووبەنگی ڕوون و تاریک"
+        AppLanguage.KURMANJI -> "Rêkxistina Temayê"
+        AppLanguage.SORANI -> "ڕێکخستنی تم و ڕووبەنگ"
+        AppLanguage.PERSIAN -> "تنظیمات پوسته"
+        AppLanguage.TURKISH -> "Tema Ayarları"
     }
-    val menuThemeSubtitle = when (lang) {
-        AppLanguage.KURMANJI -> if (isDarkTheme) "Tema Tarî" else "Tema Ron"
-        AppLanguage.SORANI -> if (isDarkTheme) "ڕووبەنگی تاریک" else "ڕووبەنگی ڕوون"
+
+    val seasonName = when (themeMode) {
+        AppThemeMode.SPRING -> when (lang) {
+            AppLanguage.KURMANJI, AppLanguage.TURKISH -> "Bahar 🌸"
+            AppLanguage.SORANI -> "بەهار 🌸"
+            AppLanguage.PERSIAN -> "بهار 🌸"
+        }
+        AppThemeMode.SUMMER -> when (lang) {
+            AppLanguage.KURMANJI -> "Havîn ☀️"
+            AppLanguage.SORANI -> "هاوین ☀️"
+            AppLanguage.PERSIAN -> "تابستان ☀️"
+            AppLanguage.TURKISH -> "Yaz ☀️"
+        }
+        AppThemeMode.AUTUMN -> when (lang) {
+            AppLanguage.KURMANJI -> "Payîz 🍁"
+            AppLanguage.SORANI -> "پاییز 🍁"
+            AppLanguage.PERSIAN -> "پاییز 🍁"
+            AppLanguage.TURKISH -> "Sonbahar 🍁"
+        }
+        AppThemeMode.WINTER -> when (lang) {
+            AppLanguage.KURMANJI -> "Zivistan ❄️"
+            AppLanguage.SORANI -> "زستان ❄️"
+            AppLanguage.PERSIAN -> "زمستان ❄️"
+            AppLanguage.TURKISH -> "Kış ❄️"
+        }
     }
+    val menuThemeSubtitle = seasonName
     val menuWidgetLabel = when (lang) {
         AppLanguage.KURMANJI -> "Rêkxistina Wîcetan"
         AppLanguage.SORANI -> "ڕێکخستنی ویجت"
+        AppLanguage.PERSIAN -> "تنظیمات ویجت"
+        AppLanguage.TURKISH -> "Widget Ayarları"
     }
     val menuWidgetSubtitle = when (lang) {
         AppLanguage.KURMANJI -> "Bûyer · Dîrok · Paşxan"
         AppLanguage.SORANI -> "بۆنەی ڕۆژ · مێژوو · شفافیت"
+        AppLanguage.PERSIAN -> "رویداد روز · تاریخ · شفافیت"
+        AppLanguage.TURKISH -> "Günün Etkinliği · Tarih · Şeffaflık"
     }
     val menuNotifLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Agahdarkirina Barê"
+        AppLanguage.KURMANJI -> "Agahdarî"
         AppLanguage.SORANI -> "ڕێکخستنی ناتیفیکیشن بار"
+        AppLanguage.PERSIAN -> "تنظیمات اعلان‌ها"
+        AppLanguage.TURKISH -> "Bildirim Ayarları"
     }
     val menuNotifSubtitle = when (lang) {
         AppLanguage.KURMANJI -> "Bûyer û Cureyên Salnamyê"
         AppLanguage.SORANI -> "بۆنەی ڕۆژ · نوع و اولویت تقویم"
+        AppLanguage.PERSIAN -> "رویداد روز · اولویت تقویم"
+        AppLanguage.TURKISH -> "Günün Etkinliği · Takvim Önceliği"
     }
     val menuConverterLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Gûhartin"
-        AppLanguage.SORANI -> "گۆڕینی بەروار"
+        AppLanguage.KURMANJI -> "Guhervana dîrokê"
+        AppLanguage.SORANI -> "بەروار گۆڕینەر"
+        AppLanguage.PERSIAN -> "تبدیل تاریخ"
+        AppLanguage.TURKISH -> "Tarih Dönüştürücü"
     }
     val menuConverterSubtitle = when (lang) {
         AppLanguage.KURMANJI -> "Zayînî · Şemsî · Hicrî"
         AppLanguage.SORANI -> "زایینی · شەمسی · قەمری"
+        AppLanguage.PERSIAN -> "میلادی · شمسی · قمری"
+        AppLanguage.TURKISH -> "Miladi · Şemsi · Hicri"
     }
     val menuAboutLabel = when (lang) {
         AppLanguage.KURMANJI -> "Der barê Salnameya Kurdî"
         AppLanguage.SORANI -> "دەربارەی ڕۆژژمێری کوردی"
+        AppLanguage.PERSIAN -> "درباره سالنامه کردی"
+        AppLanguage.TURKISH -> "Kürtçe Takvim Hakkında"
     }
     val menuCompassLabel = when (lang) {
         AppLanguage.KURMANJI -> "Kompas"
         AppLanguage.SORANI -> "قیبلەنما"
+        AppLanguage.PERSIAN -> "قبله‌نما"
+        AppLanguage.TURKISH -> "Pusula"
     }
     val menuCompassSubtitle = when (lang) {
         AppLanguage.KURMANJI -> "Aliyê Bakur"
         AppLanguage.SORANI -> "ئاراستەی باکوور"
+        AppLanguage.PERSIAN -> "جهت شمال"
+        AppLanguage.TURKISH -> "Kuzey Yönü"
     }
 
     ModalDrawerSheet(
-        modifier = Modifier.width(306.dp),
-        drawerShape = RectangleShape,
+        modifier = Modifier.width(316.dp),
+        drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
         drawerContainerColor = drawerBackground,
         drawerContentColor = titleColor
     ) {
@@ -179,7 +234,7 @@ fun AppDrawerContent(
                         if (todayDayText.isNotEmpty()) {
                             VectorCalendarIcon(
                                 modifier = Modifier.size(20.dp),
-                                tint = KurdishSunGold,
+                                tint = headerAccent,
                                 dayNumber = todayDayText
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -187,13 +242,13 @@ fun AppDrawerContent(
                             Box(
                                 modifier = Modifier
                                     .size(6.dp)
-                                    .background(KurdishSunGold, CircleShape)
+                                    .background(headerAccent, CircleShape)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                         }
                         Text(
                             text = monthLabel,
-                            color = KurdishSunGold,
+                            color = headerAccent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -212,7 +267,7 @@ fun AppDrawerContent(
 
                     Text(
                         text = headerSubtitle,
-                        color = KurdishSunGold.copy(alpha = 0.9f),
+                        color = headerAccent.copy(alpha = 0.9f),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -223,12 +278,26 @@ fun AppDrawerContent(
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
                         .height(2.dp)
-                        .background(KurdishSunGold)
+                        .background(headerAccent)
                 )
             }
 
             // Group 1: General settings & tools
             DrawerGroupHeader(title = groupGeneral, color = groupTitleColor, dividerColor = dividerColor)
+
+            DrawerMenuItem(
+                title = menuLanguageLabel,
+                subtitle = lang.nativeName,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                iconContainerColor = iconContainer,
+                iconBorderColor = iconBorder,
+                chevronColor = chevronColor,
+                pointChevronLeft = lang.isRtl,
+                dividerColor = dividerColor,
+                icon = { VectorLanguageIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
+                onClick = onLanguageClick
+            )
 
             DrawerMenuItem(
                 title = menuWidgetLabel,
@@ -256,20 +325,6 @@ fun AppDrawerContent(
                 dividerColor = dividerColor,
                 icon = { VectorNotificationIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
                 onClick = onNotificationClick
-            )
-
-            DrawerMenuItem(
-                title = menuLanguageLabel,
-                subtitle = lang.nativeName,
-                titleColor = titleColor,
-                subtitleColor = subtitleColor,
-                iconContainerColor = iconContainer,
-                iconBorderColor = iconBorder,
-                chevronColor = chevronColor,
-                pointChevronLeft = lang.isRtl,
-                dividerColor = dividerColor,
-                icon = { VectorLanguageIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
-                onClick = onLanguageClick
             )
 
             DrawerMenuItem(
@@ -383,16 +438,16 @@ private fun DrawerMenuItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .clickable(onClick = onClick)
                 .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
-                    .background(iconContainerColor, RoundedCornerShape(12.dp))
-                    .border(1.dp, iconBorderColor, RoundedCornerShape(12.dp)),
+                    .size(40.dp)
+                    .background(iconContainerColor, RoundedCornerShape(14.dp))
+                    .border(1.dp, iconBorderColor, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 icon()

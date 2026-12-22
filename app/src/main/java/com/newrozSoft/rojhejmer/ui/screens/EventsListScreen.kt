@@ -20,6 +20,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +42,7 @@ import com.newrozSoft.rojhejmer.model.KurdishEvent
 import com.newrozSoft.rojhejmer.ui.CalendarUiState
 import com.newrozSoft.rojhejmer.ui.components.KurdishSunLogo
 import com.newrozSoft.rojhejmer.ui.components.VectorEventsIcon
+import com.newrozSoft.rojhejmer.ui.theme.SalnameOnGradient
 
 @Composable
 fun EventsListScreen(
@@ -54,11 +55,43 @@ fun EventsListScreen(
     val screenTitle = when (lang) {
         AppLanguage.KURMANJI -> "Bûyer û Cejnên Kurdistanê"
         AppLanguage.SORANI -> "بۆنە و ڕووداوەکانی کوردستان"
+        AppLanguage.PERSIAN -> "رویدادها و جشن‌های کردستان"
+        AppLanguage.TURKISH -> "Kürdistan Etkinlikleri ve Bayramları"
     }
 
     val searchPlaceholder = when (lang) {
         AppLanguage.KURMANJI -> "Lêgerîn di bûyeran de..."
         AppLanguage.SORANI -> "گەڕان لە بۆنەکاندا..."
+        AppLanguage.PERSIAN -> "جستجو در رویدادها..."
+        AppLanguage.TURKISH -> "Etkinliklerde ara..."
+    }
+
+    val labelAll = when (lang) {
+        AppLanguage.KURMANJI -> "Hemû"
+        AppLanguage.SORANI -> "هەموو"
+        AppLanguage.PERSIAN -> "همه"
+        AppLanguage.TURKISH -> "Hepsi"
+    }
+
+    val labelHolidays = when (lang) {
+        AppLanguage.KURMANJI -> "Cejn / Pşû"
+        AppLanguage.SORANI -> "پشووەکان"
+        AppLanguage.PERSIAN -> "تعطیلات رسمی"
+        AppLanguage.TURKISH -> "Resmi Tatiller"
+    }
+
+    val labelKurdish = when (lang) {
+        AppLanguage.KURMANJI -> "Kurdî"
+        AppLanguage.SORANI -> "کوردی"
+        AppLanguage.PERSIAN -> "کردی"
+        AppLanguage.TURKISH -> "Kürtçe"
+    }
+
+    val labelHistorical = when (lang) {
+        AppLanguage.KURMANJI -> "Dîrokî"
+        AppLanguage.SORANI -> "مێژوویی"
+        AppLanguage.PERSIAN -> "تاریخی"
+        AppLanguage.TURKISH -> "Tarihi"
     }
 
     var searchQuery by remember { mutableStateOf("") }
@@ -68,8 +101,8 @@ fun EventsListScreen(
     val allEvents = KurdishEventsProvider.events
 
     val filteredEvents = allEvents.filter { event ->
-        val title = AppLocalization.toLatinDigits(if (lang == AppLanguage.SORANI) event.titleSorani else event.titleKurmanji)
-        val desc = AppLocalization.toLatinDigits(if (lang == AppLanguage.SORANI) event.descriptionSorani else event.descriptionKurmanji)
+        val title = AppLocalization.toLatinDigits(if (lang.isRtl) event.titleSorani else event.titleKurmanji)
+        val desc = AppLocalization.toLatinDigits(if (lang.isRtl) event.descriptionSorani else event.descriptionKurmanji)
 
         val matchesSearch = searchQuery.isBlank() || title.contains(searchQuery, ignoreCase = true) || desc.contains(searchQuery, ignoreCase = true)
         val matchesCategory = selectedCategoryFilter == null || event.category == selectedCategoryFilter
@@ -77,6 +110,13 @@ fun EventsListScreen(
 
         matchesSearch && matchesCategory && matchesHoliday
     }
+
+    val chipColors = FilterChipDefaults.filterChipColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+    )
 
     Column(
         modifier = modifier
@@ -86,14 +126,14 @@ fun EventsListScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             VectorEventsIcon(
                 modifier = Modifier.size(26.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = SalnameOnGradient
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = screenTitle,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = SalnameOnGradient
             )
         }
 
@@ -105,6 +145,15 @@ fun EventsListScreen(
             onValueChange = { searchQuery = it },
             placeholder = { Text(searchPlaceholder) },
             shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                cursorColor = MaterialTheme.colorScheme.primary
+            ),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -123,8 +172,9 @@ fun EventsListScreen(
                         selectedCategoryFilter = null
                         onlyHolidaysFilter = false
                     },
-                    label = { Text(if (lang == AppLanguage.SORANI) "همه" else "Hemû") },
-                    shape = RoundedCornerShape(20.dp)
+                    label = { Text(labelAll) },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = chipColors
                 )
             }
             item {
@@ -134,9 +184,11 @@ fun EventsListScreen(
                         onlyHolidaysFilter = !onlyHolidaysFilter
                         selectedCategoryFilter = null
                     },
-                    label = { Text(if (lang == AppLanguage.SORANI) "تعطیلات رسمی" else "Cejn / Pşû") },
+                    label = { Text(labelHolidays) },
                     shape = RoundedCornerShape(20.dp),
                     colors = FilterChipDefaults.filterChipColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         selectedContainerColor = MaterialTheme.colorScheme.error,
                         selectedLabelColor = Color.White
                     )
@@ -149,8 +201,9 @@ fun EventsListScreen(
                         selectedCategoryFilter = if (selectedCategoryFilter == EventCategory.KURDISH) null else EventCategory.KURDISH
                         onlyHolidaysFilter = false
                     },
-                    label = { Text(if (lang == AppLanguage.SORANI) "کردی" else "Kurdî") },
-                    shape = RoundedCornerShape(20.dp)
+                    label = { Text(labelKurdish) },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = chipColors
                 )
             }
             item {
@@ -160,8 +213,9 @@ fun EventsListScreen(
                         selectedCategoryFilter = if (selectedCategoryFilter == EventCategory.HISTORICAL) null else EventCategory.HISTORICAL
                         onlyHolidaysFilter = false
                     },
-                    label = { Text(if (lang == AppLanguage.SORANI) "تاریخی" else "Dîrokî") },
-                    shape = RoundedCornerShape(20.dp)
+                    label = { Text(labelHistorical) },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = chipColors
                 )
             }
         }
@@ -187,20 +241,20 @@ fun EventCard(event: KurdishEvent, uiState: CalendarUiState) {
 
     val monthName = AppLocalization.getKurdishMonthName(event.month, lang)
     val formattedDay = AppLocalization.formatNumber(event.day, digits)
-    val title = AppLocalization.toLatinDigits(if (lang == AppLanguage.SORANI) event.titleSorani else event.titleKurmanji)
-    val desc = AppLocalization.toLatinDigits(if (lang == AppLanguage.SORANI) event.descriptionSorani else event.descriptionKurmanji)
+    val title = AppLocalization.toLatinDigits(if (lang.isRtl) event.titleSorani else event.titleKurmanji)
+    val desc = AppLocalization.toLatinDigits(if (lang.isRtl) event.descriptionSorani else event.descriptionKurmanji)
 
     val holidayLabel = when (lang) {
         AppLanguage.KURMANJI -> "Bêhnvedan"
         AppLanguage.SORANI -> "پشوو"
+        AppLanguage.PERSIAN -> "تعطیل"
+        AppLanguage.TURKISH -> "Tatil"
     }
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .shadow(2.dp, shape = RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -209,7 +263,7 @@ fun EventCard(event: KurdishEvent, uiState: CalendarUiState) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    KurdishSunLogo(modifier = Modifier.size(18.dp), sunColor = MaterialTheme.colorScheme.primary)
+                    KurdishSunLogo(modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "$formattedDay $monthName",
@@ -222,7 +276,7 @@ fun EventCard(event: KurdishEvent, uiState: CalendarUiState) {
                 if (event.isHoliday) {
                     SuggestionChip(
                         onClick = {},
-                        label = { Text(holidayLabel, fontSize = 11.sp, color = Color(0xFFD32F2F), fontWeight = FontWeight.Bold) }
+                        label = { Text(holidayLabel, fontSize = 11.sp, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) }
                     )
                 }
             }

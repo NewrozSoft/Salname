@@ -4,86 +4,24 @@ import com.newrozSoft.rojhejmer.model.LanguageDialect
 
 object KurdishLocalization {
 
-    val soraniMonths = listOf(
-        "خاکەلێوە",
-        "گوڵان",
-        "جۆزەردان",
-        "پۆشپەڕ",
-        "گەلاوێژ",
-        "خەرمانان",
-        "ڕەزبەر",
-        "گەڵاڕێزان",
-        "سەرماوەز",
-        "بەفرانبار",
-        "ڕێبەندان",
-        "ڕەشەمە"
-    )
+    val soraniMonths = AppLocalization.soraniMonths
+    val kurmanjiMonths = AppLocalization.kurmanjiMonths
 
-    val kurmanjiMonths = listOf(
-        "Xakelêve",
-        "Gulan",
-        "Cozerdan",
-        "Pûşper",
-        "Gelawêj",
-        "Xermanan",
-        "Rezber",
-        "Gellarêzan",
-        "Sermawez",
-        "Befranbar",
-        "Rêbendan",
-        "Reşeme"
-    )
+    val gregorianMonthsSorani = AppLocalization.gregorianMonthsSorani
+    val gregorianMonthsKurmanji = AppLocalization.gregorianMonthsKurmanji
 
-    val gregorianMonthsSorani = listOf(
-        "کانوونی دووەم", "شوبات", "ئادار", "نیسان", "ئایار", "حوزەیران",
-        "تەممووز", "ئاب", "ئەیلوول", "تشرینی یەکەم", "تشرینی دووەم", "کانوونی یەکەم"
-    )
+    val hijriMonthsSorani = AppLocalization.hijriMonthsSorani
+    val hijriMonthsKurmanji = AppLocalization.hijriMonthsKurmanji
 
-    val gregorianMonthsKurmanji = listOf(
-        "Rêbendan", "Reşemî", "Adar", "Nîsan", "Gulan", "Cuhêran",
-        "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Kanûn"
-    )
-
-    val hijriMonthsSorani = listOf(
-        "موحەڕڕەم", "سەفەر", "ڕەبیعولئەووەل", "ڕەبیعولسانی",
-        "جومادەلئولا", "جومادەلئاخیڕە", "ڕەجەب", "شەعبان",
-        "ڕەمەزان", "شەووال", "زولقەعدە", "زولحیججە"
-    )
-
-    val hijriMonthsKurmanji = listOf(
-        "Muherem", "Sefer", "Rebîul-Evwel", "Rebîul-Axir",
-        "Cemadîul-Ula", "Cemadîul-Axire", "Receb", "Şeban",
-        "Remezan", "Şevval", "Zulqede", "Zulhice"
-    )
-
-    val soraniDaysOfWeek = listOf(
-        "شەممە",
-        "یەکشەممە",
-        "دووشەممە",
-        "سێشەممە",
-        "چوارشەممە",
-        "پێنجشەممە",
-        "هەینی"
-    )
-
-    val kurmanjiDaysOfWeek = listOf(
-        "Şemî",
-        "Yekşem",
-        "Duşem",
-        "Sêşem",
-        "Çarşem",
-        "Pêncşem",
-        "În"
-    )
+    val soraniDaysOfWeek = AppLocalization.soraniDays
+    val kurmanjiDaysOfWeek = AppLocalization.kurmanjiDays
 
     fun getMonthName(month: Int, dialect: LanguageDialect): String {
-        val index = (month - 1).coerceIn(0, 11)
-        return if (dialect == LanguageDialect.SORANI) soraniMonths[index] else kurmanjiMonths[index]
+        return AppLocalization.getKurdishMonthName(month, dialect.toAppLanguage())
     }
 
     fun getDayOfWeekName(dayOfWeek: Int, dialect: LanguageDialect): String {
-        val index = dayOfWeek.coerceIn(0, 6)
-        return if (dialect == LanguageDialect.SORANI) soraniDaysOfWeek[index] else kurmanjiDaysOfWeek[index]
+        return AppLocalization.getDayOfWeekName(dayOfWeek, dialect.toAppLanguage())
     }
 
     fun formatNumber(number: Int, dialect: LanguageDialect): String {

@@ -45,7 +45,7 @@ class SalnameHistoryWidgetFactory(
         val histEvents = DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gMonth, gDay)
 
         historyList = histEvents.map { ev ->
-            val text = if (lang == AppLanguage.KURMANJI) ev.textKurmanji else ev.textSorani
+            val text = if (lang.isRtl) ev.textSorani else ev.textKurmanji
             "📜 $text"
         }
     }

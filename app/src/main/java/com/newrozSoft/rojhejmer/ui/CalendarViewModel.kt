@@ -33,7 +33,7 @@ data class CalendarUiState(
     val currentLanguage: AppLanguage = AppLanguage.SORANI,
     val isOnboardingCompleted: Boolean = false,
     val isDarkTheme: Boolean = false,
-    val themeMode: AppThemeMode = AppThemeMode.DEFAULT,
+    val themeMode: AppThemeMode = AppThemeMode.SPRING,
     val selectedTab: AppNavigationTab = AppNavigationTab.CALENDAR,
     val activeCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
     val digitType: DigitType = DigitType.LATIN,
@@ -233,11 +233,10 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun toggleLanguageDialect() {
-        val nextLang = when (_uiState.value.currentLanguage) {
-            AppLanguage.SORANI -> AppLanguage.KURMANJI
-            AppLanguage.KURMANJI -> AppLanguage.SORANI
-        }
-        setAppLanguage(nextLang)
+        val entries = AppLanguage.entries
+        val currentIndex = entries.indexOf(_uiState.value.currentLanguage)
+        val nextIndex = (currentIndex + 1) % entries.size
+        setAppLanguage(entries[nextIndex])
     }
 
     fun selectDate(fullDate: FullCalendarDate) {
@@ -245,20 +244,23 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun goToToday() {
-        val today = _uiState.value.todayDate
+        goToDate(_uiState.value.todayDate)
+    }
+
+    fun goToDate(fullDate: FullCalendarDate) {
         val dispYear = when (_uiState.value.activeCalendar) {
-            ActiveCalendarType.KURDISH -> today.kurdishDate.year
-            ActiveCalendarType.PERSIAN -> today.persianDate.year
-            ActiveCalendarType.GREGORIAN -> today.gregorianDate.year
+            ActiveCalendarType.KURDISH -> fullDate.kurdishDate.year
+            ActiveCalendarType.PERSIAN -> fullDate.persianDate.year
+            ActiveCalendarType.GREGORIAN -> fullDate.gregorianDate.year
         }
         val dispMonth = when (_uiState.value.activeCalendar) {
-            ActiveCalendarType.KURDISH -> today.kurdishDate.month
-            ActiveCalendarType.PERSIAN -> today.persianDate.month
-            ActiveCalendarType.GREGORIAN -> today.gregorianDate.month
+            ActiveCalendarType.KURDISH -> fullDate.kurdishDate.month
+            ActiveCalendarType.PERSIAN -> fullDate.persianDate.month
+            ActiveCalendarType.GREGORIAN -> fullDate.gregorianDate.month
         }
 
         _uiState.value = _uiState.value.copy(
-            selectedDate = today,
+            selectedDate = fullDate,
             displayedYear = dispYear,
             displayedMonth = dispMonth
         )

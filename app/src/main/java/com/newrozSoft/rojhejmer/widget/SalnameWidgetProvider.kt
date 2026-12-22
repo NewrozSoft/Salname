@@ -110,7 +110,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                 val events = KurdishEventsProvider.getEventsForDay(today.kurdishDate.month, today.kurdishDate.day)
                 if (events.isNotEmpty()) {
                     val ev = events.first()
-                    val evTitle = if (lang == AppLanguage.KURMANJI) ev.titleKurmanji else ev.titleSorani
+                    val evTitle = if (lang.isRtl) ev.titleSorani else ev.titleKurmanji
                     views.setTextViewText(R.id.widget_event_text, "🎉 $evTitle")
                     views.setViewVisibility(R.id.widget_event_text, View.VISIBLE)
                 } else {

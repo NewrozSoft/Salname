@@ -19,6 +19,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,7 +35,9 @@ import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.ui.CalendarUiState
 import com.newrozSoft.rojhejmer.ui.CalendarViewModel
 import com.newrozSoft.rojhejmer.ui.components.KurdishSunLogo
+import com.newrozSoft.rojhejmer.ui.components.KurdistanFlagIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorConverterIcon
+import com.newrozSoft.rojhejmer.ui.theme.SalnameOnGradient
 
 @Composable
 fun DateConverterScreen(
@@ -49,27 +52,47 @@ fun DateConverterScreen(
     val convertFromLabel = when (lang) {
         AppLanguage.KURMANJI -> "Cûreya Têketinê:"
         AppLanguage.SORANI -> "جۆری تێکردن:"
+        AppLanguage.PERSIAN -> "نوع ورودی:"
+        AppLanguage.TURKISH -> "Giriş Türü:"
     }
 
     val yearLabel = when (lang) {
         AppLanguage.KURMANJI -> "Sal"
         AppLanguage.SORANI -> "ساڵ"
+        AppLanguage.PERSIAN -> "سال"
+        AppLanguage.TURKISH -> "Yıl"
     }
 
     val monthLabel = when (lang) {
         AppLanguage.KURMANJI -> "Meh"
         AppLanguage.SORANI -> "مانگ"
+        AppLanguage.PERSIAN -> "ماه"
+        AppLanguage.TURKISH -> "Ay"
     }
 
     val dayLabel = when (lang) {
         AppLanguage.KURMANJI -> "Roj"
         AppLanguage.SORANI -> "ڕۆژ"
+        AppLanguage.PERSIAN -> "روز"
+        AppLanguage.TURKISH -> "Gün"
     }
 
     val convertBtnText = when (lang) {
         AppLanguage.KURMANJI -> "Biguhêre"
-        AppLanguage.SORANI -> "گۆڕینی بەروار"
+        AppLanguage.SORANI -> "بەروار گۆڕینەر"
+        AppLanguage.PERSIAN -> "تبدیل تاریخ"
+        AppLanguage.TURKISH -> "Tarihi Dönüştür"
     }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedLabelColor = MaterialTheme.colorScheme.primary,
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        cursorColor = MaterialTheme.colorScheme.primary
+    )
 
     Column(
         modifier = modifier
@@ -79,14 +102,14 @@ fun DateConverterScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             VectorConverterIcon(
                 modifier = Modifier.size(26.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = SalnameOnGradient
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 text = screenTitle,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary
+                color = SalnameOnGradient
             )
         }
 
@@ -96,7 +119,7 @@ fun DateConverterScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(text = convertFromLabel, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -121,9 +144,18 @@ fun DateConverterScreen(
                                 )
                             },
                             label = { Text(label, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                            leadingIcon = {
+                                when (calType) {
+                                    ActiveCalendarType.KURDISH -> KurdistanFlagIcon(modifier = Modifier.size(width = 16.dp, height = 11.dp))
+                                    ActiveCalendarType.PERSIAN -> KurdishSunLogo(modifier = Modifier.size(16.dp))
+                                    ActiveCalendarType.GREGORIAN -> Text("🌐", fontSize = 13.sp)
+                                }
+                            },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
                             ),
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.weight(1f)
@@ -147,6 +179,7 @@ fun DateConverterScreen(
                 },
                 label = { Text(yearLabel) },
                 shape = RoundedCornerShape(14.dp),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1.5f)
             )
@@ -157,6 +190,7 @@ fun DateConverterScreen(
                 },
                 label = { Text(monthLabel) },
                 shape = RoundedCornerShape(14.dp),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f)
             )
@@ -167,6 +201,7 @@ fun DateConverterScreen(
                 },
                 label = { Text(dayLabel) },
                 shape = RoundedCornerShape(14.dp),
+                colors = fieldColors,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f)
             )
@@ -206,8 +241,7 @@ fun DateConverterScreen(
                 Column(modifier = Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         KurdishSunLogo(
-                            modifier = Modifier.size(26.dp),
-                            sunColor = MaterialTheme.colorScheme.primary
+                            modifier = Modifier.size(26.dp)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
@@ -220,15 +254,19 @@ fun DateConverterScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    Text(
-                        text = "☀️ " + AppLocalization.formatKurdishDate(kDate.day, kDate.month, kDate.year, digits, lang),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        KurdistanFlagIcon(modifier = Modifier.size(width = 16.dp, height = 11.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = AppLocalization.formatKurdishDate(kDate.day, kDate.month, kDate.year, digits, lang),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "🇮🇷 " + AppLocalization.formatPersianDate(pDate.day, pDate.month, pDate.year, digits, lang),
+                        text = "☀️ " + AppLocalization.formatPersianDate(pDate.day, pDate.month, pDate.year, digits, lang),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.95f)

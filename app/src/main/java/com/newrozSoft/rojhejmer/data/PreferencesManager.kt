@@ -6,8 +6,10 @@ import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 
 enum class AppLanguage(val code: String, val nativeName: String, val isRtl: Boolean) {
-    KURMANJI("kmr", "Kurmancî", false),
-    SORANI("ckb", "سۆرانی", true)
+    SORANI("ckb", "کوردی (سۆرانی)", true),
+    KURMANJI("kmr", "Kurdî (Kurmancî)", false),
+    PERSIAN("fa", "فارسی", true),
+    TURKISH("tr", "Türkçe", false)
 }
 
 class PreferencesManager(context: Context) {
@@ -40,7 +42,7 @@ class PreferencesManager(context: Context) {
     var language: AppLanguage
         get() {
             val code = prefs.getString(KEY_LANGUAGE, AppLanguage.SORANI.code) ?: AppLanguage.SORANI.code
-            return AppLanguage.entries.firstOrNull { it.code == code } ?: AppLanguage.SORANI
+            return AppLanguage.entries.firstOrNull { it.code == code || (code == "ku" && it == AppLanguage.KURMANJI) } ?: AppLanguage.SORANI
         }
         set(value) {
             prefs.edit().putString(KEY_LANGUAGE, value.code).apply()
@@ -69,8 +71,8 @@ class PreferencesManager(context: Context) {
 
     var themeMode: AppThemeMode
         get() {
-            val id = prefs.getString(KEY_THEME_MODE, AppThemeMode.DEFAULT.id) ?: AppThemeMode.DEFAULT.id
-            return AppThemeMode.entries.firstOrNull { it.id == id } ?: AppThemeMode.DEFAULT
+            val id = prefs.getString(KEY_THEME_MODE, AppThemeMode.SPRING.id) ?: AppThemeMode.SPRING.id
+            return AppThemeMode.entries.firstOrNull { it.id == id } ?: AppThemeMode.SPRING
         }
         set(value) {
             prefs.edit().putString(KEY_THEME_MODE, value.id).apply()

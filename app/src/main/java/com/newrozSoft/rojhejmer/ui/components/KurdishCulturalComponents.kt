@@ -10,9 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -36,9 +38,10 @@ import kotlin.math.sin
  */
 @Composable
 fun KurdishSunLogo(
-    modifier: Modifier = Modifier,
-    sunColor: Color = KurdishSunGold
+    modifier: Modifier = Modifier
 ) {
+    // Always fixed Newroz gold, regardless of theme or container.
+    val sunColor = KurdishSunGold
     Canvas(modifier = modifier) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val outerRadius = size.width.coerceAtMost(size.height) / 2f
@@ -284,19 +287,43 @@ fun VectorTodayIcon(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val strokeWidth = 2.dp.toPx()
+        val strokeWidth = 1.9.dp.toPx()
 
+        // Calendar outline
         drawRoundRect(
             color = tint,
-            topLeft = Offset(w * 0.15f, h * 0.18f),
-            size = Size(w * 0.7f, h * 0.68f),
-            cornerRadius = CornerRadius(w * 0.12f, h * 0.12f),
+            topLeft = Offset(w * 0.10f, h * 0.20f),
+            size = Size(w * 0.80f, h * 0.68f),
+            cornerRadius = CornerRadius(w * 0.14f, h * 0.14f),
             style = Stroke(width = strokeWidth)
         )
+        // Top binding rings
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.32f, h * 0.10f),
+            end = Offset(w * 0.32f, h * 0.26f),
+            strokeWidth = strokeWidth * 1.2f,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.68f, h * 0.10f),
+            end = Offset(w * 0.68f, h * 0.26f),
+            strokeWidth = strokeWidth * 1.2f,
+            cap = StrokeCap.Round
+        )
+        // Header divider
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.10f, h * 0.40f),
+            end = Offset(w * 0.90f, h * 0.40f),
+            strokeWidth = strokeWidth
+        )
+        // Highlighted "today" dot in the center
         drawCircle(
             color = tint,
-            radius = w * 0.15f,
-            center = Offset(w / 2f, h * 0.52f)
+            radius = w * 0.14f,
+            center = Offset(w / 2f, h * 0.65f)
         )
     }
 }
@@ -340,6 +367,70 @@ fun VectorChevronIcon(
         }
         drawPath(
             path = path,
+            color = tint,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+    }
+}
+
+/**
+ * Calendar icon with a directional arrow used for "go to date".
+ */
+@Composable
+fun VectorGoToDateIcon(
+    modifier: Modifier = Modifier.size(20.dp),
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val strokeWidth = 1.8.dp.toPx()
+
+        // Calendar frame
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.10f, h * 0.20f),
+            size = Size(w * 0.80f, h * 0.68f),
+            cornerRadius = CornerRadius(w * 0.12f, h * 0.12f),
+            style = Stroke(width = strokeWidth)
+        )
+        // Top rings
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.32f, h * 0.10f),
+            end = Offset(w * 0.32f, h * 0.26f),
+            strokeWidth = strokeWidth * 1.2f,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.68f, h * 0.10f),
+            end = Offset(w * 0.68f, h * 0.26f),
+            strokeWidth = strokeWidth * 1.2f,
+            cap = StrokeCap.Round
+        )
+        // Divider under the calendar header
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.10f, h * 0.40f),
+            end = Offset(w * 0.90f, h * 0.40f),
+            strokeWidth = strokeWidth
+        )
+        // Arrow inside pointing to the target date
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.30f, h * 0.64f),
+            end = Offset(w * 0.68f, h * 0.64f),
+            strokeWidth = strokeWidth,
+            cap = StrokeCap.Round
+        )
+        val arrowHead = Path().apply {
+            moveTo(w * 0.55f, h * 0.51f)
+            lineTo(w * 0.70f, h * 0.64f)
+            lineTo(w * 0.55f, h * 0.77f)
+        }
+        drawPath(
+            path = arrowHead,
             color = tint,
             style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
@@ -463,57 +554,48 @@ fun KurdistanFlagIcon(
 /**
  * Circular refresh arrow icon (used for "go to today").
  */
+/**
+ * Rerun-style circular arrow with a small play triangle, matching the
+ * Android Studio "Rerun" icon. Drawn from the 16x16 JetBrains SVG geometry.
+ */
 @Composable
 fun VectorRefreshIcon(
-    modifier: Modifier = Modifier.size(20.dp),
+    modifier: Modifier = Modifier.size(16.dp),
     tint: Color = MaterialTheme.colorScheme.primary
 ) {
     Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val strokeWidth = 2.dp.toPx()
-        val center = Offset(w / 2f, h / 2f)
-        val radius = minOf(w, h) * 0.33f
+        val s = minOf(size.width, size.height) / 16f
 
-        val startAngle = -60f
-        val sweep = 290f
-        drawArc(
-            color = tint,
-            startAngle = startAngle,
-            sweepAngle = sweep,
-            useCenter = false,
-            topLeft = Offset(center.x - radius, center.y - radius),
-            size = Size(radius * 2f, radius * 2f),
-            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-        )
-
-        // Arrowhead at the end of the arc
-        val endRad = Math.toRadians((startAngle + sweep).toDouble())
-        val tip = Offset(
-            center.x + radius * cos(endRad).toFloat(),
-            center.y + radius * sin(endRad).toFloat()
-        )
-        val tangentRad = endRad + Math.PI / 2.0
-        val headLength = radius * 0.6f
-        val spread = Math.toRadians(150.0)
-        val wing1 = Offset(
-            tip.x + headLength * cos(tangentRad + spread).toFloat(),
-            tip.y + headLength * sin(tangentRad + spread).toFloat()
-        )
-        val wing2 = Offset(
-            tip.x + headLength * cos(tangentRad - spread).toFloat(),
-            tip.y + headLength * sin(tangentRad - spread).toFloat()
-        )
-        val arrowHead = Path().apply {
-            moveTo(wing1.x, wing1.y)
-            lineTo(tip.x, tip.y)
-            lineTo(wing2.x, wing2.y)
+        // Circular arrow
+        val arrowPath = Path().apply {
+            moveTo(14f * s, 1.5f * s)
+            cubicTo(14f * s, 1.22386f * s, 13.7761f * s, 1f * s, 13.5f * s, 1f * s)
+            cubicTo(13.2239f * s, 1f * s, 13f * s, 1.22386f * s, 13f * s, 1.5f * s)
+            lineTo(13f * s, 4.68235f * s)
+            cubicTo(11.9256f * s, 3.06631f * s, 10.0877f * s, 2f * s, 8f * s, 2f * s)
+            cubicTo(4.68629f * s, 2f * s, 2f * s, 4.68629f * s, 2f * s, 8f * s)
+            cubicTo(2f * s, 11.3137f * s, 4.68629f * s, 14f * s, 8f * s, 14f * s)
+            lineTo(8f * s, 13f * s)
+            cubicTo(5.23858f * s, 13f * s, 3f * s, 10.7614f * s, 3f * s, 8f * s)
+            cubicTo(3f * s, 5.23858f * s, 5.23858f * s, 3f * s, 8f * s, 3f * s)
+            cubicTo(9.63527f * s, 3f * s, 11.0878f * s, 3.78495f * s, 12.0005f * s, 5f * s)
+            lineTo(9.5f * s, 5f * s)
+            cubicTo(9.22386f * s, 5f * s, 9f * s, 5.22386f * s, 9f * s, 5.5f * s)
+            cubicTo(9f * s, 5.77614f * s, 9.22386f * s, 6f * s, 9.5f * s, 6f * s)
+            lineTo(14f * s, 6f * s)
+            lineTo(14f * s, 1.5f * s)
+            close()
         }
-        drawPath(
-            path = arrowHead,
-            color = tint,
-            style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
+        drawPath(path = arrowPath, color = tint)
+
+        // Small play triangle at the bottom-right
+        val playPath = Path().apply {
+            moveTo(10f * s, 9.5f * s)
+            lineTo(14.9f * s, 12f * s)
+            lineTo(10f * s, 14.5f * s)
+            close()
+        }
+        drawPath(path = playPath, color = tint)
     }
 }
 
@@ -626,6 +708,39 @@ fun VectorThemeIcon(
                 cap = StrokeCap.Round
             )
         }
+    }
+}
+
+/** Crescent moon icon for toggling night mode. */
+@Composable
+fun VectorMoonIcon(
+    modifier: Modifier = Modifier.size(22.dp),
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    Canvas(modifier = modifier) {
+        val diameter = minOf(size.width, size.height)
+        val r = diameter * 0.42f
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+
+        val outer = Path().apply {
+            addOval(Rect(cx - r, cy - r, cx + r, cy + r))
+        }
+        // Offset disc that carves the crescent shape out of the full circle.
+        val cutout = Path().apply {
+            addOval(
+                Rect(
+                    left = cx - r + diameter * 0.34f,
+                    top = cy - r - diameter * 0.06f,
+                    right = cx + r + diameter * 0.34f,
+                    bottom = cy + r - diameter * 0.06f
+                )
+            )
+        }
+        val crescent = Path().apply {
+            op(outer, cutout, PathOperation.Difference)
+        }
+        drawPath(path = crescent, color = tint)
     }
 }
 

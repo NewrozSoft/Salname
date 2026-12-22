@@ -1,338 +1,167 @@
 package com.newrozSoft.rojhejmer.ui.theme
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-private fun luxuryDarkColorScheme() = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = DarkOnPrimary,
-    primaryContainer = DarkPrimaryContainer,
-    onPrimaryContainer = DarkOnPrimaryContainer,
-    secondary = DarkSecondary,
-    onSecondary = DarkOnSecondary,
-    secondaryContainer = DarkSecondaryContainer,
-    onSecondaryContainer = DarkOnSecondaryContainer,
-    tertiary = DarkTertiary,
-    onTertiary = DarkOnTertiary,
-    tertiaryContainer = DarkTertiaryContainer,
-    onTertiaryContainer = DarkOnTertiaryContainer,
-    background = DarkBackground,
-    onBackground = DarkOnBackground,
-    surface = DarkSurface,
-    onSurface = DarkOnSurface,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkOnSurfaceVariant,
-    outline = DarkOutline,
-    outlineVariant = DarkOutlineVariant,
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer
-)
+// ---------------------------------------------------------------------------
+// SALNAME THEME
+//
+// One seasonal palette → one Material 3 ColorScheme. All 36 M3 color roles are
+// mapped (including the surface-container tonal scale) so components can rely
+// purely on MaterialTheme.colorScheme without hard-coded colors.
+// ---------------------------------------------------------------------------
 
-private fun luxuryLightColorScheme() = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = LightOnPrimary,
-    primaryContainer = LightPrimaryContainer,
-    onPrimaryContainer = LightOnPrimaryContainer,
-    secondary = LightSecondary,
-    onSecondary = LightOnSecondary,
-    secondaryContainer = LightSecondaryContainer,
-    onSecondaryContainer = LightOnSecondaryContainer,
-    tertiary = LightTertiary,
-    onTertiary = LightOnTertiary,
-    tertiaryContainer = LightTertiaryContainer,
-    onTertiaryContainer = LightOnTertiaryContainer,
-    background = LightBackground,
-    onBackground = LightOnBackground,
-    surface = LightSurface,
-    onSurface = LightOnSurface,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightOnSurfaceVariant,
-    outline = LightOutline,
-    outlineVariant = LightOutlineVariant,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer
-)
+private fun SalnamePalette.toColorScheme(isDark: Boolean): ColorScheme {
+    val base = if (isDark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        inversePrimary = inversePrimary,
+        secondary = secondary,
+        onSecondary = onSecondary,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onSecondaryContainer,
+        tertiary = tertiary,
+        onTertiary = onTertiary,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = onTertiaryContainer,
+        background = background,
+        onBackground = onBackground,
+        surface = surface,
+        onSurface = onSurface,
+        surfaceVariant = surfaceVariant,
+        onSurfaceVariant = onSurfaceVariant,
+        surfaceTint = primary,
+        surfaceDim = surfaceDim,
+        surfaceBright = surfaceBright,
+        surfaceContainerLowest = surfaceContainerLowest,
+        surfaceContainerLow = surfaceContainerLow,
+        surfaceContainer = surfaceContainer,
+        surfaceContainerHigh = surfaceContainerHigh,
+        surfaceContainerHighest = surfaceContainerHighest,
+        outline = outline,
+        outlineVariant = outlineVariant,
+        inverseSurface = inverseSurface,
+        inverseOnSurface = inverseOnSurface,
+        error = error,
+        onError = onError,
+        errorContainer = errorContainer,
+        onErrorContainer = onErrorContainer,
+        scrim = scrim
+    )
+}
 
-private fun springLightColorScheme() = lightColorScheme(
-    primary = SpringLightPrimary,
-    onPrimary = SpringLightOnPrimary,
-    primaryContainer = SpringLightPrimaryContainer,
-    onPrimaryContainer = SpringLightOnPrimaryContainer,
-    secondary = SpringLightSecondary,
-    onSecondary = SpringLightOnSecondary,
-    secondaryContainer = SpringLightSecondaryContainer,
-    onSecondaryContainer = SpringLightOnSecondaryContainer,
-    tertiary = SpringLightTertiary,
-    onTertiary = SpringLightOnTertiary,
-    tertiaryContainer = SpringLightTertiaryContainer,
-    onTertiaryContainer = SpringLightOnTertiaryContainer,
-    background = SpringLightBackground,
-    onBackground = SpringLightOnBackground,
-    surface = SpringLightSurface,
-    onSurface = SpringLightOnSurface,
-    surfaceVariant = SpringLightSurfaceVariant,
-    onSurfaceVariant = SpringLightOnSurfaceVariant,
-    outline = SpringLightOutline,
-    outlineVariant = SpringLightOutlineVariant,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer
-)
-
-private fun springDarkColorScheme() = darkColorScheme(
-    primary = SpringDarkPrimary,
-    onPrimary = SpringDarkOnPrimary,
-    primaryContainer = SpringDarkPrimaryContainer,
-    onPrimaryContainer = SpringDarkOnPrimaryContainer,
-    secondary = SpringDarkSecondary,
-    onSecondary = SpringDarkOnSecondary,
-    secondaryContainer = SpringDarkSecondaryContainer,
-    onSecondaryContainer = SpringDarkOnSecondaryContainer,
-    tertiary = SpringDarkTertiary,
-    onTertiary = SpringDarkOnTertiary,
-    tertiaryContainer = SpringDarkTertiaryContainer,
-    onTertiaryContainer = SpringDarkOnTertiaryContainer,
-    background = SpringDarkBackground,
-    onBackground = SpringDarkOnBackground,
-    surface = SpringDarkSurface,
-    onSurface = SpringDarkOnSurface,
-    surfaceVariant = SpringDarkSurfaceVariant,
-    onSurfaceVariant = SpringDarkOnSurfaceVariant,
-    outline = SpringDarkOutline,
-    outlineVariant = SpringDarkOutlineVariant,
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer
-)
-
-private fun summerLightColorScheme() = lightColorScheme(
-    primary = SummerLightPrimary,
-    onPrimary = SummerLightOnPrimary,
-    primaryContainer = SummerLightPrimaryContainer,
-    onPrimaryContainer = SummerLightOnPrimaryContainer,
-    secondary = SummerLightSecondary,
-    onSecondary = SummerLightOnSecondary,
-    secondaryContainer = SummerLightSecondaryContainer,
-    onSecondaryContainer = SummerLightOnSecondaryContainer,
-    tertiary = SummerLightTertiary,
-    onTertiary = SummerLightOnTertiary,
-    tertiaryContainer = SummerLightTertiaryContainer,
-    onTertiaryContainer = SummerLightOnTertiaryContainer,
-    background = SummerLightBackground,
-    onBackground = SummerLightOnBackground,
-    surface = SummerLightSurface,
-    onSurface = SummerLightOnSurface,
-    surfaceVariant = SummerLightSurfaceVariant,
-    onSurfaceVariant = SummerLightOnSurfaceVariant,
-    outline = SummerLightOutline,
-    outlineVariant = SummerLightOutlineVariant,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer
-)
-
-private fun summerDarkColorScheme() = darkColorScheme(
-    primary = SummerDarkPrimary,
-    onPrimary = SummerDarkOnPrimary,
-    primaryContainer = SummerDarkPrimaryContainer,
-    onPrimaryContainer = SummerDarkOnPrimaryContainer,
-    secondary = SummerDarkSecondary,
-    onSecondary = SummerDarkOnSecondary,
-    secondaryContainer = SummerDarkSecondaryContainer,
-    onSecondaryContainer = SummerDarkOnSecondaryContainer,
-    tertiary = SummerDarkTertiary,
-    onTertiary = SummerDarkOnTertiary,
-    tertiaryContainer = SummerDarkTertiaryContainer,
-    onTertiaryContainer = SummerDarkOnTertiaryContainer,
-    background = SummerDarkBackground,
-    onBackground = SummerDarkOnBackground,
-    surface = SummerDarkSurface,
-    onSurface = SummerDarkOnSurface,
-    surfaceVariant = SummerDarkSurfaceVariant,
-    onSurfaceVariant = SummerDarkOnSurfaceVariant,
-    outline = SummerDarkOutline,
-    outlineVariant = SummerDarkOutlineVariant,
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer
-)
-
-private fun autumnLightColorScheme() = lightColorScheme(
-    primary = AutumnLightPrimary,
-    onPrimary = AutumnLightOnPrimary,
-    primaryContainer = AutumnLightPrimaryContainer,
-    onPrimaryContainer = AutumnLightOnPrimaryContainer,
-    secondary = AutumnLightSecondary,
-    onSecondary = AutumnLightOnSecondary,
-    secondaryContainer = AutumnLightSecondaryContainer,
-    onSecondaryContainer = AutumnLightOnSecondaryContainer,
-    tertiary = AutumnLightTertiary,
-    onTertiary = AutumnLightOnTertiary,
-    tertiaryContainer = AutumnLightTertiaryContainer,
-    onTertiaryContainer = AutumnLightOnTertiaryContainer,
-    background = AutumnLightBackground,
-    onBackground = AutumnLightOnBackground,
-    surface = AutumnLightSurface,
-    onSurface = AutumnLightOnSurface,
-    surfaceVariant = AutumnLightSurfaceVariant,
-    onSurfaceVariant = AutumnLightOnSurfaceVariant,
-    outline = AutumnLightOutline,
-    outlineVariant = AutumnLightOutlineVariant,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer
-)
-
-private fun autumnDarkColorScheme() = darkColorScheme(
-    primary = AutumnDarkPrimary,
-    onPrimary = AutumnDarkOnPrimary,
-    primaryContainer = AutumnDarkPrimaryContainer,
-    onPrimaryContainer = AutumnDarkOnPrimaryContainer,
-    secondary = AutumnDarkSecondary,
-    onSecondary = AutumnDarkOnSecondary,
-    secondaryContainer = AutumnDarkSecondaryContainer,
-    onSecondaryContainer = AutumnDarkOnSecondaryContainer,
-    tertiary = AutumnDarkTertiary,
-    onTertiary = AutumnDarkOnTertiary,
-    tertiaryContainer = AutumnDarkTertiaryContainer,
-    onTertiaryContainer = AutumnDarkOnTertiaryContainer,
-    background = AutumnDarkBackground,
-    onBackground = AutumnDarkOnBackground,
-    surface = AutumnDarkSurface,
-    onSurface = AutumnDarkOnSurface,
-    surfaceVariant = AutumnDarkSurfaceVariant,
-    onSurfaceVariant = AutumnDarkOnSurfaceVariant,
-    outline = AutumnDarkOutline,
-    outlineVariant = AutumnDarkOutlineVariant,
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer
-)
-
-private fun winterLightColorScheme() = lightColorScheme(
-    primary = WinterLightPrimary,
-    onPrimary = WinterLightOnPrimary,
-    primaryContainer = WinterLightPrimaryContainer,
-    onPrimaryContainer = WinterLightOnPrimaryContainer,
-    secondary = WinterLightSecondary,
-    onSecondary = WinterLightOnSecondary,
-    secondaryContainer = WinterLightSecondaryContainer,
-    onSecondaryContainer = WinterLightOnSecondaryContainer,
-    tertiary = WinterLightTertiary,
-    onTertiary = WinterLightOnTertiary,
-    tertiaryContainer = WinterLightTertiaryContainer,
-    onTertiaryContainer = WinterLightOnTertiaryContainer,
-    background = WinterLightBackground,
-    onBackground = WinterLightOnBackground,
-    surface = WinterLightSurface,
-    onSurface = WinterLightOnSurface,
-    surfaceVariant = WinterLightSurfaceVariant,
-    onSurfaceVariant = WinterLightOnSurfaceVariant,
-    outline = WinterLightOutline,
-    outlineVariant = WinterLightOutlineVariant,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer
-)
-
-private fun winterDarkColorScheme() = darkColorScheme(
-    primary = WinterDarkPrimary,
-    onPrimary = WinterDarkOnPrimary,
-    primaryContainer = WinterDarkPrimaryContainer,
-    onPrimaryContainer = WinterDarkOnPrimaryContainer,
-    secondary = WinterDarkSecondary,
-    onSecondary = WinterDarkOnSecondary,
-    secondaryContainer = WinterDarkSecondaryContainer,
-    onSecondaryContainer = WinterDarkOnSecondaryContainer,
-    tertiary = WinterDarkTertiary,
-    onTertiary = WinterDarkOnTertiary,
-    tertiaryContainer = WinterDarkTertiaryContainer,
-    onTertiaryContainer = WinterDarkOnTertiaryContainer,
-    background = WinterDarkBackground,
-    onBackground = WinterDarkOnBackground,
-    surface = WinterDarkSurface,
-    onSurface = WinterDarkOnSurface,
-    surfaceVariant = WinterDarkSurfaceVariant,
-    onSurfaceVariant = WinterDarkOnSurfaceVariant,
-    outline = WinterDarkOutline,
-    outlineVariant = WinterDarkOutlineVariant,
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer
-)
-
+/** Resolves the full Material 3 color scheme for a season and brightness. */
 fun getSeasonalColorScheme(
     themeMode: AppThemeMode,
-    darkTheme: Boolean,
-    kurdishMonth: Int = 1
+    darkTheme: Boolean
 ): ColorScheme {
-    val activeSeason = themeMode.resolveSeason(kurdishMonth)
-    return when (activeSeason) {
-        AppThemeMode.SPRING -> if (darkTheme) springDarkColorScheme() else springLightColorScheme()
-        AppThemeMode.SUMMER -> if (darkTheme) summerDarkColorScheme() else summerLightColorScheme()
-        AppThemeMode.AUTUMN -> if (darkTheme) autumnDarkColorScheme() else autumnLightColorScheme()
-        AppThemeMode.WINTER -> if (darkTheme) winterDarkColorScheme() else winterLightColorScheme()
-        else -> if (darkTheme) luxuryDarkColorScheme() else luxuryLightColorScheme()
-    }
+    val palette = if (darkTheme) themeMode.darkPalette() else themeMode.lightPalette()
+    return palette.toColorScheme(isDark = darkTheme)
 }
+
+/** The dedicated black & gold night-mode scheme, shared by all four seasons. */
+fun getNightColorScheme(): ColorScheme = NightPalette.toColorScheme(isDark = true)
+
+/** True while the app-wide night mode (black & gold theme) is active. */
+val LocalSalnameNightMode = staticCompositionLocalOf { false }
 
 @Composable
 fun SalnameTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    themeMode: AppThemeMode = AppThemeMode.DEFAULT,
-    kurdishMonth: Int = 1,
+    themeMode: AppThemeMode = AppThemeMode.SPRING,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = getSeasonalColorScheme(themeMode, darkTheme, kurdishMonth)
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    // Night mode always uses the dedicated black & gold palette, while the
+    // selected season keeps driving the daytime palette.
+    val colorScheme = remember(themeMode, darkTheme) {
+        if (darkTheme) getNightColorScheme() else getSeasonalColorScheme(themeMode, false)
+    }
+
+    SyncSystemBars(darkTheme = darkTheme)
+
+    CompositionLocalProvider(LocalSalnameNightMode provides darkTheme) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = SalnameTypography,
+            shapes = SalnameShapes,
+            content = content
+        )
+    }
 }
 
-/** Forces a dark palette for a specific section of the UI. */
+/**
+ * Keeps status/navigation bar icons readable when the user overrides the
+ * system dark mode from the in-app theme settings.
+ */
+@Composable
+private fun SyncSystemBars(darkTheme: Boolean) {
+    val view = LocalView.current
+    val activity = LocalActivity.current
+    if (view.isInEditMode || activity == null) return
+
+    SideEffect {
+        val window = activity.window
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !darkTheme
+            isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
+}
+
+/**
+ * Forces a dark palette for a specific section of the UI.
+ * In night mode this resolves to the black & gold night palette; otherwise it
+ * uses the active season's dark tonal palette.
+ */
 @Composable
 fun SalnameDarkSection(
-    themeMode: AppThemeMode = AppThemeMode.DEFAULT,
-    kurdishMonth: Int = 1,
+    themeMode: AppThemeMode = AppThemeMode.SPRING,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = getSeasonalColorScheme(themeMode, darkTheme = true, kurdishMonth = kurdishMonth)
+    val nightMode = LocalSalnameNightMode.current
+    val colorScheme = remember(themeMode, nightMode) {
+        if (nightMode) getNightColorScheme() else getSeasonalColorScheme(themeMode, darkTheme = true)
+    }
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = SalnameTypography,
+        shapes = SalnameShapes,
         content = content
     )
 }
 
-/** Forces a light palette for a specific section of the UI. */
+/**
+ * Forces a light palette for a specific section of the UI.
+ * In night mode the section stays dark (black & gold) so the whole screen
+ * remains in the night theme.
+ */
 @Composable
 fun SalnameLightSection(
-    themeMode: AppThemeMode = AppThemeMode.DEFAULT,
-    kurdishMonth: Int = 1,
+    themeMode: AppThemeMode = AppThemeMode.SPRING,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = getSeasonalColorScheme(themeMode, darkTheme = false, kurdishMonth = kurdishMonth)
+    val nightMode = LocalSalnameNightMode.current
+    val colorScheme = remember(themeMode, nightMode) {
+        if (nightMode) getNightColorScheme() else getSeasonalColorScheme(themeMode, darkTheme = false)
+    }
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = SalnameTypography,
+        shapes = SalnameShapes,
         content = content
     )
 }

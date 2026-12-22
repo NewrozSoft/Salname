@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark neutral window background to avoid a bright flash at launch. -->
+    <color name="salname_window_background">#FF04140B</color>
+</resources>

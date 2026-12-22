@@ -1,8 +1,5 @@
 package com.newrozSoft.rojhejmer.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,16 +27,22 @@ fun LanguageOnboardingScreen(
     val welcomeTitle = when (selectedLang) {
         AppLanguage.KURMANJI -> "Bi xêr hatî Salnameya Kurdî"
         AppLanguage.SORANI -> "بەخێر بێیت بۆ ساڵنامەی کوردی"
+        AppLanguage.PERSIAN -> "به سالنامه کردی خوش آمدید"
+        AppLanguage.TURKISH -> "Kürtçe Takvime Hoş Geldiniz"
     }
 
     val welcomeSubtitle = when (selectedLang) {
         AppLanguage.KURMANJI -> "Ji bo berdewamkirinê zimanê xwe hilbijêrin"
         AppLanguage.SORANI -> "تکایە زمانەکەت هەڵبژێرە بۆ بەردەوامبوون"
+        AppLanguage.PERSIAN -> "لطفاً برای ادامه زبان خود را انتخاب کنید"
+        AppLanguage.TURKISH -> "Devam etmek için dilinizi seçin"
     }
 
     val continueButtonText = when (selectedLang) {
         AppLanguage.KURMANJI -> "Berdewam bike ➔"
         AppLanguage.SORANI -> "◄ بەردەوامبە"
+        AppLanguage.PERSIAN -> "◄ ادامه"
+        AppLanguage.TURKISH -> "Devam et ➔"
     }
 
     Box(
@@ -65,8 +67,7 @@ fun LanguageOnboardingScreen(
         ) {
             // Kurdish Sun Header Symbol
             KurdishSunLogo(
-                modifier = Modifier.size(80.dp),
-                sunColor = MaterialTheme.colorScheme.primary
+                modifier = Modifier.size(80.dp)
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -90,12 +91,12 @@ fun LanguageOnboardingScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Language Cards (2x2 or Vertical Column)
+            // Language Cards
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                AppLanguage.values().forEach { language ->
+                AppLanguage.entries.forEach { language ->
                     val isSelected = selectedLang == language
                     LanguageOptionCard(
                         language = language,
@@ -138,11 +139,15 @@ fun LanguageOptionCard(
     val flagSymbol = when (language) {
         AppLanguage.KURMANJI -> "☀️"
         AppLanguage.SORANI -> "☀️"
+        AppLanguage.PERSIAN -> "☀️"
+        AppLanguage.TURKISH -> "☀️"
     }
 
     val subtitle = when (language) {
         AppLanguage.KURMANJI -> "Kurdî - Kurmancî (Latînî)"
-        AppLanguage.SORANI -> "کوردی - سۆرانی (عەرەبی)"
+        AppLanguage.SORANI -> "کوردی - سۆرانی (ئارامی)"
+        AppLanguage.PERSIAN -> "فارسی"
+        AppLanguage.TURKISH -> "Türkçe"
     }
 
     val cardBg = if (isSelected) {
