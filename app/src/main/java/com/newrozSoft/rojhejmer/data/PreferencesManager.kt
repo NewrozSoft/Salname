@@ -3,6 +3,7 @@ package com.newrozSoft.rojhejmer.data
 import android.content.Context
 import android.content.SharedPreferences
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
+import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 
 enum class AppLanguage(val code: String, val nativeName: String, val isRtl: Boolean) {
     KURMANJI("kmr", "Kurmancî", false),
@@ -18,6 +19,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_ONBOARDING_DONE = "key_onboarding_done"
         private const val KEY_ACTIVE_CALENDAR = "key_active_calendar"
         private const val KEY_DARK_THEME = "key_dark_theme"
+        private const val KEY_THEME_MODE = "key_theme_mode"
 
         // Widget Settings
         private const val KEY_WIDGET_SHOW_EVENT = "key_widget_show_event"
@@ -63,6 +65,15 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_DARK_THEME, false)
         set(value) {
             prefs.edit().putBoolean(KEY_DARK_THEME, value).apply()
+        }
+
+    var themeMode: AppThemeMode
+        get() {
+            val id = prefs.getString(KEY_THEME_MODE, AppThemeMode.DEFAULT.id) ?: AppThemeMode.DEFAULT.id
+            return AppThemeMode.entries.firstOrNull { it.id == id } ?: AppThemeMode.DEFAULT
+        }
+        set(value) {
+            prefs.edit().putString(KEY_THEME_MODE, value.id).apply()
         }
 
     // --- Widget Preferences ---

@@ -15,6 +15,7 @@ import com.newrozSoft.rojhejmer.model.KurdishEvent
 import com.newrozSoft.rojhejmer.model.LanguageDialect
 import com.newrozSoft.rojhejmer.model.UserNote
 import com.newrozSoft.rojhejmer.notification.SalnameNotificationManager
+import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 import com.newrozSoft.rojhejmer.widget.SalnameWidgetProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,7 @@ data class CalendarUiState(
     val currentLanguage: AppLanguage = AppLanguage.SORANI,
     val isOnboardingCompleted: Boolean = false,
     val isDarkTheme: Boolean = false,
+    val themeMode: AppThemeMode = AppThemeMode.DEFAULT,
     val selectedTab: AppNavigationTab = AppNavigationTab.CALENDAR,
     val activeCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
     val digitType: DigitType = DigitType.LATIN,
