@@ -1,8 +1,11 @@
 package com.newrozSoft.rojhejmer.ui.screens
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -10,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +70,8 @@ fun MainAppScreen(
 
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showWidgetSettingsDialog by remember { mutableStateOf(false) }
+    var showNotificationSettingsDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
     var showCompassDialog by remember { mutableStateOf(false) }
     var headerMonth by remember { mutableIntStateOf(currentKurdishMonth()) }
@@ -87,6 +94,13 @@ fun MainAppScreen(
                     val tabConverterText = AppLocalization.getTabConverter(lang)
                     val tabEventsText = AppLocalization.getTabEvents(lang)
 
+                    val todayDayNum = when (uiState.activeCalendar) {
+                        com.newrozSoft.rojhejmer.model.ActiveCalendarType.KURDISH -> uiState.todayDate.kurdishDate.day
+                        com.newrozSoft.rojhejmer.model.ActiveCalendarType.PERSIAN -> uiState.todayDate.persianDate.day
+                        com.newrozSoft.rojhejmer.model.ActiveCalendarType.GREGORIAN -> uiState.todayDate.gregorianDate.day
+                    }
+                    val todayDayText = AppLocalization.formatNumber(todayDayNum, uiState.digitType)
+
                     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
                     val scope = rememberCoroutineScope()
 
@@ -99,6 +113,7 @@ fun MainAppScreen(
                                 isDarkTheme = uiState.isDarkTheme,
                                 appTitle = appTitle,
                                 kurdishMonth = headerMonth,
+                                todayDayText = todayDayText,
                                 onLanguageClick = {
                                     scope.launch { drawerState.close() }
                                     showLanguageDialog = true
@@ -106,6 +121,14 @@ fun MainAppScreen(
                                 onThemeClick = {
                                     scope.launch { drawerState.close() }
                                     showThemeDialog = true
+                                },
+                                onWidgetClick = {
+                                    scope.launch { drawerState.close() }
+                                    showWidgetSettingsDialog = true
+                                },
+                                onNotificationClick = {
+                                    scope.launch { drawerState.close() }
+                                    showNotificationSettingsDialog = true
                                 },
                                 onConverterClick = {
                                     scope.launch { drawerState.close() }
@@ -140,11 +163,14 @@ fun MainAppScreen(
                                         }
                                     },
                                     title = {
-                                        Text(
-                                            text = appTitle,
-                                            fontSize = 20.sp,
-                                            fontWeight = FontWeight.ExtraBold
-                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                text = appTitle,
+                                                fontSize = 20.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
                                     },
                                     colors = TopAppBarDefaults.topAppBarColors(
                                         containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
@@ -152,20 +178,39 @@ fun MainAppScreen(
                                 )
                             },
                             bottomBar = {
-                                NavigationBar {
+                                NavigationBar(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    tonalElevation = 6.dp
+                                ) {
                                     val isCalendarSelected = uiState.selectedTab == AppNavigationTab.CALENDAR
                                     val isConverterSelected = uiState.selectedTab == AppNavigationTab.CONVERTER
                                     val isEventsSelected = uiState.selectedTab == AppNavigationTab.EVENTS
+
+                                    val navColors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
 
                                     NavigationBarItem(
                                         selected = isCalendarSelected,
                                         onClick = { viewModel.selectTab(AppNavigationTab.CALENDAR) },
                                         icon = {
                                             VectorCalendarIcon(
-                                                tint = if (isCalendarSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                modifier = Modifier.size(24.dp),
+                                                tint = if (isCalendarSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                dayNumber = todayDayText
                                             )
                                         },
-                                        label = { Text(tabCalendarText) }
+                                        label = {
+                                            Text(
+                                                tabCalendarText,
+                                                fontWeight = if (isCalendarSelected) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        },
+                                        colors = navColors
                                     )
                                     NavigationBarItem(
                                         selected = isConverterSelected,
@@ -175,7 +220,13 @@ fun MainAppScreen(
                                                 tint = if (isConverterSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         },
-                                        label = { Text(tabConverterText) }
+                                        label = {
+                                            Text(
+                                                tabConverterText,
+                                                fontWeight = if (isConverterSelected) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        },
+                                        colors = navColors
                                     )
                                     NavigationBarItem(
                                         selected = isEventsSelected,
@@ -185,7 +236,13 @@ fun MainAppScreen(
                                                 tint = if (isEventsSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         },
-                                        label = { Text(tabEventsText) }
+                                        label = {
+                                            Text(
+                                                tabEventsText,
+                                                fontWeight = if (isEventsSelected) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        },
+                                        colors = navColors
                                     )
                                 }
                             }
@@ -230,6 +287,37 @@ fun MainAppScreen(
                                 isDarkTheme = uiState.isDarkTheme,
                                 onThemeSelected = { dark -> viewModel.setDarkTheme(dark) },
                                 onDismiss = { showThemeDialog = false }
+                            )
+                        }
+
+                        if (showWidgetSettingsDialog) {
+                            WidgetSettingsDialog(
+                                currentLanguage = lang,
+                                showEvent = uiState.widgetShowEvent,
+                                showHistory = uiState.widgetShowHistory,
+                                primaryCalendar = uiState.widgetPrimaryCalendar,
+                                transparency = uiState.widgetTransparency,
+                                onSave = { ev, hist, pri, trans ->
+                                    viewModel.updateWidgetSettings(ev, hist, pri, trans)
+                                },
+                                onDismiss = { showWidgetSettingsDialog = false }
+                            )
+                        }
+
+                        if (showNotificationSettingsDialog) {
+                            NotificationSettingsDialog(
+                                currentLanguage = lang,
+                                enabled = uiState.notificationEnabled,
+                                showEvent = uiState.notificationShowEvent,
+                                primaryCalendar = uiState.notificationPrimaryCalendar,
+                                showKurdish = uiState.notificationShowKurdish,
+                                showPersian = uiState.notificationShowPersian,
+                                showGregorian = uiState.notificationShowGregorian,
+                                showHijri = uiState.notificationShowHijri,
+                                onSave = { en, ev, pri, k, p, g, h ->
+                                    viewModel.updateNotificationSettings(en, ev, pri, k, p, g, h)
+                                },
+                                onDismiss = { showNotificationSettingsDialog = false }
                             )
                         }
 

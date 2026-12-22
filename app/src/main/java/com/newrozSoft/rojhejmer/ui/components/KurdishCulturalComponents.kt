@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -15,9 +16,17 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.newrozSoft.rojhejmer.calendar.KurdishCalendarHelper
 import com.newrozSoft.rojhejmer.ui.theme.KurdishSunGold
+import java.util.Calendar
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -113,55 +122,89 @@ fun KurdishKilimBorder(
 
 // Custom Premium Vector Icons (Replacing Emojis)
 
+/**
+ * Dynamic Vector Calendar Icon.
+ * Displays the current day number (e.g. "21") dynamically inside the icon frame.
+ */
 @Composable
 fun VectorCalendarIcon(
     modifier: Modifier = Modifier.size(24.dp),
-    tint: Color = MaterialTheme.colorScheme.primary
+    tint: Color = MaterialTheme.colorScheme.primary,
+    dayNumber: String? = null
 ) {
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+
+    val resolvedDay = dayNumber ?: remember {
+        val cal = Calendar.getInstance()
+        val gYear = cal.get(Calendar.YEAR)
+        val gMonth = cal.get(Calendar.MONTH) + 1
+        val gDay = cal.get(Calendar.DAY_OF_MONTH)
+        KurdishCalendarHelper.getFullCalendarDateFromGregorian(gYear, gMonth, gDay).kurdishDate.day.toString()
+    }
+
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val strokeWidth = 2.dp.toPx()
+        val strokeWidth = 1.8.dp.toPx()
 
         // Outer rounded box
         drawRoundRect(
             color = tint,
-            topLeft = Offset(w * 0.1f, h * 0.2f),
-            size = Size(w * 0.8f, h * 0.7f),
-            cornerRadius = CornerRadius(w * 0.15f, h * 0.15f),
+            topLeft = Offset(w * 0.08f, h * 0.18f),
+            size = Size(w * 0.84f, h * 0.74f),
+            cornerRadius = CornerRadius(w * 0.14f, h * 0.14f),
             style = Stroke(width = strokeWidth)
         )
         // Top rings
         drawLine(
             color = tint,
-            start = Offset(w * 0.3f, h * 0.1f),
-            end = Offset(w * 0.3f, h * 0.25f),
-            strokeWidth = strokeWidth * 1.2f,
+            start = Offset(w * 0.30f, h * 0.06f),
+            end = Offset(w * 0.30f, h * 0.24f),
+            strokeWidth = strokeWidth * 1.3f,
             cap = StrokeCap.Round
         )
         drawLine(
             color = tint,
-            start = Offset(w * 0.7f, h * 0.1f),
-            end = Offset(w * 0.7f, h * 0.25f),
-            strokeWidth = strokeWidth * 1.2f,
+            start = Offset(w * 0.70f, h * 0.06f),
+            end = Offset(w * 0.70f, h * 0.24f),
+            strokeWidth = strokeWidth * 1.3f,
             cap = StrokeCap.Round
         )
         // Divider line
         drawLine(
             color = tint,
-            start = Offset(w * 0.1f, h * 0.4f),
-            end = Offset(w * 0.9f, h * 0.4f),
+            start = Offset(w * 0.08f, h * 0.38f),
+            end = Offset(w * 0.92f, h * 0.38f),
             strokeWidth = strokeWidth
         )
-        // Grid dots inside calendar
-        val dotRadius = strokeWidth * 0.8f
-        val cols = listOf(0.3f, 0.5f, 0.7f)
-        val rows = listOf(0.55f, 0.72f)
-        for (r in rows) {
-            for (c in cols) {
-                drawCircle(color = tint, radius = dotRadius, center = Offset(w * c, h * r))
-            }
-        }
+
+        // Draw dynamic day number inside the bottom area of the calendar icon
+        val textPx = w * (if (resolvedDay.length > 2) 0.32f else 0.40f)
+        val fontSizeSp = with(density) { textPx.toSp() }
+
+        val textLayoutResult = textMeasurer.measure(
+            text = resolvedDay,
+            style = TextStyle(
+                fontSize = fontSizeSp,
+                fontWeight = FontWeight.ExtraBold,
+                color = tint,
+                textAlign = TextAlign.Center
+            )
+        )
+
+        val textWidth = textLayoutResult.size.width
+        val textHeight = textLayoutResult.size.height
+        val centerX = w * 0.5f
+        val centerY = h * 0.63f
+
+        drawText(
+            textLayoutResult = textLayoutResult,
+            topLeft = Offset(
+                x = centerX - (textWidth / 2f),
+                y = centerY - (textHeight / 2f)
+            )
+        )
     }
 }
 
@@ -664,6 +707,81 @@ fun VectorCompassIcon(
             path = southNeedle,
             color = tint,
             style = Stroke(width = strokeWidth, join = StrokeJoin.Round)
+        )
+    }
+}
+
+/** Widget icon for widget settings. */
+@Composable
+fun VectorWidgetIcon(
+    modifier: Modifier = Modifier.size(22.dp),
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val strokeWidth = 1.8.dp.toPx()
+        val cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.1f, h * 0.1f),
+            size = Size(w * 0.8f, h * 0.4f),
+            cornerRadius = cornerRadius,
+            style = Stroke(width = strokeWidth)
+        )
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.1f, h * 0.58f),
+            size = Size(w * 0.36f, h * 0.32f),
+            cornerRadius = cornerRadius,
+            style = Stroke(width = strokeWidth)
+        )
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.54f, h * 0.58f),
+            size = Size(w * 0.36f, h * 0.32f),
+            cornerRadius = cornerRadius,
+            style = Stroke(width = strokeWidth)
+        )
+    }
+}
+
+/** Bell icon for notification settings. */
+@Composable
+fun VectorNotificationIcon(
+    modifier: Modifier = Modifier.size(22.dp),
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val strokeWidth = 1.8.dp.toPx()
+
+        val bellPath = Path().apply {
+            moveTo(w * 0.5f, h * 0.15f)
+            cubicTo(w * 0.35f, h * 0.15f, w * 0.25f, h * 0.3f, w * 0.25f, h * 0.55f)
+            lineTo(w * 0.18f, h * 0.72f)
+            lineTo(w * 0.82f, h * 0.72f)
+            lineTo(w * 0.75f, h * 0.55f)
+            cubicTo(w * 0.75f, h * 0.3f, w * 0.65f, h * 0.15f, w * 0.5f, h * 0.15f)
+            close()
+        }
+
+        drawPath(
+            path = bellPath,
+            color = tint,
+            style = Stroke(width = strokeWidth, join = StrokeJoin.Round)
+        )
+
+        drawArc(
+            color = tint,
+            startAngle = 0f,
+            sweepAngle = 180f,
+            useCenter = false,
+            topLeft = Offset(w * 0.41f, h * 0.76f),
+            size = Size(w * 0.18f, h * 0.14f),
+            style = Stroke(width = strokeWidth)
         )
     }
 }

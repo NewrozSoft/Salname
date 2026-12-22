@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,30 +34,16 @@ import androidx.compose.ui.unit.sp
 import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.ui.components.MonthHeaderIllustration
+import com.newrozSoft.rojhejmer.ui.components.VectorCalendarIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorChevronIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorCompassIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorConverterIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorInfoIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorLanguageIcon
+import com.newrozSoft.rojhejmer.ui.components.VectorNotificationIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorThemeIcon
-
-// Palette inspired by NewrozSoft / Kaniya Helbestan navigation drawer.
-private val GoldAccent = Color(0xFFC8963E)
-private val GoldLight = Color(0xFFE5C27B)
-private val Parchment = Color(0xFFF7F4EC)
-private val NightBackground = Color(0xFF0E1715)
-private val ItemTitleLight = Color(0xFF1A231F)
-private val ItemTitleDark = Color(0xFFF4F1EA)
-private val ItemSubtitleLight = Color(0xFF5F6B64)
-private val ItemSubtitleDark = Color(0xFF9BA8A1)
-private val IconContainerLight = Color(0xFFE7F1EC)
-private val IconBorderLight = Color(0xFFC4DBD0)
-private val IconContainerDark = Color(0xFF1D332C)
-private val IconBorderDark = Color(0xFF2E4D42)
-private val IconTintLight = Color(0xFF0F5132)
-private val IconTintDark = Color(0xFF6CC49B)
-private val DividerLight = Color(0xFFE5DFD2)
-private val DividerDark = Color(0xFF253832)
+import com.newrozSoft.rojhejmer.ui.components.VectorWidgetIcon
+import com.newrozSoft.rojhejmer.ui.theme.KurdishSunGold
 
 @Composable
 fun AppDrawerContent(
@@ -64,21 +51,24 @@ fun AppDrawerContent(
     isDarkTheme: Boolean,
     appTitle: String,
     kurdishMonth: Int,
+    todayDayText: String = "",
     onLanguageClick: () -> Unit,
     onThemeClick: () -> Unit,
+    onWidgetClick: () -> Unit,
+    onNotificationClick: () -> Unit,
     onConverterClick: () -> Unit,
     onAboutClick: () -> Unit,
     onCompassClick: () -> Unit
 ) {
-    val drawerBackground = if (isDarkTheme) NightBackground else Parchment
-    val titleColor = if (isDarkTheme) ItemTitleDark else ItemTitleLight
-    val subtitleColor = if (isDarkTheme) ItemSubtitleDark else ItemSubtitleLight
-    val iconContainer = if (isDarkTheme) IconContainerDark else IconContainerLight
-    val iconBorder = if (isDarkTheme) IconBorderDark else IconBorderLight
-    val iconTint = if (isDarkTheme) IconTintDark else IconTintLight
-    val dividerColor = if (isDarkTheme) DividerDark else DividerLight
-    val groupTitleColor = if (isDarkTheme) GoldLight else Color(0xFF0F5132)
-    val chevronColor = ItemSubtitleLight.copy(alpha = 0.7f)
+    val drawerBackground = MaterialTheme.colorScheme.surface
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val iconContainer = MaterialTheme.colorScheme.primaryContainer
+    val iconBorder = MaterialTheme.colorScheme.outlineVariant
+    val iconTint = MaterialTheme.colorScheme.primary
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val groupTitleColor = MaterialTheme.colorScheme.primary
+    val chevronColor = subtitleColor.copy(alpha = 0.7f)
 
     val headerSubtitle = when (lang) {
         AppLanguage.KURMANJI -> "Rojhejmer"
@@ -104,6 +94,22 @@ fun AppDrawerContent(
     val menuThemeSubtitle = when (lang) {
         AppLanguage.KURMANJI -> if (isDarkTheme) "Tema Tarî" else "Tema Ron"
         AppLanguage.SORANI -> if (isDarkTheme) "ڕووبەنگی تاریک" else "ڕووبەنگی ڕوون"
+    }
+    val menuWidgetLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Rêkxistina Wîcetan"
+        AppLanguage.SORANI -> "ڕێکخستنی ویجت"
+    }
+    val menuWidgetSubtitle = when (lang) {
+        AppLanguage.KURMANJI -> "Bûyer · Dîrok · Paşxan"
+        AppLanguage.SORANI -> "بۆنەی ڕۆژ · مێژوو · شفافیت"
+    }
+    val menuNotifLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Agahdarkirina Barê"
+        AppLanguage.SORANI -> "ڕێکخستنی ناتیفیکیشن بار"
+    }
+    val menuNotifSubtitle = when (lang) {
+        AppLanguage.KURMANJI -> "Bûyer û Cureyên Salnamyê"
+        AppLanguage.SORANI -> "بۆنەی ڕۆژ · نوع و اولویت تقویم"
     }
     val menuConverterLabel = when (lang) {
         AppLanguage.KURMANJI -> "Gûhartin"
@@ -137,8 +143,7 @@ fun AppDrawerContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            // Illustrated seasonal header: the artwork changes every Kurdish month
-            // according to the device date (weather, farming and daily life in Kurdistan).
+            // Illustrated seasonal header
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -149,7 +154,6 @@ fun AppDrawerContent(
                     modifier = Modifier.matchParentSize()
                 )
 
-                // Scrim that keeps the title readable over the illustration.
                 Box(
                     modifier = Modifier
                         .matchParentSize()
@@ -158,8 +162,8 @@ fun AppDrawerContent(
                                 colorStops = arrayOf(
                                     0.00f to Color(0x00000000),
                                     0.35f to Color(0x22000000),
-                                    0.62f to Color(0x9905100C),
-                                    1.00f to Color(0xE6081712)
+                                    0.65f to Color(0xCC000000),
+                                    1.00f to Color(0xF2000000)
                                 )
                             )
                         )
@@ -172,16 +176,25 @@ fun AppDrawerContent(
                         .padding(start = 20.dp, end = 20.dp, bottom = 18.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(GoldLight, CircleShape)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        if (todayDayText.isNotEmpty()) {
+                            VectorCalendarIcon(
+                                modifier = Modifier.size(20.dp),
+                                tint = KurdishSunGold,
+                                dayNumber = todayDayText
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .background(KurdishSunGold, CircleShape)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
                         Text(
                             text = monthLabel,
-                            color = GoldLight,
-                            fontSize = 12.sp,
+                            color = KurdishSunGold,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -190,7 +203,7 @@ fun AppDrawerContent(
 
                     Text(
                         text = appTitle,
-                        color = Color(0xFFFDFBF5),
+                        color = Color(0xFFFFFFFF),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
@@ -199,7 +212,7 @@ fun AppDrawerContent(
 
                     Text(
                         text = headerSubtitle,
-                        color = GoldLight,
+                        color = KurdishSunGold.copy(alpha = 0.9f),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -210,12 +223,40 @@ fun AppDrawerContent(
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
                         .height(2.dp)
-                        .background(GoldAccent)
+                        .background(KurdishSunGold)
                 )
             }
 
             // Group 1: General settings & tools
             DrawerGroupHeader(title = groupGeneral, color = groupTitleColor, dividerColor = dividerColor)
+
+            DrawerMenuItem(
+                title = menuWidgetLabel,
+                subtitle = menuWidgetSubtitle,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                iconContainerColor = iconContainer,
+                iconBorderColor = iconBorder,
+                chevronColor = chevronColor,
+                pointChevronLeft = lang.isRtl,
+                dividerColor = dividerColor,
+                icon = { VectorWidgetIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
+                onClick = onWidgetClick
+            )
+
+            DrawerMenuItem(
+                title = menuNotifLabel,
+                subtitle = menuNotifSubtitle,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                iconContainerColor = iconContainer,
+                iconBorderColor = iconBorder,
+                chevronColor = chevronColor,
+                pointChevronLeft = lang.isRtl,
+                dividerColor = dividerColor,
+                icon = { VectorNotificationIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
+                onClick = onNotificationClick
+            )
 
             DrawerMenuItem(
                 title = menuLanguageLabel,
@@ -224,7 +265,6 @@ fun AppDrawerContent(
                 subtitleColor = subtitleColor,
                 iconContainerColor = iconContainer,
                 iconBorderColor = iconBorder,
-                iconTint = iconTint,
                 chevronColor = chevronColor,
                 pointChevronLeft = lang.isRtl,
                 dividerColor = dividerColor,
@@ -239,7 +279,6 @@ fun AppDrawerContent(
                 subtitleColor = subtitleColor,
                 iconContainerColor = iconContainer,
                 iconBorderColor = iconBorder,
-                iconTint = iconTint,
                 chevronColor = chevronColor,
                 pointChevronLeft = lang.isRtl,
                 dividerColor = dividerColor,
@@ -254,7 +293,6 @@ fun AppDrawerContent(
                 subtitleColor = subtitleColor,
                 iconContainerColor = iconContainer,
                 iconBorderColor = iconBorder,
-                iconTint = iconTint,
                 chevronColor = chevronColor,
                 pointChevronLeft = lang.isRtl,
                 dividerColor = dividerColor,
@@ -269,7 +307,6 @@ fun AppDrawerContent(
                 subtitleColor = subtitleColor,
                 iconContainerColor = iconContainer,
                 iconBorderColor = iconBorder,
-                iconTint = iconTint,
                 chevronColor = chevronColor,
                 pointChevronLeft = lang.isRtl,
                 dividerColor = dividerColor,
@@ -287,7 +324,6 @@ fun AppDrawerContent(
                 subtitleColor = subtitleColor,
                 iconContainerColor = iconContainer,
                 iconBorderColor = iconBorder,
-                iconTint = iconTint,
                 chevronColor = chevronColor,
                 pointChevronLeft = lang.isRtl,
                 dividerColor = dividerColor,
@@ -336,7 +372,6 @@ private fun DrawerMenuItem(
     subtitleColor: Color,
     iconContainerColor: Color,
     iconBorderColor: Color,
-    iconTint: Color,
     chevronColor: Color,
     pointChevronLeft: Boolean,
     dividerColor: Color,
@@ -348,16 +383,16 @@ private fun DrawerMenuItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onClick)
-                .padding(horizontal = 6.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .background(iconContainerColor, RoundedCornerShape(11.dp))
-                    .border(1.dp, iconBorderColor, RoundedCornerShape(11.dp)),
+                    .size(38.dp)
+                    .background(iconContainerColor, RoundedCornerShape(12.dp))
+                    .border(1.dp, iconBorderColor, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 icon()

@@ -18,6 +18,21 @@ class PreferencesManager(context: Context) {
         private const val KEY_ONBOARDING_DONE = "key_onboarding_done"
         private const val KEY_ACTIVE_CALENDAR = "key_active_calendar"
         private const val KEY_DARK_THEME = "key_dark_theme"
+
+        // Widget Settings
+        private const val KEY_WIDGET_SHOW_EVENT = "key_widget_show_event"
+        private const val KEY_WIDGET_SHOW_HISTORY = "key_widget_show_history"
+        private const val KEY_WIDGET_PRIMARY_CALENDAR = "key_widget_primary_calendar"
+        private const val KEY_WIDGET_TRANSPARENCY = "key_widget_transparency"
+
+        // Notification Bar Settings
+        private const val KEY_NOTIF_ENABLED = "key_notif_enabled"
+        private const val KEY_NOTIF_SHOW_EVENT = "key_notif_show_event"
+        private const val KEY_NOTIF_PRIMARY_CALENDAR = "key_notif_primary_calendar"
+        private const val KEY_NOTIF_SHOW_KURDISH = "key_notif_show_kurdish"
+        private const val KEY_NOTIF_SHOW_PERSIAN = "key_notif_show_persian"
+        private const val KEY_NOTIF_SHOW_GREGORIAN = "key_notif_show_gregorian"
+        private const val KEY_NOTIF_SHOW_HIJRI = "key_notif_show_hijri"
     }
 
     var language: AppLanguage
@@ -48,5 +63,81 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_DARK_THEME, false)
         set(value) {
             prefs.edit().putBoolean(KEY_DARK_THEME, value).apply()
+        }
+
+    // --- Widget Preferences ---
+
+    var isWidgetShowEvent: Boolean
+        get() = prefs.getBoolean(KEY_WIDGET_SHOW_EVENT, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_WIDGET_SHOW_EVENT, value).apply()
+        }
+
+    var isWidgetShowHistory: Boolean
+        get() = prefs.getBoolean(KEY_WIDGET_SHOW_HISTORY, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_WIDGET_SHOW_HISTORY, value).apply()
+        }
+
+    var widgetPrimaryCalendar: ActiveCalendarType
+        get() {
+            val id = prefs.getString(KEY_WIDGET_PRIMARY_CALENDAR, ActiveCalendarType.KURDISH.id) ?: ActiveCalendarType.KURDISH.id
+            return ActiveCalendarType.entries.firstOrNull { it.id == id } ?: ActiveCalendarType.KURDISH
+        }
+        set(value) {
+            prefs.edit().putString(KEY_WIDGET_PRIMARY_CALENDAR, value.id).apply()
+        }
+
+    var widgetTransparency: Int
+        get() = prefs.getInt(KEY_WIDGET_TRANSPARENCY, 20)
+        set(value) {
+            prefs.edit().putInt(KEY_WIDGET_TRANSPARENCY, value.coerceIn(0, 100)).apply()
+        }
+
+    // --- Notification Preferences ---
+
+    var isNotificationEnabled: Boolean
+        get() = prefs.getBoolean(KEY_NOTIF_ENABLED, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_NOTIF_ENABLED, value).apply()
+        }
+
+    var isNotificationShowEvent: Boolean
+        get() = prefs.getBoolean(KEY_NOTIF_SHOW_EVENT, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_NOTIF_SHOW_EVENT, value).apply()
+        }
+
+    var notificationPrimaryCalendar: ActiveCalendarType
+        get() {
+            val id = prefs.getString(KEY_NOTIF_PRIMARY_CALENDAR, ActiveCalendarType.KURDISH.id) ?: ActiveCalendarType.KURDISH.id
+            return ActiveCalendarType.entries.firstOrNull { it.id == id } ?: ActiveCalendarType.KURDISH
+        }
+        set(value) {
+            prefs.edit().putString(KEY_NOTIF_PRIMARY_CALENDAR, value.id).apply()
+        }
+
+    var isNotificationShowKurdish: Boolean
+        get() = prefs.getBoolean(KEY_NOTIF_SHOW_KURDISH, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_NOTIF_SHOW_KURDISH, value).apply()
+        }
+
+    var isNotificationShowPersian: Boolean
+        get() = prefs.getBoolean(KEY_NOTIF_SHOW_PERSIAN, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_NOTIF_SHOW_PERSIAN, value).apply()
+        }
+
+    var isNotificationShowGregorian: Boolean
+        get() = prefs.getBoolean(KEY_NOTIF_SHOW_GREGORIAN, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_NOTIF_SHOW_GREGORIAN, value).apply()
+        }
+
+    var isNotificationShowHijri: Boolean
+        get() = prefs.getBoolean(KEY_NOTIF_SHOW_HIJRI, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_NOTIF_SHOW_HIJRI, value).apply()
         }
 }

@@ -14,6 +14,8 @@ import com.newrozSoft.rojhejmer.model.HistoricalEvent
 import com.newrozSoft.rojhejmer.model.KurdishEvent
 import com.newrozSoft.rojhejmer.model.LanguageDialect
 import com.newrozSoft.rojhejmer.model.UserNote
+import com.newrozSoft.rojhejmer.notification.SalnameNotificationManager
+import com.newrozSoft.rojhejmer.widget.SalnameWidgetProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +40,19 @@ data class CalendarUiState(
     val todayDate: FullCalendarDate,
     val selectedDate: FullCalendarDate,
     val userNotes: List<UserNote> = emptyList(),
+    // Widget settings
+    val widgetShowEvent: Boolean = true,
+    val widgetShowHistory: Boolean = true,
+    val widgetPrimaryCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
+    val widgetTransparency: Int = 20,
+    // Notification Bar settings
+    val notificationEnabled: Boolean = true,
+    val notificationShowEvent: Boolean = true,
+    val notificationPrimaryCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
+    val notificationShowKurdish: Boolean = true,
+    val notificationShowPersian: Boolean = true,
+    val notificationShowGregorian: Boolean = true,
+    val notificationShowHijri: Boolean = true,
     // Date Converter State
     val converterInputYear: String = "2026",
     val converterInputMonth: String = "3",
@@ -89,16 +104,31 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             selectedDate = todayFullDate,
             displayedYear = initialDispYear,
             displayedMonth = initialDispMonth,
+            widgetShowEvent = prefsManager.isWidgetShowEvent,
+            widgetShowHistory = prefsManager.isWidgetShowHistory,
+            widgetPrimaryCalendar = prefsManager.widgetPrimaryCalendar,
+            widgetTransparency = prefsManager.widgetTransparency,
+            notificationEnabled = prefsManager.isNotificationEnabled,
+            notificationShowEvent = prefsManager.isNotificationShowEvent,
+            notificationPrimaryCalendar = prefsManager.notificationPrimaryCalendar,
+            notificationShowKurdish = prefsManager.isNotificationShowKurdish,
+            notificationShowPersian = prefsManager.isNotificationShowPersian,
+            notificationShowGregorian = prefsManager.isNotificationShowGregorian,
+            notificationShowHijri = prefsManager.isNotificationShowHijri,
             converterResultDate = todayFullDate
         )
 
         _uiState = MutableStateFlow(initialState)
         uiState = _uiState.asStateFlow()
+
+        SalnameNotificationManager.updateNotification(application)
     }
 
     fun setAppLanguage(language: AppLanguage) {
         prefsManager.language = language
         _uiState.value = _uiState.value.copy(currentLanguage = language)
+        SalnameWidgetProvider.updateAllWidgets(getApplication())
+        SalnameNotificationManager.updateNotification(getApplication())
     }
 
     fun setDarkTheme(enabled: Boolean) {
@@ -113,10 +143,13 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             currentLanguage = language,
             isOnboardingCompleted = true
         )
+        SalnameWidgetProvider.updateAllWidgets(getApplication())
+        SalnameNotificationManager.updateNotification(getApplication())
     }
 
     fun setActiveCalendar(calendarType: ActiveCalendarType) {
         prefsManager.activeCalendar = calendarType
+        SalnameWidgetProvider.updateAllWidgets(getApplication())
         val selected = _uiState.value.selectedDate
         val newYear = when (calendarType) {
             ActiveCalendarType.KURDISH -> selected.kurdishDate.year
@@ -133,6 +166,57 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             displayedYear = newYear,
             displayedMonth = newMonth
         )
+    }
+
+    fun updateWidgetSettings(
+        showEvent: Boolean,
+        showHistory: Boolean,
+        primaryCalendar: ActiveCalendarType,
+        transparency: Int
+    ) {
+        prefsManager.isWidgetShowEvent = showEvent
+        prefsManager.isWidgetShowHistory = showHistory
+        prefsManager.widgetPrimaryCalendar = primaryCalendar
+        prefsManager.widgetTransparency = transparency
+
+        _uiState.value = _uiState.value.copy(
+            widgetShowEvent = showEvent,
+            widgetShowHistory = showHistory,
+            widgetPrimaryCalendar = primaryCalendar,
+            widgetTransparency = transparency
+        )
+
+        SalnameWidgetProvider.updateAllWidgets(getApplication())
+    }
+
+    fun updateNotificationSettings(
+        enabled: Boolean,
+        showEvent: Boolean,
+        primaryCalendar: ActiveCalendarType,
+        showKurdish: Boolean,
+        showPersian: Boolean,
+        showGregorian: Boolean,
+        showHijri: Boolean
+    ) {
+        prefsManager.isNotificationEnabled = enabled
+        prefsManager.isNotificationShowEvent = showEvent
+        prefsManager.notificationPrimaryCalendar = primaryCalendar
+        prefsManager.isNotificationShowKurdish = showKurdish
+        prefsManager.isNotificationShowPersian = showPersian
+        prefsManager.isNotificationShowGregorian = showGregorian
+        prefsManager.isNotificationShowHijri = showHijri
+
+        _uiState.value = _uiState.value.copy(
+            notificationEnabled = enabled,
+            notificationShowEvent = showEvent,
+            notificationPrimaryCalendar = primaryCalendar,
+            notificationShowKurdish = showKurdish,
+            notificationShowPersian = showPersian,
+            notificationShowGregorian = showGregorian,
+            notificationShowHijri = showHijri
+        )
+
+        SalnameNotificationManager.updateNotification(getApplication())
     }
 
     fun selectTab(tab: AppNavigationTab) {

@@ -3,15 +3,28 @@ package com.newrozSoft.rojhejmer.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.net.Uri
+import android.view.View
 import android.widget.RemoteViews
 import com.newrozSoft.rojhejmer.MainActivity
 import com.newrozSoft.rojhejmer.R
 import com.newrozSoft.rojhejmer.calendar.KurdishCalendarHelper
+import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.AppLocalization
+import com.newrozSoft.rojhejmer.data.DiDirokeDeIroProvider
+import com.newrozSoft.rojhejmer.data.KurdishEventsProvider
 import com.newrozSoft.rojhejmer.data.PreferencesManager
+import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.model.DigitType
+import com.newrozSoft.rojhejmer.notification.SalnameNotificationManager
 import java.util.Calendar
 
 class SalnameWidgetProvider : AppWidgetProvider() {
@@ -22,7 +35,30 @@ class SalnameWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        val action = intent.action
+        if (action == Intent.ACTION_DATE_CHANGED ||
+            action == Intent.ACTION_TIME_CHANGED ||
+            action == Intent.ACTION_TIMEZONE_CHANGED ||
+            action == Intent.ACTION_BOOT_COMPLETED ||
+            action == AppWidgetManager.ACTION_APPWIDGET_UPDATE
+        ) {
+            updateAllWidgets(context)
+            SalnameNotificationManager.updateNotification(context)
+        }
+    }
+
     companion object {
+        fun updateAllWidgets(context: Context) {
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val componentName = ComponentName(context, SalnameWidgetProvider::class.java)
+            val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
+            for (id in appWidgetIds) {
+                updateAppWidget(context, appWidgetManager, id)
+            }
+        }
+
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val prefs = PreferencesManager(context)
             val cal = Calendar.getInstance()
@@ -32,26 +68,86 @@ class SalnameWidgetProvider : AppWidgetProvider() {
 
             val today = KurdishCalendarHelper.getFullCalendarDateFromGregorian(gYear, gMonth, gDay)
             val lang = prefs.language
+            val digitType = DigitType.LATIN
+
+            val primaryCalendar = prefs.widgetPrimaryCalendar
 
             val dowName = AppLocalization.getDayOfWeekName(today.dayOfWeek, lang)
             val kMonthName = AppLocalization.getKurdishMonthName(today.kurdishDate.month, lang)
             val pMonthName = AppLocalization.getPersianMonthName(today.persianDate.month, lang)
             val gMonthName = AppLocalization.getGregorianMonthName(today.gregorianDate.month, lang)
 
-            val kNumDay = AppLocalization.formatNumber(today.kurdishDate.day, DigitType.LATIN)
-            val kNumYear = AppLocalization.formatNumber(today.kurdishDate.year, DigitType.LATIN)
-            val pNumDay = AppLocalization.formatNumber(today.persianDate.day, DigitType.LATIN)
-            val pNumYear = AppLocalization.formatNumber(today.persianDate.year, DigitType.LATIN)
-            val gNumDay = AppLocalization.formatNumber(today.gregorianDate.day, DigitType.LATIN)
-            val gNumYear = AppLocalization.formatNumber(today.gregorianDate.year, DigitType.LATIN)
+            val kNumDay = AppLocalization.formatNumber(today.kurdishDate.day, digitType)
+            val kNumYear = AppLocalization.formatNumber(today.kurdishDate.year, digitType)
+            val pNumDay = AppLocalization.formatNumber(today.persianDate.day, digitType)
+            val pNumYear = AppLocalization.formatNumber(today.persianDate.year, digitType)
+            val gNumDay = AppLocalization.formatNumber(today.gregorianDate.day, digitType)
+            val gNumYear = AppLocalization.formatNumber(today.gregorianDate.year, digitType)
 
             val kurdishDateText = "$kNumDay $kMonthName $kNumYear"
-            val secondaryText = "$pNumDay $pMonthName $pNumYear | $gNumDay $gMonthName $gNumYear"
+            val persianDateText = "$pNumDay $pMonthName $pNumYear"
+            val gregorianDateText = "$gNumDay $gMonthName $gNumYear"
+
+            val mainDateText: String
+            val secondaryText: String
+
+            when (primaryCalendar) {
+                ActiveCalendarType.KURDISH -> {
+                    mainDateText = kurdishDateText
+                    secondaryText = "$persianDateText | $gregorianDateText"
+                }
+                ActiveCalendarType.PERSIAN -> {
+                    mainDateText = persianDateText
+                    secondaryText = "$kurdishDateText | $gregorianDateText"
+                }
+                ActiveCalendarType.GREGORIAN -> {
+                    mainDateText = gregorianDateText
+                    secondaryText = "$kurdishDateText | $persianDateText"
+                }
+            }
 
             val views = RemoteViews(context.packageName, R.layout.widget_salname)
+
+            // Dynamic Background Image with Transparency and Reduced Corner Radius / 50% Reduced Border Thickness
+            val bgBitmap = createWidgetBackgroundBitmap(400, 240, prefs.widgetTransparency)
+            views.setImageViewBitmap(R.id.widget_background_image, bgBitmap)
+
             views.setTextViewText(R.id.widget_day_name, dowName)
-            views.setTextViewText(R.id.widget_kurdish_date, kurdishDateText)
+            views.setTextViewText(R.id.widget_kurdish_date, mainDateText)
             views.setTextViewText(R.id.widget_secondary_dates, secondaryText)
+
+            // Daily Event
+            if (prefs.isWidgetShowEvent) {
+                val events = KurdishEventsProvider.getEventsForDay(today.kurdishDate.month, today.kurdishDate.day)
+                if (events.isNotEmpty()) {
+                    val ev = events.first()
+                    val evTitle = if (lang == AppLanguage.KURMANJI) ev.titleKurmanji else ev.titleSorani
+                    views.setTextViewText(R.id.widget_event_text, "🎉 $evTitle")
+                    views.setViewVisibility(R.id.widget_event_text, View.VISIBLE)
+                } else {
+                    views.setViewVisibility(R.id.widget_event_text, View.GONE)
+                }
+            } else {
+                views.setViewVisibility(R.id.widget_event_text, View.GONE)
+            }
+
+            // Today in History (Scrollable ListView)
+            if (prefs.isWidgetShowHistory) {
+                val histEvents = DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gMonth, gDay)
+                if (histEvents.isNotEmpty()) {
+                    val historyIntent = Intent(context, SalnameWidgetService::class.java).apply {
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                        data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+                    }
+                    views.setRemoteAdapter(R.id.widget_history_list, historyIntent)
+                    views.setViewVisibility(R.id.widget_history_list, View.VISIBLE)
+                    appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_history_list)
+                } else {
+                    views.setViewVisibility(R.id.widget_history_list, View.GONE)
+                }
+            } else {
+                views.setViewVisibility(R.id.widget_history_list, View.GONE)
+            }
 
             val intent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(
@@ -63,6 +159,33 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        private fun createWidgetBackgroundBitmap(width: Int, height: Int, transparencyPercent: Int): Bitmap {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+
+            val alpha = ((100 - transparencyPercent.coerceIn(0, 100)) * 255 / 100).coerceIn(0, 255)
+            val rx = 14f // Reduced corner radius for a sleeker golden frame
+            val rect = RectF(4f, 4f, width - 4f, height - 4f)
+
+            if (alpha > 0) {
+                val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.argb(alpha, 0x16, 0x1C, 0x24)
+                    style = Paint.Style.FILL
+                }
+                canvas.drawRoundRect(rect, rx, rx, bgPaint)
+            }
+
+            val strokeAlpha = alpha.coerceAtLeast(140).coerceIn(140, 255)
+            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(strokeAlpha, 0xFF, 0xC1, 0x07)
+                style = Paint.Style.STROKE
+                strokeWidth = 1.75f // Reduced border thickness by 50% (from 3.5f to 1.75f)
+            }
+            canvas.drawRoundRect(rect, rx, rx, strokePaint)
+
+            return bitmap
         }
     }
 }

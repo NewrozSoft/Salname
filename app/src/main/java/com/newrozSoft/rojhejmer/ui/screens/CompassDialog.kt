@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,8 +35,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -55,6 +58,7 @@ fun CompassDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     var azimuth by remember { mutableStateOf(0f) }
     var hasSensor by remember { mutableStateOf(true) }
 
@@ -156,120 +160,122 @@ fun CompassDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(26.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            shadowElevation = 8.dp
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
+            Surface(
+                shape = RoundedCornerShape(26.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp,
+                shadowElevation = 8.dp
             ) {
-                Text(
-                    text = title,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                val ringColor = MaterialTheme.colorScheme.outlineVariant
-                val tickColor = MaterialTheme.colorScheme.onSurfaceVariant
-                val northColor = Color(0xFFD32F2F)
-                val southColor = MaterialTheme.colorScheme.onSurfaceVariant
-                val centerColor = MaterialTheme.colorScheme.primary
-
-                Box(
+                Column(
                     modifier = Modifier
-                        .size(232.dp)
-                        .graphicsLayer { rotationZ = -azimuth },
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val c = Offset(size.width / 2f, size.height / 2f)
-                        val r = size.minDimension / 2f - 8.dp.toPx()
+                    Text(
+                        text = title,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
 
-                        drawCircle(
-                            color = ringColor,
-                            radius = r,
-                            center = c,
-                            style = Stroke(width = 3.dp.toPx())
-                        )
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                        for (i in 0 until 24) {
-                            val angle = Math.toRadians(i * 15.0 - 90.0)
-                            val inner = if (i % 6 == 0) r * 0.84f else r * 0.91f
-                            drawLine(
-                                color = tickColor,
-                                start = Offset(
-                                    c.x + inner * cos(angle).toFloat(),
-                                    c.y + inner * sin(angle).toFloat()
-                                ),
-                                end = Offset(
-                                    c.x + r * cos(angle).toFloat(),
-                                    c.y + r * sin(angle).toFloat()
-                                ),
-                                strokeWidth = if (i % 6 == 0) 2.5.dp.toPx() else 1.2.dp.toPx(),
-                                cap = StrokeCap.Round
+                    val ringColor = MaterialTheme.colorScheme.outlineVariant
+                    val tickColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    val northColor = Color(0xFFD32F2F)
+                    val southColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    val centerColor = MaterialTheme.colorScheme.primary
+
+                    Box(
+                        modifier = Modifier
+                            .size(232.dp)
+                            .graphicsLayer { rotationZ = -azimuth },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val c = Offset(size.width / 2f, size.height / 2f)
+                            val r = size.minDimension / 2f - 8.dp.toPx()
+
+                            drawCircle(
+                                color = ringColor,
+                                radius = r,
+                                center = c,
+                                style = Stroke(width = 3.dp.toPx())
                             )
+
+                            for (i in 0 until 24) {
+                                val angle = Math.toRadians(i * 15.0 - 90.0)
+                                val inner = if (i % 6 == 0) r * 0.84f else r * 0.91f
+                                drawLine(
+                                    color = tickColor,
+                                    start = Offset(
+                                        c.x + inner * cos(angle).toFloat(),
+                                        c.y + inner * sin(angle).toFloat()
+                                    ),
+                                    end = Offset(
+                                        c.x + r * cos(angle).toFloat(),
+                                        c.y + r * sin(angle).toFloat()
+                                    ),
+                                    strokeWidth = if (i % 6 == 0) 2.5.dp.toPx() else 1.2.dp.toPx(),
+                                    cap = StrokeCap.Round
+                                )
+                            }
+
+                            val side = r * 0.12f
+                            val needleHalf = r * 0.62f
+                            val northPath = Path().apply {
+                                moveTo(c.x, c.y - needleHalf)
+                                lineTo(c.x + side, c.y)
+                                lineTo(c.x - side, c.y)
+                                close()
+                            }
+                            val southPath = Path().apply {
+                                moveTo(c.x, c.y + needleHalf)
+                                lineTo(c.x + side, c.y)
+                                lineTo(c.x - side, c.y)
+                                close()
+                            }
+                            drawPath(path = northPath, color = northColor)
+                            drawPath(path = southPath, color = southColor)
+                            drawCircle(color = centerColor, radius = r * 0.065f, center = c)
                         }
 
-                        val side = r * 0.12f
-                        val needleHalf = r * 0.62f
-                        val northPath = Path().apply {
-                            moveTo(c.x, c.y - needleHalf)
-                            lineTo(c.x + side, c.y)
-                            lineTo(c.x - side, c.y)
-                            close()
-                        }
-                        val southPath = Path().apply {
-                            moveTo(c.x, c.y + needleHalf)
-                            lineTo(c.x + side, c.y)
-                            lineTo(c.x - side, c.y)
-                            close()
-                        }
-                        drawPath(path = northPath, color = northColor)
-                        drawPath(path = southPath, color = southColor)
-                        drawCircle(color = centerColor, radius = r * 0.065f, center = c)
+                        Text(
+                            text = "N",
+                            color = northColor,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 18.sp,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 16.dp)
+                        )
                     }
 
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     Text(
-                        text = "N",
-                        color = northColor,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 18.sp,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 16.dp)
+                        text = "${azimuth.roundToInt()}°",
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                Text(
-                    text = "${azimuth.roundToInt()}°",
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                    Text(
+                        text = hint,
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
-                Text(
-                    text = hint,
-                    fontSize = 13.sp,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Button(onClick = onDismiss) {
-                    Text(text = closeLabel)
+                    Button(onClick = onDismiss) {
+                        Text(text = closeLabel)
+                    }
                 }
             }
         }
