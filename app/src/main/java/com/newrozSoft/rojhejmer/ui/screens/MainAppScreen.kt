@@ -1,11 +1,9 @@
 package com.newrozSoft.rojhejmer.ui.screens
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -23,6 +21,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,7 +29,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -89,6 +87,10 @@ fun MainAppScreen(
                         }
                     )
                 } else {
+                    BackHandler(enabled = uiState.selectedTab != AppNavigationTab.CALENDAR) {
+                        viewModel.selectTab(AppNavigationTab.CALENDAR)
+                    }
+
                     val appTitle = AppLocalization.getAppTitle(lang)
                     val tabCalendarText = AppLocalization.getTabCalendar(lang)
                     val tabConverterText = AppLocalization.getTabConverter(lang)
@@ -103,6 +105,12 @@ fun MainAppScreen(
 
                     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
                     val scope = rememberCoroutineScope()
+
+                    LaunchedEffect(drawerState.isOpen) {
+                        if (drawerState.isOpen) {
+                            headerMonth = currentKurdishMonth()
+                        }
+                    }
 
                     ModalNavigationDrawer(
                         drawerState = drawerState,
@@ -163,14 +171,12 @@ fun MainAppScreen(
                                         }
                                     },
                                     title = {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(
-                                                text = appTitle,
-                                                fontSize = 20.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
+                                        Text(
+                                            text = appTitle,
+                                            fontSize = 20.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
                                     },
                                     colors = TopAppBarDefaults.topAppBarColors(
                                         containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)

@@ -77,26 +77,10 @@ object SalnameNotificationManager {
 
         val dowName = AppLocalization.getDayOfWeekName(today.dayOfWeek, lang)
 
-        val kNumDay = AppLocalization.formatNumber(today.kurdishDate.day, digitType)
-        val kMonthName = AppLocalization.getKurdishMonthName(today.kurdishDate.month, lang)
-        val kNumYear = AppLocalization.formatNumber(today.kurdishDate.year, digitType)
-
-        val pNumDay = AppLocalization.formatNumber(today.persianDate.day, digitType)
-        val pMonthName = AppLocalization.getPersianMonthName(today.persianDate.month, lang)
-        val pNumYear = AppLocalization.formatNumber(today.persianDate.year, digitType)
-
-        val gNumDay = AppLocalization.formatNumber(today.gregorianDate.day, digitType)
-        val gMonthName = AppLocalization.getGregorianMonthName(today.gregorianDate.month, lang)
-        val gNumYear = AppLocalization.formatNumber(today.gregorianDate.year, digitType)
-
-        val hNumDay = AppLocalization.formatNumber(today.hijriDate.day, digitType)
-        val hMonthName = AppLocalization.getHijriMonthName(today.hijriDate.month, lang)
-        val hNumYear = AppLocalization.formatNumber(today.hijriDate.year, digitType)
-
-        val kurdishStr = "$kNumDay $kMonthName $kNumYear"
-        val persianStr = "$pNumDay $pMonthName $pNumYear"
-        val gregorianStr = "$gNumDay $gMonthName $gNumYear"
-        val hijriStr = "$hNumDay $hMonthName $hNumYear"
+        val kurdishStr = AppLocalization.formatKurdishDate(today.kurdishDate.day, today.kurdishDate.month, today.kurdishDate.year, digitType, lang, showType = false)
+        val persianStr = AppLocalization.formatPersianDate(today.persianDate.day, today.persianDate.month, today.persianDate.year, digitType, lang, showType = false)
+        val gregorianStr = AppLocalization.formatGregorianDate(today.gregorianDate.day, today.gregorianDate.month, today.gregorianDate.year, digitType, lang, showType = false)
+        val hijriStr = AppLocalization.formatHijriDate(today.hijriDate.day, today.hijriDate.month, today.hijriDate.year, digitType, lang, showType = false)
 
         val primaryDateStr = when (prefs.notificationPrimaryCalendar) {
             ActiveCalendarType.KURDISH -> kurdishStr
@@ -150,7 +134,9 @@ object SalnameNotificationManager {
             bigTextBuilder.append(line)
         }
 
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
         val pendingIntent = PendingIntent.getActivity(
             context,
             0,

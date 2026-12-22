@@ -73,20 +73,9 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             val primaryCalendar = prefs.widgetPrimaryCalendar
 
             val dowName = AppLocalization.getDayOfWeekName(today.dayOfWeek, lang)
-            val kMonthName = AppLocalization.getKurdishMonthName(today.kurdishDate.month, lang)
-            val pMonthName = AppLocalization.getPersianMonthName(today.persianDate.month, lang)
-            val gMonthName = AppLocalization.getGregorianMonthName(today.gregorianDate.month, lang)
-
-            val kNumDay = AppLocalization.formatNumber(today.kurdishDate.day, digitType)
-            val kNumYear = AppLocalization.formatNumber(today.kurdishDate.year, digitType)
-            val pNumDay = AppLocalization.formatNumber(today.persianDate.day, digitType)
-            val pNumYear = AppLocalization.formatNumber(today.persianDate.year, digitType)
-            val gNumDay = AppLocalization.formatNumber(today.gregorianDate.day, digitType)
-            val gNumYear = AppLocalization.formatNumber(today.gregorianDate.year, digitType)
-
-            val kurdishDateText = "$kNumDay $kMonthName $kNumYear"
-            val persianDateText = "$pNumDay $pMonthName $pNumYear"
-            val gregorianDateText = "$gNumDay $gMonthName $gNumYear"
+            val kurdishDateText = AppLocalization.formatKurdishDate(today.kurdishDate.day, today.kurdishDate.month, today.kurdishDate.year, digitType, lang, showType = false)
+            val persianDateText = AppLocalization.formatPersianDate(today.persianDate.day, today.persianDate.month, today.persianDate.year, digitType, lang, showType = false)
+            val gregorianDateText = AppLocalization.formatGregorianDate(today.gregorianDate.day, today.gregorianDate.month, today.gregorianDate.year, digitType, lang, showType = false)
 
             val mainDateText: String
             val secondaryText: String
@@ -149,7 +138,9 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_history_list, View.GONE)
             }
 
-            val intent = Intent(context, MainActivity::class.java)
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
             val pendingIntent = PendingIntent.getActivity(
                 context,
                 0,

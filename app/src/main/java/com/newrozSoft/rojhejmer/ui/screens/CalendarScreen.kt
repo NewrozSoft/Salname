@@ -715,15 +715,10 @@ fun SelectedDayDetailsCard(
     val hDate = selectedDate.hijriDate
     val dowName = AppLocalization.getDayOfWeekName(selectedDate.dayOfWeek, lang)
 
-    val kMonthName = AppLocalization.getKurdishMonthName(kDate.month, lang)
-    val pMonthName = AppLocalization.getPersianMonthName(pDate.month, lang)
-    val gMonthName = AppLocalization.getGregorianMonthName(gDate.month, lang)
-    val hMonthName = AppLocalization.getHijriMonthName(hDate.month, lang)
-
-    val kFormatted = "${AppLocalization.formatNumber(kDate.day, digits)} $kMonthName ${AppLocalization.formatNumber(kDate.year, digits)} (Kurdî)"
-    val pFormatted = "🇮🇷 ${AppLocalization.formatNumber(pDate.day, digits)} $pMonthName ${AppLocalization.formatNumber(pDate.year, digits)} (شمسی/فارسی)"
-    val gFormatted = "🌐 ${AppLocalization.formatNumber(gDate.day, digits)} $gMonthName ${AppLocalization.formatNumber(gDate.year, digits)} (Zayînî/میلادی)"
-    val hFormatted = "🌙 ${AppLocalization.formatNumber(hDate.day, digits)} $hMonthName ${AppLocalization.formatNumber(hDate.year, digits)} (Hijri/قمری)"
+    val kFormatted = AppLocalization.formatKurdishDate(kDate.day, kDate.month, kDate.year, digits, lang)
+    val pFormatted = AppLocalization.formatPersianDate(pDate.day, pDate.month, pDate.year, digits, lang)
+    val gFormatted = "🌐 " + AppLocalization.formatGregorianDate(gDate.day, gDate.month, gDate.year, digits, lang)
+    val hFormatted = AppLocalization.formatHijriDate(hDate.day, hDate.month, hDate.year, digits, lang)
 
     val labelEvents = AppLocalization.getEventsLabel(lang)
     val labelNotes = AppLocalization.getNotesLabel(lang)
@@ -1063,10 +1058,8 @@ fun HistoricalEventsPage(
 
     val kDate = selectedDate.kurdishDate
     val gDate = selectedDate.gregorianDate
-    val kMonthName = AppLocalization.getKurdishMonthName(kDate.month, lang)
-    val gMonthName = AppLocalization.getGregorianMonthName(gDate.month, lang)
-    val kDateText = "${AppLocalization.formatNumber(kDate.day, digits)} $kMonthName ${AppLocalization.formatNumber(kDate.year, digits)}"
-    val gDateText = "${AppLocalization.formatNumber(gDate.day, digits)} $gMonthName ${AppLocalization.formatNumber(gDate.year, digits)}"
+    val kDateText = AppLocalization.formatKurdishDate(kDate.day, kDate.month, kDate.year, digits, lang, showType = false)
+    val gDateText = AppLocalization.formatGregorianDate(gDate.day, gDate.month, gDate.year, digits, lang, showType = false)
 
     val groupedEvents = historicalEvents.groupBy {
         if (lang == AppLanguage.SORANI) it.categorySorani else it.categoryKurmanji

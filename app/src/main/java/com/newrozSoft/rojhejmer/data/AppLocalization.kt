@@ -15,9 +15,14 @@ object AppLocalization {
         "ڕەزبەر", "گەڵاڕێزان", "سەرماوەز", "بەفرانبار", "ڕێبەندان", "ڕەشەمە"
     )
 
-    val farsiMonths = listOf(
+    val farsiMonthsSorani = listOf(
         "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
         "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+    )
+
+    val farsiMonthsKurmanji = listOf(
+        "Fervardîn", "Ordîbeheşt", "Xordad", "Tîr", "Mordad", "Şehrîver",
+        "Mehr", "Aban", "Azer", "Dey", "Behmen", "Esfend"
     )
 
     val kurmanjiDays = listOf("Şemî", "Yekşem", "Duşem", "Sêşem", "Çarşem", "Pêncşem", "În")
@@ -57,7 +62,10 @@ object AppLocalization {
 
     fun getPersianMonthName(month: Int, lang: AppLanguage): String {
         val idx = (month - 1).coerceIn(0, 11)
-        return farsiMonths[idx]
+        return when (lang) {
+            AppLanguage.KURMANJI -> farsiMonthsKurmanji[idx]
+            AppLanguage.SORANI -> farsiMonthsSorani[idx]
+        }
     }
 
     fun getMonthName(month: Int, lang: AppLanguage, activeCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH): String {
@@ -214,13 +222,62 @@ object AppLocalization {
                 AppLanguage.SORANI -> "کوردی"
             }
             ActiveCalendarType.PERSIAN -> when (lang) {
-                AppLanguage.KURMANJI -> "Farsî / Şemsî"
-                AppLanguage.SORANI -> "شمسی / فارسی"
+                AppLanguage.KURMANJI -> "Şemsî"
+                AppLanguage.SORANI -> "شمسی"
             }
             ActiveCalendarType.GREGORIAN -> when (lang) {
                 AppLanguage.KURMANJI -> "Zayînî"
                 AppLanguage.SORANI -> "زایینی"
             }
         }
+    }
+
+    /**
+     * Permanent Rule for Date Formatting across all 4 calendars:
+     * - Latin / LTR languages (Kurmanji): "Day Month Year (Type)"
+     * - Non-Latin / RTL languages (Sorani): "Year Month Day (Type)"
+     */
+    fun formatDate(
+        day: Int,
+        monthName: String,
+        year: Int,
+        typeLabel: String?,
+        digits: DigitType,
+        lang: AppLanguage
+    ): String {
+        val dStr = formatNumber(day, digits)
+        val yStr = formatNumber(year, digits)
+        val typeSuffix = if (!typeLabel.isNullOrBlank()) " ($typeLabel)" else ""
+        return if (lang.isRtl) {
+            // Non-Latin / RTL (Sorani): Year Month Day (Type)
+            "\u2067$yStr $monthName $dStr$typeSuffix\u2069"
+        } else {
+            // Latin / LTR (Kurmanji): Day Month Year (Type)
+            "\u2066$dStr $monthName $yStr$typeSuffix\u2069"
+        }
+    }
+
+    fun formatKurdishDate(day: Int, month: Int, year: Int, digits: DigitType, lang: AppLanguage, showType: Boolean = true): String {
+        val mName = getKurdishMonthName(month, lang)
+        val typeLabel = if (showType) getCalendarName(ActiveCalendarType.KURDISH, lang) else null
+        return formatDate(day, mName, year, typeLabel, digits, lang)
+    }
+
+    fun formatGregorianDate(day: Int, month: Int, year: Int, digits: DigitType, lang: AppLanguage, showType: Boolean = true): String {
+        val mName = getGregorianMonthName(month, lang)
+        val typeLabel = if (showType) getCalendarName(ActiveCalendarType.GREGORIAN, lang) else null
+        return formatDate(day, mName, year, typeLabel, digits, lang)
+    }
+
+    fun formatPersianDate(day: Int, month: Int, year: Int, digits: DigitType, lang: AppLanguage, showType: Boolean = true): String {
+        val mName = getPersianMonthName(month, lang)
+        val typeLabel = if (showType) getCalendarName(ActiveCalendarType.PERSIAN, lang) else null
+        return formatDate(day, mName, year, typeLabel, digits, lang)
+    }
+
+    fun formatHijriDate(day: Int, month: Int, year: Int, digits: DigitType, lang: AppLanguage, showType: Boolean = true): String {
+        val mName = getHijriMonthName(month, lang)
+        val typeLabel = if (showType) (if (lang == AppLanguage.KURMANJI) "Hicrî" else "قمری") else null
+        return formatDate(day, mName, year, typeLabel, digits, lang)
     }
 }

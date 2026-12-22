@@ -196,20 +196,6 @@ fun DateConverterScreen(
             val hDate = result.hijriDate
             val dowName = AppLocalization.getDayOfWeekName(result.dayOfWeek, lang)
 
-            val kMonthName = AppLocalization.getKurdishMonthName(kDate.month, lang)
-            val pMonthName = AppLocalization.getPersianMonthName(pDate.month, lang)
-            val gMonthName = AppLocalization.getGregorianMonthName(gDate.month, lang)
-            val hMonthName = AppLocalization.getHijriMonthName(hDate.month, lang)
-
-            val kLabel = AppLocalization.getCalendarName(ActiveCalendarType.KURDISH, lang)
-            val pLabel = AppLocalization.getCalendarName(ActiveCalendarType.PERSIAN, lang)
-            val gLabel = AppLocalization.getCalendarName(ActiveCalendarType.GREGORIAN, lang)
-
-            val hLabel = when (lang) {
-                AppLanguage.KURMANJI -> "Kûçî"
-                AppLanguage.SORANI -> "کۆچی"
-            }
-
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -235,27 +221,27 @@ fun DateConverterScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "☀️ $kLabel: ${AppLocalization.formatNumber(kDate.day, digits)} $kMonthName ${AppLocalization.formatNumber(kDate.year, digits)}",
+                        text = "☀️ " + AppLocalization.formatKurdishDate(kDate.day, kDate.month, kDate.year, digits, lang),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "🇮🇷 $pLabel: ${AppLocalization.formatNumber(pDate.day, digits)} $pMonthName ${AppLocalization.formatNumber(pDate.year, digits)}",
+                        text = "🇮🇷 " + AppLocalization.formatPersianDate(pDate.day, pDate.month, pDate.year, digits, lang),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.95f)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "🌐 $gLabel: ${AppLocalization.formatNumber(gDate.day, digits)} $gMonthName ${AppLocalization.formatNumber(gDate.year, digits)}",
+                        text = "🌐 " + AppLocalization.formatGregorianDate(gDate.day, gDate.month, gDate.year, digits, lang),
                         fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "🌙 $hLabel: ${AppLocalization.formatNumber(hDate.day, digits)} $hMonthName ${AppLocalization.formatNumber(hDate.year, digits)}",
+                        text = "🌙 " + AppLocalization.formatHijriDate(hDate.day, hDate.month, hDate.year, digits, lang),
                         fontSize = 15.sp,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
                     )
