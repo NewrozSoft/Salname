@@ -7,6 +7,12 @@ import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.DiDirokeDeIroProvider
 import com.newrozSoft.rojhejmer.data.KurdishEventsProvider
 import com.newrozSoft.rojhejmer.data.PreferencesManager
+import com.newrozSoft.rojhejmer.data.PrayerAsrMethod
+import com.newrozSoft.rojhejmer.data.PrayerCalculationMethod
+import com.newrozSoft.rojhejmer.data.PrayerLocationManager
+import com.newrozSoft.rojhejmer.data.PrayerTimes
+import com.newrozSoft.rojhejmer.data.PrayerTimesCalculator
+import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
 import com.newrozSoft.rojhejmer.data.WidgetTextSize
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.model.DigitType
@@ -22,6 +28,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Calendar
+import java.util.Locale
 import java.util.UUID
 
 enum class AppNavigationTab {
@@ -62,7 +69,15 @@ data class CalendarUiState(
     val converterInputMonth: String = "3",
     val converterInputDay: String = "21",
     val converterInputCalendar: ActiveCalendarType = ActiveCalendarType.GREGORIAN,
-    val converterResultDate: FullCalendarDate? = null
+    val converterResultDate: FullCalendarDate? = null,
+    // Prayer Times State
+    val prayerTimesEnabled: Boolean = true,
+    val prayerAutoGps: Boolean = true,
+    val prayerLatitude: Double = 36.19,
+    val prayerLongitude: Double = 44.01,
+    val prayerCityName: String = "Hewlêr / Erbil",
+    val prayerTimes: PrayerTimes? = null,
+    val isUpdatingLocation: Boolean = false
 ) {
     val currentDialect: LanguageDialect
         get() = if (currentLanguage == AppLanguage.KURMANJI) LanguageDialect.KURMANJI else LanguageDialect.SORANI
@@ -71,6 +86,8 @@ data class CalendarUiState(
 class CalendarViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefsManager = PreferencesManager(application)
+    private val locationManager = PrayerLocationManager(application)
+    private val prayerDbHelper = PrayerTimesDatabaseHelper(application)
     private val _uiState: MutableStateFlow<CalendarUiState>
     val uiState: StateFlow<CalendarUiState>
 
@@ -100,6 +117,20 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             ActiveCalendarType.GREGORIAN -> todayFullDate.gregorianDate.month
         }
 
+        val savedPrayerEnabled = prefsManager.isPrayerTimesEnabled
+        val savedPrayerAutoGps = prefsManager.isPrayerAutoGps
+        val savedPrayerLat = prefsManager.prayerLatitude
+        val savedPrayerLng = prefsManager.prayerLongitude
+        val savedPrayerCity = prefsManager.prayerCityName
+
+        val initialPrayerTimes = if (savedPrayerEnabled) {
+            calculateCurrentPrayerTimes(
+                date = todayFullDate,
+                lat = savedPrayerLat,
+                lng = savedPrayerLng
+            )
+        } else null
+
         val initialState = CalendarUiState(
             currentLanguage = savedLang,
             isOnboardingCompleted = savedOnboarding,
@@ -122,13 +153,23 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             notificationShowPersian = prefsManager.isNotificationShowPersian,
             notificationShowGregorian = prefsManager.isNotificationShowGregorian,
             notificationShowHijri = prefsManager.isNotificationShowHijri,
-            converterResultDate = todayFullDate
+            converterResultDate = todayFullDate,
+            prayerTimesEnabled = savedPrayerEnabled,
+            prayerAutoGps = savedPrayerAutoGps,
+            prayerLatitude = savedPrayerLat,
+            prayerLongitude = savedPrayerLng,
+            prayerCityName = savedPrayerCity,
+            prayerTimes = initialPrayerTimes
         )
 
         _uiState = MutableStateFlow(initialState)
         uiState = _uiState.asStateFlow()
 
         SalnameNotificationManager.updateNotification(application)
+
+        if (savedPrayerEnabled && savedPrayerAutoGps) {
+            fetchGpsLocation()
+        }
     }
 
     fun setAppLanguage(language: AppLanguage) {
@@ -246,7 +287,14 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun selectDate(fullDate: FullCalendarDate) {
-        _uiState.value = _uiState.value.copy(selectedDate = fullDate)
+        val newPrayerTimes = if (_uiState.value.prayerTimesEnabled) {
+            calculateCurrentPrayerTimes(date = fullDate)
+        } else null
+
+        _uiState.value = _uiState.value.copy(
+            selectedDate = fullDate,
+            prayerTimes = newPrayerTimes
+        )
     }
 
     fun goToToday() {
@@ -265,10 +313,15 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             ActiveCalendarType.GREGORIAN -> fullDate.gregorianDate.month
         }
 
+        val newPrayerTimes = if (_uiState.value.prayerTimesEnabled) {
+            calculateCurrentPrayerTimes(date = fullDate)
+        } else null
+
         _uiState.value = _uiState.value.copy(
             selectedDate = fullDate,
             displayedYear = dispYear,
-            displayedMonth = dispMonth
+            displayedMonth = dispMonth,
+            prayerTimes = newPrayerTimes
         )
     }
 
@@ -372,5 +425,107 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     fun getHistoricalEventsForSelectedDate(): List<HistoricalEvent> {
         val gDate = _uiState.value.selectedDate.gregorianDate
         return DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gDate.month, gDate.day)
+    }
+
+    // --- Prayer Times Logic ---
+
+    fun calculateCurrentPrayerTimes(
+        date: FullCalendarDate = _uiState.value.selectedDate,
+        lat: Double = _uiState.value.prayerLatitude,
+        lng: Double = _uiState.value.prayerLongitude
+    ): PrayerTimes {
+        val gDate = date.gregorianDate
+        return computePrayerTimes(
+            year = gDate.year,
+            month = gDate.month,
+            day = gDate.day,
+            lat = lat,
+            lng = lng
+        )
+    }
+
+    private fun computePrayerTimes(
+        year: Int, month: Int, day: Int,
+        lat: Double, lng: Double
+    ): PrayerTimes {
+        val dateString = String.format(Locale.US, "%02d-%02d", month, day) // format MM-DD for muslim db
+        
+        val dbTimes = prayerDbHelper.getPrayerTimesForLocation(lat, lng, dateString)
+        if (dbTimes != null) {
+            return PrayerTimes(
+                fajr = dbTimes.fajr,
+                sunrise = dbTimes.sunrise,
+                dhuhr = dbTimes.dhuhr,
+                asr = dbTimes.asr,
+                maghrib = dbTimes.maghrib,
+                isha = dbTimes.isha,
+                fajrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.fajr, 0),
+                sunriseDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.sunrise, 0),
+                dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.dhuhr, 0),
+                asrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.asr, 0),
+                maghribDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.maghrib, 0),
+                ishaDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.isha, 0)
+            )
+        }
+
+        // Fallback to offline calculation (using defaults)
+        return PrayerTimesCalculator.calculatePrayerTimes(
+            year = year,
+            month = month,
+            day = day,
+            latitude = lat,
+            longitude = lng
+        )
+    }
+
+    fun updatePrayerSettings(
+        enabled: Boolean,
+        autoGps: Boolean
+    ) {
+        prefsManager.isPrayerTimesEnabled = enabled
+        prefsManager.isPrayerAutoGps = autoGps
+
+        val pTimes = if (enabled) {
+            calculateCurrentPrayerTimes()
+        } else null
+
+        _uiState.value = _uiState.value.copy(
+            prayerTimesEnabled = enabled,
+            prayerAutoGps = autoGps,
+            prayerTimes = pTimes
+        )
+
+        if (enabled && autoGps) {
+            fetchGpsLocation()
+        }
+    }
+
+    fun fetchGpsLocation() {
+        if (!locationManager.hasLocationPermission()) return
+        _uiState.value = _uiState.value.copy(isUpdatingLocation = true)
+        locationManager.fetchCurrentLocation { result ->
+            if (result != null) {
+                val cityName = result.cityName
+
+                prefsManager.prayerLatitude = result.latitude
+                prefsManager.prayerLongitude = result.longitude
+                prefsManager.prayerCityName = cityName
+
+                val newPrayerTimes = calculateCurrentPrayerTimes(
+                    lat = result.latitude,
+                    lng = result.longitude
+                )
+
+                _uiState.value = _uiState.value.copy(
+                    prayerLatitude = result.latitude,
+                    prayerLongitude = result.longitude,
+                    prayerCityName = cityName,
+                    prayerTimes = newPrayerTimes,
+                    isUpdatingLocation = false
+                )
+            } else {
+                _uiState.value = _uiState.value.copy(isUpdatingLocation = false)
+            }
+        }
     }
 }

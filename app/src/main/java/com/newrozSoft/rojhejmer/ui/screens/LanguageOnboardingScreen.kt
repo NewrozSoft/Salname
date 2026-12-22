@@ -16,33 +16,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newrozSoft.rojhejmer.data.AppLanguage
-import com.newrozSoft.rojhejmer.ui.components.KurdishSunLogo
 
 @Composable
 fun LanguageOnboardingScreen(
     onLanguageSelected: (AppLanguage) -> Unit
 ) {
-    var selectedLang by remember { mutableStateOf(AppLanguage.SORANI) }
+    val welcomeTitle = "Bi xêr hatî Salnameya Kurdî"
+    val welcomeSubtitle = "Ji bo berdewamkirinê zimanê xwe hilbijêrin"
 
-    val welcomeTitle = when (selectedLang) {
-        AppLanguage.KURMANJI -> "Bi xêr hatî Salnameya Kurdî"
-        AppLanguage.SORANI -> "بەخێر بێیت بۆ ساڵنامەی کوردی"
-        AppLanguage.PERSIAN -> "به سالنامه کردی خوش آمدید"
-        AppLanguage.TURKISH -> "Kürtçe Takvime Hoş Geldiniz"
-    }
-
-    val welcomeSubtitle = when (selectedLang) {
-        AppLanguage.KURMANJI -> "Ji bo berdewamkirinê zimanê xwe hilbijêrin"
-        AppLanguage.SORANI -> "تکایە زمانەکەت هەڵبژێرە بۆ بەردەوامبوون"
-        AppLanguage.PERSIAN -> "لطفاً برای ادامه زبان خود را انتخاب کنید"
-        AppLanguage.TURKISH -> "Devam etmek için dilinizi seçin"
-    }
-
-    val continueButtonText = when (selectedLang) {
-        AppLanguage.KURMANJI -> "Berdewam bike ➔"
-        AppLanguage.SORANI -> "◄ بەردەوامبە"
-        AppLanguage.PERSIAN -> "◄ ادامه"
-        AppLanguage.TURKISH -> "Devam et ➔"
+    val languages = remember {
+        listOf(
+            AppLanguage.KURMANJI,
+            AppLanguage.SORANI,
+            AppLanguage.PERSIAN,
+            AppLanguage.TURKISH
+        )
     }
 
     Box(
@@ -65,13 +53,6 @@ fun LanguageOnboardingScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth()
         ) {
-            // Kurdish Sun Header Symbol
-            KurdishSunLogo(
-                modifier = Modifier.size(80.dp)
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
             Text(
                 text = welcomeTitle,
                 fontSize = 24.sp,
@@ -96,35 +77,12 @@ fun LanguageOnboardingScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                AppLanguage.entries.forEach { language ->
-                    val isSelected = selectedLang == language
+                languages.forEach { language ->
                     LanguageOptionCard(
                         language = language,
-                        isSelected = isSelected,
-                        onClick = { selectedLang = language }
+                        onClick = { onLanguageSelected(language) }
                     )
                 }
-            }
-
-            Spacer(modifier = Modifier.height(36.dp))
-
-            Button(
-                onClick = { onLanguageSelected(selectedLang) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-            ) {
-                Text(
-                    text = continueButtonText,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
             }
         }
     }
@@ -133,82 +91,33 @@ fun LanguageOnboardingScreen(
 @Composable
 fun LanguageOptionCard(
     language: AppLanguage,
-    isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val flagSymbol = when (language) {
-        AppLanguage.KURMANJI -> "☀️"
-        AppLanguage.SORANI -> "☀️"
-        AppLanguage.PERSIAN -> "☀️"
-        AppLanguage.TURKISH -> "☀️"
-    }
-
-    val subtitle = when (language) {
-        AppLanguage.KURMANJI -> "Kurdî - Kurmancî (Latînî)"
-        AppLanguage.SORANI -> "کوردی - سۆرانی (ئارامی)"
-        AppLanguage.PERSIAN -> "فارسی"
-        AppLanguage.TURKISH -> "Türkçe"
-    }
-
-    val cardBg = if (isSelected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-
-    val borderColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    }
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .border(
-                width = if (isSelected) 2.dp else 1.dp,
-                color = borderColor,
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                 shape = RoundedCornerShape(16.dp)
             )
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = cardBg),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 4.dp else 1.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = flagSymbol,
-                    fontSize = 24.sp,
-                    modifier = Modifier.padding(end = 12.dp)
-                )
-                Column {
-                    Text(
-                        text = language.nativeName,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = subtitle,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            RadioButton(
-                selected = isSelected,
-                onClick = onClick,
-                colors = RadioButtonDefaults.colors(
-                    selectedColor = MaterialTheme.colorScheme.primary
-                )
+            Text(
+                text = language.nativeName,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
             )
         }
     }

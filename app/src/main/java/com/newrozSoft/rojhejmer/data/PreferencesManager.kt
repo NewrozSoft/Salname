@@ -6,8 +6,8 @@ import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 
 enum class AppLanguage(val code: String, val nativeName: String, val isRtl: Boolean) {
-    SORANI("ckb", "کوردی (سۆرانی)", true),
     KURMANJI("kmr", "Kurdî (Kurmancî)", false),
+    SORANI("ckb", "کوردی (سۆرانی)", true),
     PERSIAN("fa", "فارسی", true),
     TURKISH("tr", "Türkçe", false)
 }
@@ -44,6 +44,15 @@ class PreferencesManager(context: Context) {
         private const val KEY_NOTIF_SHOW_PERSIAN = "key_notif_show_persian"
         private const val KEY_NOTIF_SHOW_GREGORIAN = "key_notif_show_gregorian"
         private const val KEY_NOTIF_SHOW_HIJRI = "key_notif_show_hijri"
+
+        // Prayer Times Settings
+        private const val KEY_PRAYER_ENABLED = "key_prayer_enabled"
+        private const val KEY_PRAYER_METHOD = "key_prayer_method"
+        private const val KEY_PRAYER_ASR_METHOD = "key_prayer_asr_method"
+        private const val KEY_PRAYER_AUTO_GPS = "key_prayer_auto_gps"
+        private const val KEY_PRAYER_LATITUDE = "key_prayer_latitude"
+        private const val KEY_PRAYER_LONGITUDE = "key_prayer_longitude"
+        private const val KEY_PRAYER_CITY_NAME = "key_prayer_city_name"
     }
 
     var language: AppLanguage
@@ -168,5 +177,85 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_NOTIF_SHOW_HIJRI, true)
         set(value) {
             prefs.edit().putBoolean(KEY_NOTIF_SHOW_HIJRI, value).apply()
+        }
+
+    // --- Prayer Times Preferences ---
+
+    var isPrayerTimesEnabled: Boolean
+        get() = prefs.getBoolean(KEY_PRAYER_ENABLED, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_PRAYER_ENABLED, value).apply()
+        }
+
+    var prayerCalculationMethod: PrayerCalculationMethod
+        get() {
+            val code = prefs.getString(KEY_PRAYER_METHOD, PrayerCalculationMethod.MWL.code)
+            return PrayerCalculationMethod.entries.firstOrNull { it.code == code } ?: PrayerCalculationMethod.MWL
+        }
+        set(value) {
+            prefs.edit().putString(KEY_PRAYER_METHOD, value.code).apply()
+        }
+
+    var prayerAsrMethod: PrayerAsrMethod
+        get() {
+            val name = prefs.getString(KEY_PRAYER_ASR_METHOD, PrayerAsrMethod.SHAFI_STANDARD.name)
+            return PrayerAsrMethod.entries.firstOrNull { it.name == name } ?: PrayerAsrMethod.SHAFI_STANDARD
+        }
+        set(value) {
+            prefs.edit().putString(KEY_PRAYER_ASR_METHOD, value.name).apply()
+        }
+
+    var isPrayerAutoGps: Boolean
+        get() = prefs.getBoolean(KEY_PRAYER_AUTO_GPS, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_PRAYER_AUTO_GPS, value).apply()
+        }
+
+    var prayerLatitude: Double
+        get() = Double.fromBits(prefs.getLong(KEY_PRAYER_LATITUDE, 36.19.toBits()))
+        set(value) {
+            prefs.edit().putLong(KEY_PRAYER_LATITUDE, value.toBits()).apply()
+        }
+
+    var prayerLongitude: Double
+        get() = Double.fromBits(prefs.getLong(KEY_PRAYER_LONGITUDE, 44.01.toBits()))
+        set(value) {
+            prefs.edit().putLong(KEY_PRAYER_LONGITUDE, value.toBits()).apply()
+        }
+
+    var prayerCityName: String
+        get() = prefs.getString(KEY_PRAYER_CITY_NAME, "Hewlêr / Erbil") ?: "Hewlêr / Erbil"
+        set(value) {
+            prefs.edit().putString(KEY_PRAYER_CITY_NAME, value).apply()
+        }
+
+    var prayerDhuhrOffset: Int
+        get() = prefs.getInt("key_prayer_dhuhr_offset", 0)
+        set(value) {
+            prefs.edit().putInt("key_prayer_dhuhr_offset", value).apply()
+        }
+
+    var prayerFajrOffset: Int
+        get() = prefs.getInt("key_prayer_fajr_offset", 0)
+        set(value) {
+            prefs.edit().putInt("key_prayer_fajr_offset", value).apply()
+        }
+
+    var prayerAsrOffset: Int
+        get() = prefs.getInt("key_prayer_asr_offset", 0)
+        set(value) {
+            prefs.edit().putInt("key_prayer_asr_offset", value).apply()
+        }
+
+    var prayerMaghribOffset: Int
+        get() = prefs.getInt("key_prayer_maghrib_offset", 0)
+        set(value) {
+            prefs.edit().putInt("key_prayer_maghrib_offset", value).apply()
+        }
+
+    var prayerIshaOffset: Int
+        get() = prefs.getInt("key_prayer_isha_offset", 0)
+        set(value) {
+            prefs.edit().putInt("key_prayer_isha_offset", value).apply()
         }
 }

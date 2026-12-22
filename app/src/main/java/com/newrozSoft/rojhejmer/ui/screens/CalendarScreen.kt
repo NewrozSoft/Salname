@@ -95,6 +95,7 @@ import com.newrozSoft.rojhejmer.ui.CalendarViewModel
 import com.newrozSoft.rojhejmer.ui.components.KurdishKilimBorder
 import com.newrozSoft.rojhejmer.ui.components.KurdishSunLogo
 import com.newrozSoft.rojhejmer.ui.components.KurdistanFlagIcon
+import com.newrozSoft.rojhejmer.ui.components.PrayerTimesCard
 import com.newrozSoft.rojhejmer.ui.components.VectorAddIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorChevronIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorDeleteIcon
@@ -108,7 +109,8 @@ import kotlin.math.abs
 fun CalendarScreen(
     viewModel: CalendarViewModel,
     uiState: CalendarUiState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPrayerSettingsClick: () -> Unit = {}
 ) {
     var showAddNoteDialog by remember { mutableStateOf(false) }
     var showGoToDateDialog by remember { mutableStateOf(false) }
@@ -149,6 +151,31 @@ fun CalendarScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+        }
+
+        // Sunnite Prayer Times Card — placed below "Di dîrokê de îro" card for selected date
+        if (uiState.prayerTimesEnabled) {
+            Spacer(modifier = Modifier.height(10.dp))
+            val isTodaySelected = (uiState.selectedDate.kurdishDate == uiState.todayDate.kurdishDate)
+            val selectedDateFormatted = AppLocalization.formatKurdishDate(
+                day = uiState.selectedDate.kurdishDate.day,
+                month = uiState.selectedDate.kurdishDate.month,
+                year = uiState.selectedDate.kurdishDate.year,
+                digits = uiState.digitType,
+                lang = uiState.currentLanguage,
+                showType = false
+            )
+            PrayerTimesCard(
+                lang = uiState.currentLanguage,
+                prayerTimes = uiState.prayerTimes,
+                cityName = uiState.prayerCityName,
+                isUpdatingLocation = uiState.isUpdatingLocation,
+                isToday = isTodaySelected,
+                selectedDateText = selectedDateFormatted,
+                onRefreshLocationClick = { viewModel.fetchGpsLocation() },
+                onSettingsClick = onPrayerSettingsClick,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))

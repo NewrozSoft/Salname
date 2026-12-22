@@ -22,6 +22,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
@@ -842,6 +843,122 @@ fun AboutKurdishCalendarDialog(
             confirmButton = {
                 TextButton(onClick = onDismiss) {
                     Text(closeLabel)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun PrayerSettingsDialog(
+    currentLanguage: AppLanguage,
+    isEnabled: Boolean,
+    autoGps: Boolean,
+    cityName: String,
+    onSave: (enabled: Boolean, autoGps: Boolean) -> Unit,
+    onRefreshGpsClick: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    var localEnabled by remember { mutableStateOf(isEnabled) }
+
+    val title = AppLocalization.getPrayerSettingsTitle(currentLanguage)
+    val enableLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Çalakbûna Demên Nêjê"
+        AppLanguage.SORANI -> "چالاککردنی اوقات شرعی"
+        AppLanguage.PERSIAN -> "فعالسازی اوقات شرعی"
+        AppLanguage.TURKISH -> "Ezan Vakitlerini Etkinleştir"
+    }
+    val gpsSectionTitle = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Cihê GPS"
+        AppLanguage.SORANI -> "شوێنی GPS"
+        AppLanguage.PERSIAN -> "موقعیت مکانی GPS"
+        AppLanguage.TURKISH -> "GPS Konumu"
+    }
+    val okLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Baş e"
+        AppLanguage.SORANI -> "باشە"
+        AppLanguage.PERSIAN -> "تأیید"
+        AppLanguage.TURKISH -> "Tamam"
+    }
+
+    CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = {
+                Text(text = title, fontWeight = FontWeight.Bold)
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    // Enable switch
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                localEnabled = !localEnabled
+                                onSave(localEnabled, true)
+                            }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = enableLabel,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = localEnabled,
+                            onCheckedChange = {
+                                localEnabled = it
+                                onSave(it, true)
+                            }
+                        )
+                    }
+
+                    if (localEnabled) {
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                        // Location & Refresh button
+                        Text(
+                            text = gpsSectionTitle,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "📍 $cityName",
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = onRefreshGpsClick) {
+                                com.newrozSoft.rojhejmer.ui.components.VectorRefreshIcon(
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onDismiss) {
+                    Text(okLabel)
                 }
             }
         )

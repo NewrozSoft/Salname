@@ -1,6 +1,9 @@
 package com.newrozSoft.rojhejmer.ui.screens
 
+import android.Manifest
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -81,9 +84,20 @@ fun MainAppScreen(
     var showThemeDialog by remember { mutableStateOf(false) }
     var showWidgetSettingsDialog by remember { mutableStateOf(false) }
     var showNotificationSettingsDialog by remember { mutableStateOf(false) }
+    var showPrayerSettingsDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
     var showCompassDialog by remember { mutableStateOf(false) }
     var headerMonth by remember { mutableIntStateOf(currentKurdishMonth()) }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val isGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (isGranted) {
+            viewModel.fetchGpsLocation()
+        }
+    }
 
     SalnameTheme(
         darkTheme = uiState.isDarkTheme,
@@ -167,6 +181,10 @@ fun MainAppScreen(
                                 onNotificationClick = {
                                     scope.launch { drawerState.close() }
                                     showNotificationSettingsDialog = true
+                                },
+                                onPrayerClick = {
+                                    scope.launch { drawerState.close() }
+                                    showPrayerSettingsDialog = true
                                 },
                                 onConverterClick = {
                                     scope.launch { drawerState.close() }
@@ -320,7 +338,8 @@ fun MainAppScreen(
                                     CalendarScreen(
                                         viewModel = viewModel,
                                         uiState = uiState,
-                                        modifier = Modifier.padding(innerPadding)
+                                        modifier = Modifier.padding(innerPadding),
+                                        onPrayerSettingsClick = { showPrayerSettingsDialog = true }
                                     )
                                 }
                                 AppNavigationTab.CONVERTER -> {
@@ -387,6 +406,30 @@ fun MainAppScreen(
                                     viewModel.updateNotificationSettings(en, ev, pri, k, p, g, h)
                                 },
                                 onDismiss = { showNotificationSettingsDialog = false }
+                            )
+                        }
+
+                        if (showPrayerSettingsDialog) {
+                            PrayerSettingsDialog(
+                                currentLanguage = lang,
+                                isEnabled = uiState.prayerTimesEnabled,
+                                autoGps = uiState.prayerAutoGps,
+                                cityName = uiState.prayerCityName,
+                                onSave = { enabled, autoGps ->
+                                    viewModel.updatePrayerSettings(
+                                        enabled = enabled,
+                                        autoGps = autoGps
+                                    )
+                                },
+                                onRefreshGpsClick = {
+                                    locationPermissionLauncher.launch(
+                                        arrayOf(
+                                            Manifest.permission.ACCESS_FINE_LOCATION,
+                                            Manifest.permission.ACCESS_COARSE_LOCATION
+                                        )
+                                    )
+                                },
+                                onDismiss = { showPrayerSettingsDialog = false }
                             )
                         }
 

@@ -39,6 +39,7 @@ import com.newrozSoft.rojhejmer.ui.components.VectorCompassIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorConverterIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorInfoIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorLanguageIcon
+import com.newrozSoft.rojhejmer.ui.components.VectorMoonIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorNotificationIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorThemeIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorWidgetIcon
@@ -57,6 +58,7 @@ fun AppDrawerContent(
     onThemeClick: () -> Unit,
     onWidgetClick: () -> Unit,
     onNotificationClick: () -> Unit,
+    onPrayerClick: () -> Unit,
     onConverterClick: () -> Unit,
     onAboutClick: () -> Unit,
     onCompassClick: () -> Unit
@@ -155,6 +157,13 @@ fun AppDrawerContent(
         AppLanguage.SORANI -> "بۆنەی ڕۆژ · نوع و اولویت تقویم"
         AppLanguage.PERSIAN -> "رویداد روز · اولویت تقویم"
         AppLanguage.TURKISH -> "Günün Etkinliği · Takvim Önceliği"
+    }
+    val menuPrayerLabel = AppLocalization.getPrayerSettingsTitle(lang)
+    val menuPrayerSubtitle = when (lang) {
+        AppLanguage.KURMANJI -> "Hesabkirina Ahl el-Sunne · GPS"
+        AppLanguage.SORANI -> "میتۆدی ئەژمارکردنی ئەهل سوننەت · GPS"
+        AppLanguage.PERSIAN -> "روش محاسباتی اهل سنت · GPS"
+        AppLanguage.TURKISH -> "Sünni Hesaplama Metodu · GPS"
     }
     val menuConverterLabel = when (lang) {
         AppLanguage.KURMANJI -> "Guhervana dîrokê"
@@ -325,6 +334,20 @@ fun AppDrawerContent(
                 dividerColor = dividerColor,
                 icon = { VectorNotificationIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
                 onClick = onNotificationClick
+            )
+
+            DrawerMenuItem(
+                title = menuPrayerLabel,
+                subtitle = menuPrayerSubtitle,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                iconContainerColor = iconContainer,
+                iconBorderColor = iconBorder,
+                chevronColor = chevronColor,
+                pointChevronLeft = lang.isRtl,
+                dividerColor = dividerColor,
+                icon = { VectorMoonIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
+                onClick = onPrayerClick
             )
 
             DrawerMenuItem(

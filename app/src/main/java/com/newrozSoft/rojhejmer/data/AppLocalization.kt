@@ -350,4 +350,138 @@ object AppLocalization {
         } else null
         return formatDate(day, mName, year, typeLabel, digits, lang)
     }
+
+    // --- Prayer Times Localization ---
+
+    fun getPrayerTimesTitle(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Demên Nêjê (Şer'î)"
+            AppLanguage.SORANI -> "اوقاتی شرعی (کاتەکانی نوێژ)"
+            AppLanguage.PERSIAN -> "اوقات شرعی (اهل سنت)"
+            AppLanguage.TURKISH -> "Ezan Vakitleri (Sünni)"
+        }
+    }
+
+    fun getPrayerName(type: PrayerType, lang: AppLanguage): String {
+        return when (type) {
+            PrayerType.FAJR -> when (lang) {
+                AppLanguage.KURMANJI -> "Berebayî"
+                AppLanguage.SORANI -> "بەیانی"
+                AppLanguage.PERSIAN -> "اذان صبح"
+                AppLanguage.TURKISH -> "İmsak"
+            }
+            PrayerType.SUNRISE -> when (lang) {
+                AppLanguage.KURMANJI -> "Rojhelat"
+                AppLanguage.SORANI -> "ڕۆژهەڵاتن"
+                AppLanguage.PERSIAN -> "طلوع آفتاب"
+                AppLanguage.TURKISH -> "Güneş"
+            }
+            PrayerType.DHUHR -> when (lang) {
+                AppLanguage.KURMANJI -> "Nîvro"
+                AppLanguage.SORANI -> "نیوەڕۆ"
+                AppLanguage.PERSIAN -> "اذان ظهر"
+                AppLanguage.TURKISH -> "Öğle"
+            }
+            PrayerType.ASR -> when (lang) {
+                AppLanguage.KURMANJI -> "Êvar (Eşr)"
+                AppLanguage.SORANI -> "عەسر"
+                AppLanguage.PERSIAN -> "اذان عصر"
+                AppLanguage.TURKISH -> "İkindi"
+            }
+            PrayerType.MAGHRIB -> when (lang) {
+                AppLanguage.KURMANJI -> "Mexrib"
+                AppLanguage.SORANI -> "مەغریب"
+                AppLanguage.PERSIAN -> "اذان مغرب"
+                AppLanguage.TURKISH -> "Akşam"
+            }
+            PrayerType.ISHA -> when (lang) {
+                AppLanguage.KURMANJI -> "Xewtên (Eşa)"
+                AppLanguage.SORANI -> "عیشا"
+                AppLanguage.PERSIAN -> "اذان عشاء"
+                AppLanguage.TURKISH -> "Yatsı"
+            }
+        }
+    }
+
+    fun getCalculationMethodName(method: PrayerCalculationMethod, lang: AppLanguage): String {
+        return when (method) {
+            PrayerCalculationMethod.MWL -> when (lang) {
+                AppLanguage.KURMANJI -> "Rابطة العالم الإسلامي (MWL - Ahl el-Sunne)"
+                AppLanguage.SORANI -> "رابطة العالم الإسلامي (MWL - ئەهل سوننەت)"
+                AppLanguage.PERSIAN -> "رابطة العالم الإسلامي (MWL - استاندارد اهل سنت)"
+                AppLanguage.TURKISH -> "Müslüman Dünya Ligi (MWL - Sünni)"
+            }
+            PrayerCalculationMethod.MAKKAH -> when (lang) {
+                AppLanguage.KURMANJI -> "Zankoya Um al-Qura (Makkah)"
+                AppLanguage.SORANI -> "زانکۆی ئوم ئەلقورا (مەککەی مکڕڕەمە)"
+                AppLanguage.PERSIAN -> "جامعة أم القرى (مکه مکرمه)"
+                AppLanguage.TURKISH -> "Ümmül Kurra Üniversitesi (Mekke)"
+            }
+            PrayerCalculationMethod.EGYPTIAN -> when (lang) {
+                AppLanguage.KURMANJI -> "Desteya Giştî ya Misrê"
+                AppLanguage.SORANI -> "دەستەی گشتی رووپێوی میسر"
+                AppLanguage.PERSIAN -> "الهيئة المصرية العامة للمساحة (مصر)"
+                AppLanguage.TURKISH -> "Mısır Genel Araştırma Kurumu"
+            }
+            PrayerCalculationMethod.DIYANET -> when (lang) {
+                AppLanguage.KURMANJI -> "Serokatiya Karên Dînî (Diyanet)"
+                AppLanguage.SORANI -> "سەرۆکایەتی کاروباری ئایینی (دیانەت ترکیە)"
+                AppLanguage.PERSIAN -> "ریاست امور دینی ترکیه (دیانت)"
+                AppLanguage.TURKISH -> "Diyanet İşleri Başkanlığı"
+            }
+            PrayerCalculationMethod.KARACHI -> when (lang) {
+                AppLanguage.KURMANJI -> "Zankoya Zanistên Îslamî ya Karachî"
+                AppLanguage.SORANI -> "زانکۆی زانستە ئیسلامییەکان (کراچی)"
+                AppLanguage.PERSIAN -> "دانشگاه علوم اسلامی کراچی"
+                AppLanguage.TURKISH -> "Karaçi İslam İlimleri Üniversitesi"
+            }
+            PrayerCalculationMethod.TEHRAN -> when (lang) {
+                AppLanguage.KURMANJI -> "Zankoya Tehranê (Geofîzîk)"
+                AppLanguage.SORANI -> "مۆسسەی ژئۆفیزیکی زانکۆی تاران"
+                AppLanguage.PERSIAN -> "مؤسسه ژئوفیزیک دانشگاه تهران"
+                AppLanguage.TURKISH -> "Tahran Üniversitesi Jeofizik Enstitüsü"
+            }
+            PrayerCalculationMethod.ISNA -> when (lang) {
+                AppLanguage.KURMANJI -> "ISNA (Amerîkaya Bakur)"
+                AppLanguage.SORANI -> "ISNA (ئەمریکای باکوور)"
+                AppLanguage.PERSIAN -> "ISNA (آمریکای شمالی)"
+                AppLanguage.TURKISH -> "ISNA (Kuzey Amerika)"
+            }
+        }
+    }
+
+    fun getAsrMethodName(asrMethod: PrayerAsrMethod, lang: AppLanguage): String {
+        return when (asrMethod) {
+            PrayerAsrMethod.SHAFI_STANDARD -> when (lang) {
+                AppLanguage.KURMANJI -> "Şafîî / Hanbelî / Malikî (Standart)"
+                AppLanguage.SORANI -> "شافعی / حەنبەلی / مالیکی (ستاندارد)"
+                AppLanguage.PERSIAN -> "شافعی / حنبلی / مالکی (اکثریت اهل سنت)"
+                AppLanguage.TURKISH -> "Şafiî / Hanbelî / Malikî (Standart)"
+            }
+            PrayerAsrMethod.HANAFI -> when (lang) {
+                AppLanguage.KURMANJI -> "Henefî"
+                AppLanguage.SORANI -> "حەنەفی"
+                AppLanguage.PERSIAN -> "حنفی"
+                AppLanguage.TURKISH -> "Hanefî"
+            }
+        }
+    }
+
+    fun getNextPrayerLabel(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Nêjê Paşîn:"
+            AppLanguage.SORANI -> "نوێژی دواتر:"
+            AppLanguage.PERSIAN -> "اذان بعدی:"
+            AppLanguage.TURKISH -> "Sonraki Vakit:"
+        }
+    }
+
+    fun getPrayerSettingsTitle(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Rêkxistina Demên Nêjê"
+            AppLanguage.SORANI -> "ڕێکخستنی اوقات شرعی"
+            AppLanguage.PERSIAN -> "تنظیمات اوقات شرعی"
+            AppLanguage.TURKISH -> "Ezan Vakitleri Ayarları"
+        }
+    }
 }
