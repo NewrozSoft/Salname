@@ -84,6 +84,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         val savedOnboarding = prefsManager.isOnboardingCompleted
         val savedActiveCalendar = prefsManager.activeCalendar
         val savedDarkTheme = prefsManager.isDarkTheme
+        val savedThemeMode = prefsManager.themeMode
 
         val initialDispYear = when (savedActiveCalendar) {
             ActiveCalendarType.KURDISH -> todayFullDate.kurdishDate.year
@@ -101,6 +102,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             currentLanguage = savedLang,
             isOnboardingCompleted = savedOnboarding,
             isDarkTheme = savedDarkTheme,
+            themeMode = savedThemeMode,
             activeCalendar = savedActiveCalendar,
             todayDate = todayFullDate,
             selectedDate = todayFullDate,
@@ -136,6 +138,11 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     fun setDarkTheme(enabled: Boolean) {
         prefsManager.isDarkTheme = enabled
         _uiState.value = _uiState.value.copy(isDarkTheme = enabled)
+    }
+
+    fun setThemeMode(mode: AppThemeMode) {
+        prefsManager.themeMode = mode
+        _uiState.value = _uiState.value.copy(themeMode = mode)
     }
 
     fun completeOnboarding(language: AppLanguage) {
