@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_prayer_times"
-    android:minWidth="250dp"
-    android:minHeight="85dp"
+    android:minWidth="264dp"
+    android:minHeight="88dp"
     android:previewImage="@drawable/widget_prayer_times_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"

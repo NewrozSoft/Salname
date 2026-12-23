@@ -1041,7 +1041,7 @@ fun HistoricalEventsCard(
     val themeOnPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
 
     val groupedEvents = historicalEvents.groupBy {
-        if (lang.isRtl) it.categorySorani else it.categoryKurmanji
+        it.getCategoryName(lang)
     }
 
     Surface(
@@ -1180,7 +1180,7 @@ fun HistoricalEventsPage(
     val gDateText = AppLocalization.formatGregorianDate(gDate.day, gDate.month, gDate.year, digits, lang, showType = false)
 
     val groupedEvents = historicalEvents.groupBy {
-        if (lang.isRtl) it.categorySorani else it.categoryKurmanji
+        it.getCategoryName(lang)
     }
 
     Surface(

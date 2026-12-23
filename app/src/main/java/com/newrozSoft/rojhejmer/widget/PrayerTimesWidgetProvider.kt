@@ -78,8 +78,8 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
 
-            // Dynamic background with rounded golden border
-            val bgBitmap = createWidgetBackgroundBitmap(400, 180, prefs.widgetTransparency)
+            // Dynamic background with rounded golden border (22:66 aspect ratio: 660x220)
+            val bgBitmap = createWidgetBackgroundBitmap(660, 220, prefs.widgetTransparency)
             views.setImageViewBitmap(R.id.widget_prayer_bg, bgBitmap)
 
             // Top Bar

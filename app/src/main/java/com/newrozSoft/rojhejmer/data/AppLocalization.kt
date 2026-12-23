@@ -263,6 +263,44 @@ object AppLocalization {
         }
     }
 
+    fun getHistoricalCategoryName(categorySorani: String, categoryKurmanji: String, lang: AppLanguage): String {
+        val soraniClean = categorySorani.trim()
+        val kurmanjiClean = categoryKurmanji.trim()
+
+        return when {
+            soraniClean.contains("ڕووداو") || kurmanjiClean.equals("Bûyer", ignoreCase = true) -> when (lang) {
+                AppLanguage.KURMANJI -> "Bûyer"
+                AppLanguage.SORANI -> "ڕووداوەکان"
+                AppLanguage.PERSIAN -> "رویدادها"
+                AppLanguage.TURKISH -> "Olaylar"
+            }
+            soraniClean.contains("لەدایکبوون") || kurmanjiClean.startsWith("Jidayîk", ignoreCase = true) || kurmanjiClean.startsWith("Jidayik", ignoreCase = true) -> when (lang) {
+                AppLanguage.KURMANJI -> "Jidayîkbûn"
+                AppLanguage.SORANI -> "لەدایکبوون"
+                AppLanguage.PERSIAN -> "زادروزها"
+                AppLanguage.TURKISH -> "Doğumlar"
+            }
+            soraniClean.contains("کۆچی") || soraniClean.contains("مردن") || kurmanjiClean.equals("Mirin", ignoreCase = true) -> when (lang) {
+                AppLanguage.KURMANJI -> "Mirin"
+                AppLanguage.SORANI -> "کۆچی دوایی"
+                AppLanguage.PERSIAN -> "درگذشت‌ها"
+                AppLanguage.TURKISH -> "Vefatlar"
+            }
+            soraniClean.contains("بۆنە") || kurmanjiClean.contains("taybet", ignoreCase = true) -> when (lang) {
+                AppLanguage.KURMANJI -> "Bûyerên Taybet"
+                AppLanguage.SORANI -> "بۆنە و ڕۆژە تایبەتەکان"
+                AppLanguage.PERSIAN -> "مناسبت‌ها و روزهای خاص"
+                AppLanguage.TURKISH -> "Özel Günler"
+            }
+            else -> when (lang) {
+                AppLanguage.KURMANJI -> kurmanjiClean.ifEmpty { "Bûyer" }
+                AppLanguage.SORANI -> soraniClean.ifEmpty { "ڕووداوەکان" }
+                AppLanguage.PERSIAN -> soraniClean.ifEmpty { "رویدادها" }
+                AppLanguage.TURKISH -> kurmanjiClean.ifEmpty { "Olaylar" }
+            }
+        }
+    }
+
     fun getNotesLabel(lang: AppLanguage): String {
         return when (lang) {
             AppLanguage.KURMANJI -> "Têbînî"

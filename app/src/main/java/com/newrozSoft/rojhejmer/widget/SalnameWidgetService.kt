@@ -52,7 +52,7 @@ class SalnameHistoryWidgetFactory(
         val histEvents = DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gMonth, gDay)
 
         val grouped = histEvents.groupBy {
-            if (lang.isRtl) it.categorySorani else it.categoryKurmanji
+            it.getCategoryName(lang)
         }
         val rows = ArrayList<HistoryRow>()
         grouped.forEach { (category, categoryEvents) ->

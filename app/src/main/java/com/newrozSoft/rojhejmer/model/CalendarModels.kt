@@ -1,6 +1,7 @@
 package com.newrozSoft.rojhejmer.model
 
 import com.newrozSoft.rojhejmer.data.AppLanguage
+import com.newrozSoft.rojhejmer.data.AppLocalization
 
 enum class ActiveCalendarType(val id: String) {
     KURDISH("kurdish"),
@@ -92,7 +93,15 @@ data class HistoricalEvent(
     val textSorani: String,
     val textKurmanji: String,
     val category: EventCategory = EventCategory.HISTORICAL
-)
+) {
+    fun getCategoryName(lang: AppLanguage): String {
+        return AppLocalization.getHistoricalCategoryName(categorySorani, categoryKurmanji, lang)
+    }
+
+    fun getText(lang: AppLanguage): String {
+        return if (lang.isRtl) textSorani else textKurmanji
+    }
+}
 
 data class UserNote(
     val id: String,

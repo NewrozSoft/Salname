@@ -78,12 +78,6 @@ fun AppDrawerContent(
     val groupTitleColor = MaterialTheme.colorScheme.primary
     val chevronColor = subtitleColor.copy(alpha = 0.7f)
 
-    val headerSubtitle = when (lang) {
-        AppLanguage.KURMANJI -> "Salnameya Kurdî"
-        AppLanguage.SORANI -> "ساڵنامەی کوردی"
-        AppLanguage.PERSIAN -> "تقویم کردی"
-        AppLanguage.TURKISH -> "Kürtçe Takvim"
-    }
     val monthLabel = AppLocalization.getKurdishMonthName(kurdishMonth, lang)
     val groupGeneral = when (lang) {
         AppLanguage.KURMANJI -> "Giştî"
@@ -288,15 +282,6 @@ fun AppDrawerContent(
                         color = Color(0xFFFFFFFF),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold
-                    )
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Text(
-                        text = headerSubtitle,
-                        color = headerAccent.copy(alpha = 0.9f),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
                     )
                 }
 

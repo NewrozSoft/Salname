@@ -116,18 +116,28 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, layoutRes)
 
             if (!transparent) {
-                // Dynamic Background Image with Transparency and Reduced Corner Radius / 50% Reduced Border Thickness
-                val bgBitmap = createWidgetBackgroundBitmap(400, 240, prefs.widgetTransparency)
+                // Dynamic Background Image with Transparency (35:64 aspect ratio: 640x350)
+                val bgBitmap = createWidgetBackgroundBitmap(640, 350, prefs.widgetTransparency)
                 views.setImageViewBitmap(R.id.widget_background_image, bgBitmap)
             }
 
-            views.setTextViewText(R.id.widget_day_name, dowName)
             views.setTextViewText(R.id.widget_kurdish_date, mainDateText)
             views.setTextViewText(R.id.widget_secondary_dates, secondaryText)
 
-            // Apply selected widget text size
+            // Header row switching for RTL (Sorani / Persian) vs LTR (Kurmanji / Turkish)
             val textScale = prefs.widgetTextSize.scale
-            views.setTextViewTextSize(R.id.widget_day_name, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
+            if (lang.isRtl) {
+                views.setViewVisibility(R.id.widget_day_header_row_rtl, View.VISIBLE)
+                views.setViewVisibility(R.id.widget_day_header_row_ltr, View.GONE)
+                views.setTextViewText(R.id.widget_day_name_rtl, dowName)
+                views.setTextViewTextSize(R.id.widget_day_name_rtl, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
+            } else {
+                views.setViewVisibility(R.id.widget_day_header_row_ltr, View.VISIBLE)
+                views.setViewVisibility(R.id.widget_day_header_row_rtl, View.GONE)
+                views.setTextViewText(R.id.widget_day_name_ltr, dowName)
+                views.setTextViewTextSize(R.id.widget_day_name_ltr, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
+            }
+
             views.setTextViewTextSize(R.id.widget_kurdish_date, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
             views.setTextViewTextSize(R.id.widget_secondary_dates, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
             views.setTextViewTextSize(R.id.widget_event_text, TypedValue.COMPLEX_UNIT_SP, 12f * textScale)
