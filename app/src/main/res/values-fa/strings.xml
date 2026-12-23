@@ -2,4 +2,20 @@
     <string name="app_name">سالنامه کردی</string>
     <string name="widget_prayer_times_name">اوقات شرعی</string>
     <string name="widget_salname_transparent_name">سالنامه کردی (بدون پس‌زمینه)</string>
+
+    <!-- About Us Screen -->
+    <string name="about_us_title">درباره ما</string>
+    <string name="about_tagline">زمان، تاریخ و فرهنگ ما</string>
+    <string name="about_description">سالنامه کردی برای شناخت، حفظ و زنده‌نگه‌داشتن تاریخ و فرهنگ ما توسعه یافته است. هدف ما ارائه ابزاری مدرن است که زمان، تاریخ و فرهنگ کردی را به هم پیوند می‌دهد.</string>
+    <string name="about_developer_title">توسعه‌دهنده</string>
+    <string name="about_developer_name">newrozSoft</string>
+    <string name="about_designer_dev_title">طراح و توسعه‌دهنده</string>
+    <string name="about_designer_dev_name">Walî Bedelpûr</string>
+    <string name="about_email_title">ایمیل</string>
+    <string name="about_email_address">newroz.soft@gmail.com</string>
+    <string name="about_btn_contact_us">تماس با ما</string>
+    <string name="about_btn_other_products">سایر محصولات</string>
+    <string name="about_btn_rate_app">امتیاز به این برنامه</string>
+    <string name="about_version_label">نسخه %s</string>
+    <string name="about_back_btn">بازگشت</string>
 </resources>

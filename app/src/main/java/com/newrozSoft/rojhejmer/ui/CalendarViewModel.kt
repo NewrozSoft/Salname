@@ -47,6 +47,9 @@ data class CalendarUiState(
     val themeMode: AppThemeMode = AppThemeMode.SPRING,
     val selectedTab: AppNavigationTab = AppNavigationTab.CALENDAR,
     val activeCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
+    val firstDayOfWeek: Int = 0,
+    val weekendDays: Set<Int> = setOf(6),
+    val showDiDirokeDeIro: Boolean = true,
     val digitType: DigitType = DigitType.LATIN,
     val displayedYear: Int = 2726,
     val displayedMonth: Int = 1,
@@ -146,6 +149,9 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             isDarkTheme = savedDarkTheme,
             themeMode = savedThemeMode,
             activeCalendar = savedActiveCalendar,
+            firstDayOfWeek = prefsManager.firstDayOfWeek,
+            weekendDays = prefsManager.weekendDays,
+            showDiDirokeDeIro = prefsManager.isDiDirokeDeIroShow,
             todayDate = todayFullDate,
             selectedDate = todayFullDate,
             displayedYear = initialDispYear,
@@ -229,6 +235,25 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             activeCalendar = calendarType,
             displayedYear = newYear,
             displayedMonth = newMonth
+        )
+    }
+
+    fun updateCalendarSettings(
+        activeCalendar: ActiveCalendarType,
+        firstDayOfWeek: Int,
+        weekendDays: Set<Int>,
+        showDiDirokeDeIro: Boolean
+    ) {
+        if (_uiState.value.activeCalendar != activeCalendar) {
+            setActiveCalendar(activeCalendar)
+        }
+        prefsManager.firstDayOfWeek = firstDayOfWeek
+        prefsManager.weekendDays = weekendDays
+        prefsManager.isDiDirokeDeIroShow = showDiDirokeDeIro
+        _uiState.value = _uiState.value.copy(
+            firstDayOfWeek = firstDayOfWeek,
+            weekendDays = weekendDays,
+            showDiDirokeDeIro = showDiDirokeDeIro
         )
     }
 

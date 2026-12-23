@@ -928,3 +928,69 @@ fun VectorNotificationIcon(
     }
 }
 
+/** Envelope / Email icon for contact. */
+@Composable
+fun VectorEmailIcon(
+    modifier: Modifier = Modifier.size(22.dp),
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val strokeWidth = 1.8.dp.toPx()
+
+        val envelopeRect = Path().apply {
+            moveTo(w * 0.12f, h * 0.28f)
+            lineTo(w * 0.88f, h * 0.28f)
+            lineTo(w * 0.88f, h * 0.74f)
+            lineTo(w * 0.12f, h * 0.74f)
+            close()
+        }
+        drawPath(
+            path = envelopeRect,
+            color = tint,
+            style = Stroke(width = strokeWidth, join = StrokeJoin.Round)
+        )
+
+        val flapPath = Path().apply {
+            moveTo(w * 0.12f, h * 0.29f)
+            lineTo(w * 0.5f, h * 0.54f)
+            lineTo(w * 0.88f, h * 0.29f)
+        }
+        drawPath(
+            path = flapPath,
+            color = tint,
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+    }
+}
+
+/** Grid / Apps icon for other products. */
+@Composable
+fun VectorAppsIcon(
+    modifier: Modifier = Modifier.size(22.dp),
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val strokeWidth = 1.8.dp.toPx()
+        val r = 2.5.dp.toPx()
+
+        val boxes = listOf(
+            Rect(w * 0.14f, h * 0.14f, w * 0.44f, h * 0.44f),
+            Rect(w * 0.56f, h * 0.14f, w * 0.86f, h * 0.44f),
+            Rect(w * 0.14f, h * 0.56f, w * 0.44f, h * 0.86f),
+            Rect(w * 0.56f, h * 0.56f, w * 0.86f, h * 0.86f)
+        )
+
+        for (box in boxes) {
+            val p = Path().apply {
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(box, CornerRadius(r, r)))
+            }
+            drawPath(path = p, color = tint, style = Stroke(width = strokeWidth))
+        }
+    }
+}
+
+

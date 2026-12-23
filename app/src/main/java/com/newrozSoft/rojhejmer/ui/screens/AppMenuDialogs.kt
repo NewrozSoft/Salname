@@ -3,6 +3,7 @@ package com.newrozSoft.rojhejmer.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -1407,3 +1409,247 @@ fun PrayerCityDialog(
         )
     }
 }
+
+@Composable
+fun CalendarSettingsDialog(
+    currentLanguage: AppLanguage,
+    activeCalendar: ActiveCalendarType,
+    firstDayOfWeek: Int,
+    weekendDays: Set<Int>,
+    showDiDirokeDeIro: Boolean,
+    onSave: (
+        activeCalendar: ActiveCalendarType,
+        firstDayOfWeek: Int,
+        weekendDays: Set<Int>,
+        showDiDirokeDeIro: Boolean
+    ) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+    var localActiveCalendar by remember { mutableStateOf(activeCalendar) }
+    var localFirstDayOfWeek by remember { mutableIntStateOf(firstDayOfWeek) }
+    var localWeekendDays by remember { mutableStateOf(weekendDays) }
+    var localShowDiDiroke by remember { mutableStateOf(showDiDirokeDeIro) }
+
+    val title = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Rêkxistina Salnameyê"
+        AppLanguage.SORANI -> "ڕێکخستنی ڕۆژژمێر"
+        AppLanguage.PERSIAN -> "تنظیمات تقویم"
+        AppLanguage.TURKISH -> "Takvim Ayarları"
+    }
+
+    val sectionPrimaryCalendar = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Salnameya Pêşwerz (Sereke)"
+        AppLanguage.SORANI -> "ڕۆژژمێری پێش‌فەرز (سەرەکی)"
+        AppLanguage.PERSIAN -> "تقویم پیش‌فرض (اصلی)"
+        AppLanguage.TURKISH -> "Varsayılan Takvim"
+    }
+
+    val sectionFirstDayOfWeek = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Roja destpêka hefteyê"
+        AppLanguage.SORANI -> "ڕۆژی دەستپێکی هەفتە"
+        AppLanguage.PERSIAN -> "روز ابتدای هفته"
+        AppLanguage.TURKISH -> "Haftanın İlk Günü"
+    }
+
+    val sectionWeekendDays = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Rojên dawiya hefteyê (Bêhnvedan)"
+        AppLanguage.SORANI -> "ڕۆژەکانی کۆتایی هەفتە (پشوو)"
+        AppLanguage.PERSIAN -> "روزهای انتهای هفته (تعطیلات)"
+        AppLanguage.TURKISH -> "Hafta Sonu Günleri"
+    }
+
+    val sectionShowDiDiroke = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Nîşandana kadrê «di dîrokê de îro»"
+        AppLanguage.SORANI -> "نیشاندانی کادری «لە مێژوودا ئەمڕۆ»"
+        AppLanguage.PERSIAN -> "نمایش کادر «در تاریخ امروز»"
+        AppLanguage.TURKISH -> "«Tarihte Bugün» kutusunu göster"
+    }
+
+    val saveLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Tomar bike"
+        AppLanguage.SORANI -> "پاشەکەوت"
+        AppLanguage.PERSIAN -> "ذخیره"
+        AppLanguage.TURKISH -> "Kaydet"
+    }
+
+    val cancelLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Betal bike"
+        AppLanguage.SORANI -> "پاشگەزبوونەوە"
+        AppLanguage.PERSIAN -> "انصراف"
+        AppLanguage.TURKISH -> "İptal"
+    }
+
+    val dayNames = AppLocalization.getDaysOfWeek(currentLanguage)
+
+    CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = {
+                Text(text = title, fontWeight = FontWeight.Bold)
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    // 1. Primary Calendar Selection
+                    Text(
+                        text = sectionPrimaryCalendar,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    ActiveCalendarType.entries.forEach { calType ->
+                        val isSelected = calType == localActiveCalendar
+                        val label = AppLocalization.getCalendarName(calType, currentLanguage)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { localActiveCalendar = calType }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = isSelected,
+                                onClick = { localActiveCalendar = calType }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = label, fontSize = 15.sp)
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                    // 2. First Day of Week Selection
+                    Text(
+                        text = sectionFirstDayOfWeek,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        dayNames.forEachIndexed { index, dayName ->
+                            val isSelected = (index == localFirstDayOfWeek)
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { localFirstDayOfWeek = index },
+                                label = {
+                                    Text(
+                                        text = dayName,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                    // 3. Weekend Days Selection (Multi-select)
+                    Text(
+                        text = sectionWeekendDays,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        dayNames.forEachIndexed { index, dayName ->
+                            val isSelected = localWeekendDays.contains(index)
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    localWeekendDays = if (isSelected) {
+                                        localWeekendDays - index
+                                    } else {
+                                        localWeekendDays + index
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        text = dayName,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                    // 4. Di Dîrokê De Îro Card Toggle
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { localShowDiDiroke = !localShowDiDiroke }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = sectionShowDiDiroke,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = localShowDiDiroke,
+                            onCheckedChange = { localShowDiDiroke = it }
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onSave(
+                            localActiveCalendar,
+                            localFirstDayOfWeek,
+                            localWeekendDays,
+                            localShowDiDiroke
+                        )
+                    }
+                ) {
+                    Text(saveLabel)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) {
+                    Text(cancelLabel)
+                }
+            }
+        )
+    }
+}
+

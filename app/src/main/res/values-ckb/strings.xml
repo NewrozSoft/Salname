@@ -2,4 +2,20 @@
     <string name="app_name">ساڵنامەی کوردی</string>
     <string name="widget_prayer_times_name">کاتەکانی نوێژ</string>
     <string name="widget_salname_transparent_name">ساڵنامەی کوردی (بێ پاشبنەما)</string>
+
+    <!-- About Us Screen -->
+    <string name="about_us_title">دەربارەی ئێمە</string>
+    <string name="about_tagline">کات، مێژوو و فەرهەنگی ئێمە</string>
+    <string name="about_description">ساڵنامەی کوردی بۆ ناساندن، پاراستن و زیندووکردنەوەی مێژوو و فەرهەنگی ئێمە گەشەی پێدراوە. ئامانجمان پێشکەشکردنی ئامرازێکی نوێجەنە کە کات، مێژوو و فەرهەنگی کوردی بە یەکەوە دەبەستێتەوە.</string>
+    <string name="about_developer_title">گەشەپێدەر</string>
+    <string name="about_developer_name">newrozSoft</string>
+    <string name="about_designer_dev_title">دیزاینەر و گەشەپێدەر</string>
+    <string name="about_designer_dev_name">Walî Bedelpûr</string>
+    <string name="about_email_title">ئیمەیڵ</string>
+    <string name="about_email_address">newroz.soft@gmail.com</string>
+    <string name="about_btn_contact_us">پەیوەندیمان پێوە بکە</string>
+    <string name="about_btn_other_products">بەرهەمەکانی تر</string>
+    <string name="about_btn_rate_app">هەڵسەنگاندنی ئەم بەرنامەیە</string>
+    <string name="about_version_label">وەشانی %s</string>
+    <string name="about_back_btn">گەڕانەوە</string>
 </resources>

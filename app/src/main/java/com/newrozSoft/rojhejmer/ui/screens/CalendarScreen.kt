@@ -39,7 +39,10 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -65,7 +68,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -94,15 +96,17 @@ import com.newrozSoft.rojhejmer.ui.CalendarUiState
 import com.newrozSoft.rojhejmer.ui.CalendarViewModel
 import com.newrozSoft.rojhejmer.ui.components.KurdishKilimBorder
 import com.newrozSoft.rojhejmer.ui.components.KurdishSunLogo
-import com.newrozSoft.rojhejmer.ui.components.KurdistanFlagIcon
 import com.newrozSoft.rojhejmer.ui.components.PrayerTimesCard
 import com.newrozSoft.rojhejmer.ui.components.VectorAddIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorChevronIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorDeleteIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorGoToDateIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorRefreshIcon
+import com.newrozSoft.rojhejmer.ui.theme.KurdishSunGold
+import com.newrozSoft.rojhejmer.ui.theme.LocalSalnameNightMode
 import com.newrozSoft.rojhejmer.ui.theme.SalnameDarkSection
 import com.newrozSoft.rojhejmer.ui.theme.SalnameLightSection
+import com.newrozSoft.rojhejmer.ui.theme.SalnameOnGradient
 import kotlin.math.abs
 
 @Composable
@@ -141,7 +145,7 @@ fun CalendarScreen(
         }
 
         // "Di dîrokê de îro" card placed outside and below the golden card — LIGHT SECTION
-        if (historicalEvents.isNotEmpty()) {
+        if (uiState.showDiDirokeDeIro && historicalEvents.isNotEmpty()) {
             Spacer(modifier = Modifier.height(10.dp))
             SalnameLightSection(
                 themeMode = uiState.themeMode
@@ -193,80 +197,73 @@ fun CalendarScreen(
         SalnameDarkSection(
             themeMode = uiState.themeMode
         ) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = lerp(
-                    MaterialTheme.colorScheme.surfaceContainerLow,
-                    Color.White,
-                    0.08f
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp)
             ) {
-                Column(modifier = Modifier.padding(8.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Active Calendar Mode Switcher (Kurdish | Persian / Solar | Gregorian)
-                        Box(modifier = Modifier.weight(1f)) {
-                            CalendarModeSelector(
-                                activeCalendar = uiState.activeCalendar,
-                                lang = uiState.currentLanguage,
-                                onCalendarSelected = { calendarType ->
-                                    viewModel.setActiveCalendar(calendarType)
-                                }
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        // Go to today button at the corner of the calendar pager
-                        FilledIconButton(
-                            onClick = { viewModel.goToToday() },
-                            modifier = Modifier
-                                .size(34.dp)
-                                .semantics {
-                                    contentDescription = AppLocalization.getTodayLabel(uiState.currentLanguage)
-                                },
-                            shape = CircleShape,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) {
-                            VectorRefreshIcon(
-                                modifier = Modifier.size(19.dp),
-                                tint = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Active Calendar Mode Switcher (Kurdish | Persian / Solar | Gregorian)
+                    Box(modifier = Modifier.weight(1f)) {
+                        CalendarModeSelector(
+                            activeCalendar = uiState.activeCalendar,
+                            lang = uiState.currentLanguage,
+                            onCalendarSelected = { calendarType ->
+                                viewModel.setActiveCalendar(calendarType)
+                            }
+                        )
                     }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // Luxury Animated Month & Year Header
-                    MonthHeader(
-                        year = uiState.displayedYear,
-                        month = uiState.displayedMonth,
-                        uiState = uiState,
-                        onPreviousMonth = { viewModel.previousMonth() },
-                        onNextMonth = { viewModel.nextMonth() },
-                        onPreviousYear = { viewModel.previousYear() },
-                        onNextYear = { viewModel.nextYear() }
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Weekday Names Row
-                    WeekdayHeader(uiState = uiState)
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    // Swipeable & Animated Month Days Grid
-                    SwipeableMonthGrid(
-                        uiState = uiState,
-                        onMonthSelected = { year, month -> viewModel.setDisplayedMonth(year, month) },
-                        onDayClick = { fullDate -> viewModel.selectDate(fullDate) }
-                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    // Go to today button at the corner of the calendar pager
+                    FilledIconButton(
+                        onClick = { viewModel.goToToday() },
+                        modifier = Modifier
+                            .size(34.dp)
+                            .semantics {
+                                contentDescription = AppLocalization.getTodayLabel(uiState.currentLanguage)
+                            },
+                        shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
+                    ) {
+                        VectorRefreshIcon(
+                            modifier = Modifier.size(19.dp),
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                 }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Luxury Animated Month & Year Header
+                MonthHeader(
+                    year = uiState.displayedYear,
+                    month = uiState.displayedMonth,
+                    uiState = uiState,
+                    onPreviousMonth = { viewModel.previousMonth() },
+                    onNextMonth = { viewModel.nextMonth() },
+                    onPreviousYear = { viewModel.previousYear() },
+                    onNextYear = { viewModel.nextYear() }
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Weekday Names Row
+                WeekdayHeader(uiState = uiState)
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                // Swipeable & Animated Month Days Grid
+                SwipeableMonthGrid(
+                    uiState = uiState,
+                    onMonthSelected = { year, month -> viewModel.setDisplayedMonth(year, month) },
+                    onDayClick = { fullDate -> viewModel.selectDate(fullDate) }
+                )
             }
         }
     }
@@ -345,8 +342,12 @@ fun CalendarModeSelector(
                 },
                 leadingIcon = {
                     when (calType) {
-                        ActiveCalendarType.KURDISH -> KurdistanFlagIcon(modifier = Modifier.size(width = 16.dp, height = 11.dp))
-                        ActiveCalendarType.PERSIAN -> KurdishSunLogo(modifier = Modifier.size(16.dp))
+                        ActiveCalendarType.KURDISH -> KurdishSunLogo(modifier = Modifier.size(16.dp))
+                        ActiveCalendarType.PERSIAN -> Icon(
+                            imageVector = Icons.Default.WbSunny,
+                            contentDescription = "Shamsi",
+                            modifier = Modifier.size(16.dp)
+                        )
                         ActiveCalendarType.GREGORIAN -> Text("🌐", fontSize = 13.sp)
                     }
                 },
@@ -388,10 +389,17 @@ fun MonthHeader(
     val prevMonthIcon = if (isRtl) "▶" else "◀"
     val nextMonthIcon = if (isRtl) "◀" else "▶"
 
+    val isNightMode = LocalSalnameNightMode.current || uiState.isDarkTheme
+    val headerBgColor = if (isNightMode) Color(0xFF154026) else MaterialTheme.colorScheme.primaryContainer
+    val headerContentColor = if (isNightMode) SalnameOnGradient else MaterialTheme.colorScheme.onPrimaryContainer
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        colors = CardDefaults.cardColors(
+            containerColor = headerBgColor,
+            contentColor = headerContentColor
+        )
     ) {
         Row(
             modifier = Modifier
@@ -405,8 +413,8 @@ fun MonthHeader(
                     onClick = onPreviousYear,
                     modifier = Modifier.size(34.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        containerColor = headerContentColor.copy(alpha = 0.15f),
+                        contentColor = headerContentColor
                     )
                 ) {
                     Text(text = "«", fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -416,8 +424,8 @@ fun MonthHeader(
                     onClick = onPreviousMonth,
                     modifier = Modifier.size(34.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.16f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        containerColor = headerContentColor.copy(alpha = 0.20f),
+                        contentColor = headerContentColor
                     )
                 ) {
                     Text(text = prevMonthIcon, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -429,20 +437,20 @@ fun MonthHeader(
                     text = "$monthName $formattedYear",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = headerContentColor
                 )
 
                 if (isLeapYear) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                        color = if (isNightMode) KurdishSunGold.copy(alpha = 0.25f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                     ) {
                         Text(
                             text = "★ $labelLeap",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = if (isNightMode) KurdishSunGold else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
@@ -454,8 +462,8 @@ fun MonthHeader(
                     onClick = onNextMonth,
                     modifier = Modifier.size(34.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.16f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        containerColor = headerContentColor.copy(alpha = 0.20f),
+                        contentColor = headerContentColor
                     )
                 ) {
                     Text(text = nextMonthIcon, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -465,8 +473,8 @@ fun MonthHeader(
                     onClick = onNextYear,
                     modifier = Modifier.size(34.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        containerColor = headerContentColor.copy(alpha = 0.15f),
+                        contentColor = headerContentColor
                     )
                 ) {
                     Text(text = "»", fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -485,15 +493,18 @@ fun WeekdayHeader(uiState: CalendarUiState) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        days.forEachIndexed { index, dayName ->
-            val isFriday = (index == 6)
+        for (col in 0 until 7) {
+            val dayOfWeekIndex = (uiState.firstDayOfWeek + col) % 7
+            val dayName = days[dayOfWeekIndex]
+            val isWeekend = uiState.weekendDays.contains(dayOfWeekIndex)
+
             Text(
                 text = dayName,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
-                fontSize = 12.sp,
+                fontSize = 12.5.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (isFriday) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isWeekend) Color(0xFFE53935) else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -604,6 +615,7 @@ private data class MonthGridCellData(
     val fullDate: FullCalendarDate,
     val isToday: Boolean,
     val isSelected: Boolean,
+    val isWeekend: Boolean,
     val hasEvents: Boolean,
     val hasNotes: Boolean
 )
@@ -622,7 +634,8 @@ fun MonthGrid(
 ) {
     val (rows, cellsData) = remember(
         activeCalendar, displayedYear, displayedMonth,
-        todayDate.jdn, selectedDate.jdn, userNotes
+        todayDate.jdn, selectedDate.jdn, userNotes,
+        uiState.firstDayOfWeek, uiState.weekendDays
     ) {
         val firstDayOfMonthFullDate = when (activeCalendar) {
             ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(displayedYear, displayedMonth, 1)
@@ -630,19 +643,19 @@ fun MonthGrid(
             ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getFullCalendarDateFromGregorian(displayedYear, displayedMonth, 1)
         }
 
-        val startDayOfWeek = firstDayOfMonthFullDate.dayOfWeek
+        val startDayOfWeekOffset = (firstDayOfMonthFullDate.dayOfWeek - uiState.firstDayOfWeek + 7) % 7
         val totalDaysInMonth = when (activeCalendar) {
             ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getKurdishMonthDays(displayedYear, displayedMonth)
             ActiveCalendarType.PERSIAN -> KurdishCalendarHelper.getJalaliMonthDays(displayedYear, displayedMonth)
             ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getGregorianMonthDays(displayedYear, displayedMonth)
         }
 
-        val totalCells = startDayOfWeek + totalDaysInMonth
+        val totalCells = startDayOfWeekOffset + totalDaysInMonth
         val numRows = (totalCells + 6) / 7
         val list = ArrayList<MonthGridCellData?>(numRows * 7)
 
         for (cellIndex in 0 until (numRows * 7)) {
-            val dayNum = cellIndex - startDayOfWeek + 1
+            val dayNum = cellIndex - startDayOfWeekOffset + 1
             if (dayNum in 1..totalDaysInMonth) {
                 val fullDate = when (activeCalendar) {
                     ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(displayedYear, displayedMonth, dayNum)
@@ -652,13 +665,14 @@ fun MonthGrid(
 
                 val isToday = (fullDate.jdn == todayDate.jdn)
                 val isSelected = (fullDate.jdn == selectedDate.jdn)
+                val isWeekend = uiState.weekendDays.contains(fullDate.dayOfWeek)
                 val hasEvents = KurdishEventsProvider.getEventsForDay(fullDate.kurdishDate.month, fullDate.kurdishDate.day).isNotEmpty()
                 val hasNotes = userNotes.any {
                     it.kurdishYear == fullDate.kurdishDate.year &&
                             it.kurdishMonth == fullDate.kurdishDate.month &&
                             it.kurdishDay == fullDate.kurdishDate.day
                 }
-                list.add(MonthGridCellData(dayNum, fullDate, isToday, isSelected, hasEvents, hasNotes))
+                list.add(MonthGridCellData(dayNum, fullDate, isToday, isSelected, isWeekend, hasEvents, hasNotes))
             } else {
                 list.add(null)
             }
@@ -678,12 +692,13 @@ fun MonthGrid(
                             dayNumber = cellData.dayNumber,
                             isToday = cellData.isToday,
                             isSelected = cellData.isSelected,
+                            isWeekend = cellData.isWeekend,
                             hasEvents = cellData.hasEvents,
                             hasNotes = cellData.hasNotes,
                             uiState = uiState,
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1.1f)
+                                .aspectRatio(1f)
                                 .padding(2.dp),
                             onClick = { onDayClick(cellData.fullDate) }
                         )
@@ -691,7 +706,7 @@ fun MonthGrid(
                         Spacer(
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1.1f)
+                                .aspectRatio(1f)
                                 .padding(2.dp)
                         )
                     }
@@ -706,6 +721,7 @@ fun DayCell(
     dayNumber: Int,
     isToday: Boolean,
     isSelected: Boolean,
+    isWeekend: Boolean = false,
     hasEvents: Boolean,
     hasNotes: Boolean,
     uiState: CalendarUiState,
@@ -715,11 +731,12 @@ fun DayCell(
     val backgroundColor = when {
         isSelected -> MaterialTheme.colorScheme.primary
         isToday -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        else -> MaterialTheme.colorScheme.surfaceContainerHighest
     }
 
     val textColor = when {
         isSelected -> MaterialTheme.colorScheme.onPrimary
+        isWeekend -> Color(0xFFE53935)
         isToday -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurface
     }
@@ -733,6 +750,7 @@ fun DayCell(
     val borderColor = when {
         isSelected -> Color.Transparent
         isToday -> MaterialTheme.colorScheme.primary
+        isWeekend -> Color(0xFFE53935).copy(alpha = 0.40f)
         else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     }
 
@@ -740,12 +758,12 @@ fun DayCell(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(CircleShape)
             .background(backgroundColor)
             .border(
                 width = borderWidth,
                 color = borderColor,
-                shape = RoundedCornerShape(16.dp)
+                shape = CircleShape
             )
             .clickable { onClick() },
         contentAlignment = Alignment.Center
@@ -810,7 +828,7 @@ fun SelectedDayDetailsCard(
     val dowName = AppLocalization.getDayOfWeekName(selectedDate.dayOfWeek, lang)
 
     val kFormatted = AppLocalization.formatKurdishDate(kDate.day, kDate.month, kDate.year, digits, lang)
-    val pFormatted = "☀️ " + AppLocalization.formatPersianDate(pDate.day, pDate.month, pDate.year, digits, lang)
+    val pFormatted = AppLocalization.formatPersianDate(pDate.day, pDate.month, pDate.year, digits, lang)
     val gFormatted = "🌐 " + AppLocalization.formatGregorianDate(gDate.day, gDate.month, gDate.year, digits, lang)
     val hFormatted = "🌙 " + AppLocalization.formatHijriDate(hDate.day, hDate.month, hDate.year, digits, lang)
 
@@ -920,7 +938,7 @@ fun SelectedDayDetailsCard(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        KurdistanFlagIcon(modifier = Modifier.size(width = 14.dp, height = 10.dp))
+                        KurdishSunLogo(modifier = Modifier.size(15.4.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = kFormatted,
@@ -945,13 +963,22 @@ fun SelectedDayDetailsCard(
                         color = themeOnSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = pFormatted,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontFamily.Serif,
-                        color = themeOnSurfaceVariant
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.WbSunny,
+                            contentDescription = "Shamsi",
+                            modifier = Modifier.size(16.dp),
+                            tint = themeOnSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = pFormatted,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = FontFamily.Serif,
+                            color = themeOnSurfaceVariant
+                        )
+                    }
                 }
             }
 
@@ -962,10 +989,6 @@ fun SelectedDayDetailsCard(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    KurdishSunLogo(
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = labelEvents,
                         fontSize = 17.sp,
@@ -1068,6 +1091,11 @@ fun HistoricalEventsCard(
         it.getCategoryName(lang)
     }
 
+    val isRtl = lang.isRtl
+    val layoutDir = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val textAlign = if (isRtl) TextAlign.Right else TextAlign.Left
+    val textDir = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+
     Surface(
         modifier = modifier.shadow(2.dp, RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
@@ -1106,19 +1134,19 @@ fun HistoricalEventsCard(
             }
 
             // Collapsed: small preview. Expanded: full list shown in place.
-            if (!isHistoricalExpanded) {
-                var remainingPreview = 2
-                groupedEvents.forEach { (categoryName, categoryEvents) ->
-                    if (remainingPreview > 0) {
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
+                if (!isHistoricalExpanded) {
+                    var remainingPreview = 2
+                    groupedEvents.forEach { (categoryName, categoryEvents) ->
+                        if (remainingPreview > 0) {
                             Text(
                                 text = "▫ $categoryName:",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = FontFamily.Serif,
                                 color = themePrimary,
-                                textAlign = TextAlign.Left,
-                                style = TextStyle(textDirection = TextDirection.Ltr),
+                                textAlign = textAlign,
+                                style = TextStyle(textDirection = textDir),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(start = 4.dp, top = 8.dp)
@@ -1126,14 +1154,15 @@ fun HistoricalEventsCard(
 
                             categoryEvents.take(remainingPreview).forEach { hEvent ->
                                 remainingPreview--
-                                val hText = AppLocalization.toLatinDigits(if (lang.isRtl) hEvent.textSorani else hEvent.textKurmanji)
+                                val rawText = if (isRtl) hEvent.textSorani else hEvent.textKurmanji
+                                val hText = AppLocalization.formatNumber(rawText, uiState.digitType)
                                 Text(
                                     text = "• $hText",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Normal,
                                     color = themeOnSurfaceVariant,
-                                    textAlign = TextAlign.Left,
-                                    style = TextStyle(textDirection = TextDirection.Ltr),
+                                    textAlign = textAlign,
+                                    style = TextStyle(textDirection = textDir),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier
@@ -1143,32 +1172,31 @@ fun HistoricalEventsCard(
                             }
                         }
                     }
-                }
-            } else {
-                groupedEvents.forEach { (categoryName, categoryEvents) ->
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                } else {
+                    groupedEvents.forEach { (categoryName, categoryEvents) ->
                         Text(
                             text = "▫ $categoryName:",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Serif,
                             color = themePrimary,
-                            textAlign = TextAlign.Left,
-                            style = TextStyle(textDirection = TextDirection.Ltr),
+                            textAlign = textAlign,
+                            style = TextStyle(textDirection = textDir),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(start = 4.dp, top = 10.dp)
                         )
 
                         categoryEvents.forEach { hEvent ->
-                            val hText = AppLocalization.toLatinDigits(if (lang.isRtl) hEvent.textSorani else hEvent.textKurmanji)
+                            val rawText = if (isRtl) hEvent.textSorani else hEvent.textKurmanji
+                            val hText = AppLocalization.formatNumber(rawText, uiState.digitType)
                             Text(
                                 text = "• $hText",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Normal,
                                 color = themeOnSurfaceVariant,
-                                textAlign = TextAlign.Left,
-                                style = TextStyle(textDirection = TextDirection.Ltr),
+                                textAlign = textAlign,
+                                style = TextStyle(textDirection = textDir),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(start = 12.dp, top = 5.dp)
@@ -1207,6 +1235,11 @@ fun HistoricalEventsPage(
         it.getCategoryName(lang)
     }
 
+    val isRtl = lang.isRtl
+    val layoutDir = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val textAlign = if (isRtl) TextAlign.Right else TextAlign.Left
+    val textDir = if (isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -1240,7 +1273,7 @@ fun HistoricalEventsPage(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "☀️ $kDateText  •  🌐 $gDateText",
+                        text = "$kDateText  •  🌐 $gDateText",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1257,40 +1290,49 @@ fun HistoricalEventsPage(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 24.dp)
-            ) {
-                items(groupedEvents.entries.toList(), key = { it.key }) { (categoryName, categoryEvents) ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(
-                                text = categoryName,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            categoryEvents.forEach { hEvent ->
-                                val hText = AppLocalization.toLatinDigits(if (lang.isRtl) hEvent.textSorani else hEvent.textKurmanji)
-                                Row(modifier = Modifier.padding(vertical = 4.dp)) {
-                                    Text(
-                                        text = "•",
-                                        fontSize = 14.sp,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(end = 6.dp)
-                                    )
-                                    Text(
-                                        text = hText,
-                                        fontSize = 14.sp,
-                                        lineHeight = 21.sp,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp)
+                ) {
+                    items(groupedEvents.entries.toList(), key = { it.key }) { (categoryName, categoryEvents) ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Text(
+                                    text = categoryName,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    textAlign = textAlign,
+                                    style = TextStyle(textDirection = textDir),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                categoryEvents.forEach { hEvent ->
+                                    val rawText = if (isRtl) hEvent.textSorani else hEvent.textKurmanji
+                                    val hText = AppLocalization.formatNumber(rawText, uiState.digitType)
+                                    Row(modifier = Modifier.padding(vertical = 4.dp)) {
+                                        Text(
+                                            text = "•",
+                                            fontSize = 14.sp,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(end = 6.dp)
+                                        )
+                                        Text(
+                                            text = hText,
+                                            fontSize = 14.sp,
+                                            lineHeight = 21.sp,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            textAlign = textAlign,
+                                            style = TextStyle(textDirection = textDir),
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1439,8 +1481,10 @@ fun GoToDateDialog(
                             },
                             leadingIcon = {
                                 when (calType) {
-                                    ActiveCalendarType.KURDISH -> KurdistanFlagIcon(modifier = Modifier.size(width = 14.dp, height = 10.dp))
-                                    ActiveCalendarType.PERSIAN -> KurdishSunLogo(
+                                    ActiveCalendarType.KURDISH -> KurdishSunLogo(modifier = Modifier.size(14.dp))
+                                    ActiveCalendarType.PERSIAN -> Icon(
+                                        imageVector = Icons.Default.WbSunny,
+                                        contentDescription = "Shamsi",
                                         modifier = Modifier.size(14.dp)
                                     )
                                     ActiveCalendarType.GREGORIAN -> Text("🌐", fontSize = 12.sp)

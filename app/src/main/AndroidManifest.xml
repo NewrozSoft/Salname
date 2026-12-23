@@ -32,6 +32,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:label="@string/about_us_title"
+            android:theme="@style/Theme.Salname" />
+
         <receiver
             android:name=".widget.SalnameWidgetProvider"
             android:exported="true"

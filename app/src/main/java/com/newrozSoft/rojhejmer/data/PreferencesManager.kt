@@ -36,6 +36,11 @@ class PreferencesManager(context: Context) {
         private const val KEY_DARK_THEME = "key_dark_theme"
         private const val KEY_THEME_MODE = "key_theme_mode"
 
+        // Calendar Settings
+        private const val KEY_FIRST_DAY_OF_WEEK = "key_first_day_of_week"
+        private const val KEY_WEEKEND_DAYS = "key_weekend_days"
+        private const val KEY_SHOW_DI_DIROKE = "key_show_di_diroke"
+
         // Widget Settings
         private const val KEY_WIDGET_SHOW_EVENT = "key_widget_show_event"
         private const val KEY_WIDGET_SHOW_HISTORY = "key_widget_show_history"
@@ -100,6 +105,30 @@ class PreferencesManager(context: Context) {
         }
         set(value) {
             prefs.edit().putString(KEY_THEME_MODE, value.id).apply()
+        }
+
+    // --- Calendar Preferences ---
+
+    var firstDayOfWeek: Int
+        get() = prefs.getInt(KEY_FIRST_DAY_OF_WEEK, 0)
+        set(value) {
+            prefs.edit().putInt(KEY_FIRST_DAY_OF_WEEK, value.coerceIn(0, 6)).apply()
+        }
+
+    var weekendDays: Set<Int>
+        get() {
+            val set = prefs.getStringSet(KEY_WEEKEND_DAYS, setOf("6")) ?: setOf("6")
+            return set.mapNotNull { it.toIntOrNull() }.toSet().ifEmpty { setOf(6) }
+        }
+        set(value) {
+            val stringSet = value.map { it.toString() }.toSet()
+            prefs.edit().putStringSet(KEY_WEEKEND_DAYS, stringSet).apply()
+        }
+
+    var isDiDirokeDeIroShow: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_DI_DIROKE, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_SHOW_DI_DIROKE, value).apply()
         }
 
     // --- Widget Preferences ---

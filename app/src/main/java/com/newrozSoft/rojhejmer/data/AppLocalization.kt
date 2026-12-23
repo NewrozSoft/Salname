@@ -524,4 +524,103 @@ object AppLocalization {
             AppLanguage.TURKISH -> "Ezan Vakitleri Ayarları"
         }
     }
+
+    fun getAboutUsTitle(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Derbarê Me"
+            AppLanguage.SORANI -> "دەربارەی ئێمە"
+            AppLanguage.PERSIAN -> "درباره ما"
+            AppLanguage.TURKISH -> "Hakkımızda"
+        }
+    }
+
+    fun getAboutUsTagline(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Dem, dîrok û çanda me"
+            AppLanguage.SORANI -> "کات، مێژوو و فەرهەنگی ئێمە"
+            AppLanguage.PERSIAN -> "زمان، تاریخ و فرهنگ ما"
+            AppLanguage.TURKISH -> "Zaman, tarih ve kültürümüz"
+        }
+    }
+
+    fun getAboutUsDescription(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Salnameya Kurdî ji bo naskirin, parastin û zindîkirina dîrok û çanda me hatiye pêşxistin. Armanca me pêşkêşkirina amûrek nûjen e ku dem, dîrok û çanda Kurdî bi hev ve girêdide."
+            AppLanguage.SORANI -> "ساڵنامەی کوردی بۆ ناساندن، پاراستن و زیندووکردنەوەی مێژوو و فەرهەنگی ئێمە گەشەی پێدراوە. ئامانجمان پێشکەشکردنی ئامرازێکی نوێجەنە کە کات، مێژوو و فەرهەنگی کوردی بە یەکەوە دەبەستێتەوە."
+            AppLanguage.PERSIAN -> "سالنامه کردی برای شناخت، حفظ و زنده‌نگه‌داشتن تاریخ و فرهنگ ما توسعه یافته است. هدف ما ارائه ابزاری مدرن است که زمان، تاریخ و فرهنگ کردی را به هم پیوند می‌دهد."
+            AppLanguage.TURKISH -> "Kürtçe Takvim, tarihimizi ve kültürümüzü tanıtmak, korumak ve yaşatmak için geliştirilmiştir. Amacımız zamanı, Kürt tarihini ve kültürünü birbirine bağlayan modern bir araç sunmaktır."
+        }
+    }
+
+    fun getAboutUsDeveloperLabel(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Geşepêder"
+            AppLanguage.SORANI -> "گەشەپێدەر"
+            AppLanguage.PERSIAN -> "توسعه‌دهنده"
+            AppLanguage.TURKISH -> "Geliştirici"
+        }
+    }
+
+    fun getAboutUsDesignerDevLabel(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Sêwiraner û Geşepêder"
+            AppLanguage.SORANI -> "دیزاینەر و گەشەپێدەر"
+            AppLanguage.PERSIAN -> "طراح و توسعه‌دهنده"
+            AppLanguage.TURKISH -> "Tasarımcı ve Geliştirici"
+        }
+    }
+
+    fun getAboutUsEmailLabel(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "E-posta"
+            AppLanguage.SORANI -> "ئیمەیڵ"
+            AppLanguage.PERSIAN -> "ایمیل"
+            AppLanguage.TURKISH -> "E-posta"
+        }
+    }
+
+    fun getAboutUsContactUs(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Têkiliyê bi me re deyne"
+            AppLanguage.SORANI -> "پەیوەندیمان پێوە بکە"
+            AppLanguage.PERSIAN -> "تماس با ما"
+            AppLanguage.TURKISH -> "Bize Ulaşın"
+        }
+    }
+
+    fun getAboutUsOtherProducts(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Berhemên din"
+            AppLanguage.SORANI -> "بەرهەمەکانی تر"
+            AppLanguage.PERSIAN -> "سایر محصولات"
+            AppLanguage.TURKISH -> "Diğer Ürünler"
+        }
+    }
+
+    fun getAboutUsRateApp(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Nirxandina vê bernameyê"
+            AppLanguage.SORANI -> "هەڵسەنگاندنی ئەم بەرنامەیە"
+            AppLanguage.PERSIAN -> "امتیاز به این برنامه"
+            AppLanguage.TURKISH -> "Uygulamayı Puanla"
+        }
+    }
+
+    fun getAboutUsVersion(lang: AppLanguage, versionName: String): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Guherto $versionName"
+            AppLanguage.SORANI -> "وەشانی $versionName"
+            AppLanguage.PERSIAN -> "نسخه $versionName"
+            AppLanguage.TURKISH -> "Sürüm $versionName"
+        }
+    }
+
+    fun getAboutUsBackLabel(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Veger"
+            AppLanguage.SORANI -> "گەڕانەوە"
+            AppLanguage.PERSIAN -> "بازگشت"
+            AppLanguage.TURKISH -> "Geri"
+        }
+    }
 }

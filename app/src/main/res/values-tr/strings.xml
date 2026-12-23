@@ -2,4 +2,20 @@
     <string name="app_name">Kürtçe Takvim</string>
     <string name="widget_prayer_times_name">Namaz Vakitleri</string>
     <string name="widget_salname_transparent_name">Kürtçe Takvim (Şeffaf)</string>
+
+    <!-- About Us Screen -->
+    <string name="about_us_title">Hakkımızda</string>
+    <string name="about_tagline">Zaman, tarih ve kültürümüz</string>
+    <string name="about_description">Kürtçe Takvim, tarihimizi ve kültürümüzü tanıtmak, korumak ve yaşatmak için geliştirilmiştir. Amacımız zamanı, Kürt tarihini ve kültürünü birbirine bağlayan modern bir araç sunmaktır.</string>
+    <string name="about_developer_title">Geliştirici</string>
+    <string name="about_developer_name">newrozSoft</string>
+    <string name="about_designer_dev_title">Tasarımcı ve Geliştirici</string>
+    <string name="about_designer_dev_name">Walî Bedelpûr</string>
+    <string name="about_email_title">E-posta</string>
+    <string name="about_email_address">newroz.soft@gmail.com</string>
+    <string name="about_btn_contact_us">Bize Ulaşın</string>
+    <string name="about_btn_other_products">Diğer Ürünler</string>
+    <string name="about_btn_rate_app">Uygulamayı Puanla</string>
+    <string name="about_version_label">Sürüm %s</string>
+    <string name="about_back_btn">Geri</string>
 </resources>

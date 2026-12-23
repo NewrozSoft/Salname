@@ -21,6 +21,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +38,6 @@ import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.ui.CalendarUiState
 import com.newrozSoft.rojhejmer.ui.CalendarViewModel
 import com.newrozSoft.rojhejmer.ui.components.KurdishSunLogo
-import com.newrozSoft.rojhejmer.ui.components.KurdistanFlagIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorConverterIcon
 import com.newrozSoft.rojhejmer.ui.theme.SalnameOnGradient
 
@@ -146,8 +148,12 @@ fun DateConverterScreen(
                             label = { Text(label, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                             leadingIcon = {
                                 when (calType) {
-                                    ActiveCalendarType.KURDISH -> KurdistanFlagIcon(modifier = Modifier.size(width = 16.dp, height = 11.dp))
-                                    ActiveCalendarType.PERSIAN -> KurdishSunLogo(modifier = Modifier.size(16.dp))
+                                    ActiveCalendarType.KURDISH -> KurdishSunLogo(modifier = Modifier.size(16.dp))
+                                    ActiveCalendarType.PERSIAN -> Icon(
+                                        imageVector = Icons.Default.WbSunny,
+                                        contentDescription = "Shamsi",
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                     ActiveCalendarType.GREGORIAN -> Text("🌐", fontSize = 13.sp)
                                 }
                             },
@@ -255,7 +261,7 @@ fun DateConverterScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        KurdistanFlagIcon(modifier = Modifier.size(width = 16.dp, height = 11.dp))
+                        KurdishSunLogo(modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = AppLocalization.formatKurdishDate(kDate.day, kDate.month, kDate.year, digits, lang),

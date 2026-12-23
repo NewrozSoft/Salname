@@ -54,6 +54,7 @@ fun AppDrawerContent(
     kurdishMonth: Int,
     todayDayText: String = "",
     onLanguageClick: () -> Unit,
+    onCalendarSettingsClick: () -> Unit,
     onThemeClick: () -> Unit,
     onWidgetClick: () -> Unit,
     onNotificationClick: () -> Unit,
@@ -82,7 +83,7 @@ fun AppDrawerContent(
         AppLanguage.TURKISH -> "Genel"
     }
     val groupAbout = when (lang) {
-        AppLanguage.KURMANJI -> "Derbarê"
+        AppLanguage.KURMANJI -> "Derbare"
         AppLanguage.SORANI -> "دەربارە"
         AppLanguage.PERSIAN -> "درباره"
         AppLanguage.TURKISH -> "Hakkında"
@@ -92,6 +93,18 @@ fun AppDrawerContent(
         AppLanguage.SORANI -> "زمان"
         AppLanguage.PERSIAN -> "زبان"
         AppLanguage.TURKISH -> "Dil"
+    }
+    val menuCalendarSettingsLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Salnamey"
+        AppLanguage.SORANI -> "ڕۆژژمێر"
+        AppLanguage.PERSIAN -> "تقویم"
+        AppLanguage.TURKISH -> "Takvim"
+    }
+    val menuCalendarSettingsSubtitle = when (lang) {
+        AppLanguage.KURMANJI -> "Salnameya sereke · Destpêka hefteyê · Bêhnvedan"
+        AppLanguage.SORANI -> "ڕۆژژمێری سەرەکی · دەستپێکی هەفتە · پشوو"
+        AppLanguage.PERSIAN -> "تقویم اصلی · شروع هفته · روزهای تعطیل"
+        AppLanguage.TURKISH -> "Ana Takvim · Hafta Başlangıcı · Hafta Sonu"
     }
     val menuWidgetLabel = when (lang) {
         AppLanguage.KURMANJI -> "Wîcet"
@@ -281,6 +294,20 @@ fun AppDrawerContent(
                 dividerColor = dividerColor,
                 icon = { VectorLanguageIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
                 onClick = onLanguageClick
+            )
+
+            DrawerMenuItem(
+                title = menuCalendarSettingsLabel,
+                subtitle = menuCalendarSettingsSubtitle,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                iconContainerColor = iconContainer,
+                iconBorderColor = iconBorder,
+                chevronColor = chevronColor,
+                pointChevronLeft = lang.isRtl,
+                dividerColor = dividerColor,
+                icon = { VectorCalendarIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
+                onClick = onCalendarSettingsClick
             )
 
             DrawerMenuItem(

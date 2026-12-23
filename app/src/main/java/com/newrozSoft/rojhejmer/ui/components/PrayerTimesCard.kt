@@ -85,6 +85,7 @@ fun PrayerTimesCard(
     val cardShape = RoundedCornerShape(22.dp)
     val isLight = MaterialTheme.colorScheme.surface.red > 0.5f
     val creamBgColor = if (isLight) Color(0xFFFFFDF3) else Color(0xFF241E15)
+
     val goldBorderBrush = Brush.linearGradient(
         colors = listOf(
             KurdishSunGold.copy(alpha = 0.95f),

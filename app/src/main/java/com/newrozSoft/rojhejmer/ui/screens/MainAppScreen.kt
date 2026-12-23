@@ -10,10 +10,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import com.newrozSoft.rojhejmer.AboutActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -98,14 +101,15 @@ fun MainAppScreen(
 
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showCalendarSettingsDialog by remember { mutableStateOf(false) }
     var showWidgetSettingsDialog by remember { mutableStateOf(false) }
     var showNotificationSettingsDialog by remember { mutableStateOf(false) }
     var showPrayerSettingsDialog by remember { mutableStateOf(false) }
     var showPrayerCityDialog by remember { mutableStateOf(false) }
     var pendingPrayerAction by remember { mutableStateOf<PrayerPendingAction?>(null) }
     var prayerLocationError by remember { mutableStateOf<String?>(null) }
-    var showAboutDialog by remember { mutableStateOf(false) }
     var showCompassDialog by remember { mutableStateOf(false) }
+    var showSplash by remember { mutableStateOf(true) }
     var headerMonth by remember { mutableIntStateOf(currentKurdishMonth()) }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
@@ -172,10 +176,21 @@ fun MainAppScreen(
                 color = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onBackground
             ) {
-                if (!uiState.isOnboardingCompleted) {
-                    LanguageOnboardingScreen(
-                        onLanguageSelected = { selectedLang ->
-                            viewModel.completeOnboarding(selectedLang)
+                Crossfade(
+                    targetState = showSplash,
+                    animationSpec = tween(700),
+                    label = "SplashCrossfade"
+                ) { isSplashVisible ->
+                    if (isSplashVisible) {
+                        SplashScreen(
+                            onSplashFinished = {
+                                showSplash = false
+                            }
+                        )
+                    } else if (!uiState.isOnboardingCompleted) {
+                        LanguageOnboardingScreen(
+                            onLanguageSelected = { selectedLang ->
+                                viewModel.completeOnboarding(selectedLang)
                         }
                     )
                 } else {
@@ -231,6 +246,10 @@ fun MainAppScreen(
                                     scope.launch { drawerState.close() }
                                     showLanguageDialog = true
                                 },
+                                onCalendarSettingsClick = {
+                                    scope.launch { drawerState.close() }
+                                    showCalendarSettingsDialog = true
+                                },
                                 onThemeClick = {
                                     scope.launch { drawerState.close() }
                                     showThemeDialog = true
@@ -255,7 +274,8 @@ fun MainAppScreen(
                                 },
                                 onAboutClick = {
                                     scope.launch { drawerState.close() }
-                                    showAboutDialog = true
+                                    val intent = Intent(context, AboutActivity::class.java)
+                                    context.startActivity(intent)
                                 },
                                 onRateClick = {
                                     scope.launch { drawerState.close() }
@@ -466,6 +486,26 @@ fun MainAppScreen(
                             )
                         }
 
+                        if (showCalendarSettingsDialog) {
+                            CalendarSettingsDialog(
+                                currentLanguage = lang,
+                                activeCalendar = uiState.activeCalendar,
+                                firstDayOfWeek = uiState.firstDayOfWeek,
+                                weekendDays = uiState.weekendDays,
+                                showDiDirokeDeIro = uiState.showDiDirokeDeIro,
+                                onSave = { activeCalendar, firstDayOfWeek, weekendDays, showDiDirokeDeIro ->
+                                    viewModel.updateCalendarSettings(
+                                        activeCalendar = activeCalendar,
+                                        firstDayOfWeek = firstDayOfWeek,
+                                        weekendDays = weekendDays,
+                                        showDiDirokeDeIro = showDiDirokeDeIro
+                                    )
+                                    showCalendarSettingsDialog = false
+                                },
+                                onDismiss = { showCalendarSettingsDialog = false }
+                            )
+                        }
+
                         if (showWidgetSettingsDialog) {
                             WidgetSettingsDialog(
                                 currentLanguage = lang,
@@ -585,13 +625,6 @@ fun MainAppScreen(
                             )
                         }
 
-                        if (showAboutDialog) {
-                            AboutKurdishCalendarDialog(
-                                currentLanguage = lang,
-                                onDismiss = { showAboutDialog = false }
-                            )
-                        }
-
                         if (showCompassDialog) {
                             CompassDialog(
                                 currentLanguage = lang,
@@ -636,6 +669,7 @@ fun MainAppScreen(
             }
         }
     }
+}
 }
 
 private enum class PrayerPendingAction {
