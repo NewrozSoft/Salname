@@ -23,6 +23,7 @@ import com.newrozSoft.rojhejmer.model.LanguageDialect
 import com.newrozSoft.rojhejmer.model.UserNote
 import com.newrozSoft.rojhejmer.notification.SalnameNotificationManager
 import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
+import com.newrozSoft.rojhejmer.widget.PrayerTimesWidgetProvider
 import com.newrozSoft.rojhejmer.widget.SalnameWidgetProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -176,6 +177,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         prefsManager.language = language
         _uiState.value = _uiState.value.copy(currentLanguage = language)
         SalnameWidgetProvider.updateAllWidgets(getApplication())
+        PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
         SalnameNotificationManager.updateNotification(getApplication())
     }
 
@@ -523,6 +525,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
                     prayerTimes = newPrayerTimes,
                     isUpdatingLocation = false
                 )
+                PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
             } else {
                 _uiState.value = _uiState.value.copy(isUpdatingLocation = false)
             }

@@ -212,7 +212,7 @@ object AppLocalization {
     fun getTabConverter(lang: AppLanguage): String {
         return when (lang) {
             AppLanguage.KURMANJI -> "Guhervana dîrokê"
-            AppLanguage.SORANI -> "بەروار گۆڕینەر"
+            AppLanguage.SORANI -> "گۆڕینی بەروار"
             AppLanguage.PERSIAN -> "تبدیل تاریخ"
             AppLanguage.TURKISH -> "Tarih Dönüştürücü"
         }
@@ -298,7 +298,7 @@ object AppLocalization {
     /**
      * Permanent Rule for Date Formatting across all 4 calendars:
      * - Latin / LTR languages (Kurmanji, Turkish): "Day Month Year (Type)"
-     * - Non-Latin / RTL languages (Sorani, Persian): "Year Month Day (Type)"
+     * - Non-Latin / RTL languages (Sorani, Persian): "Day Month Year (Type)"
      */
     fun formatDate(
         day: Int,
@@ -312,8 +312,10 @@ object AppLocalization {
         val yStr = formatNumber(year, digits)
         val typeSuffix = if (!typeLabel.isNullOrBlank()) " ($typeLabel)" else ""
         return if (lang.isRtl) {
-            // Non-Latin / RTL (Sorani, Persian): Year Month Day (Type)
-            "\u2067$yStr $monthName $dStr$typeSuffix\u2069"
+            // Non-Latin / RTL (Sorani, Persian): Day Month Year (Type)
+            // RLE…PDF (legacy embeddings) are supported by Android notification/View
+            // text renderers where Unicode isolates (RLI…PDI) may be ignored.
+            "\u202B$dStr $monthName $yStr$typeSuffix\u202C"
         } else {
             // Latin / LTR (Kurmanji, Turkish): Day Month Year (Type)
             "\u2066$dStr $monthName $yStr$typeSuffix\u2069"
@@ -355,23 +357,23 @@ object AppLocalization {
 
     fun getPrayerTimesTitle(lang: AppLanguage): String {
         return when (lang) {
-            AppLanguage.KURMANJI -> "Demên Nêjê (Şer'î)"
-            AppLanguage.SORANI -> "اوقاتی شرعی (کاتەکانی نوێژ)"
-            AppLanguage.PERSIAN -> "اوقات شرعی (اهل سنت)"
-            AppLanguage.TURKISH -> "Ezan Vakitleri (Sünni)"
+            AppLanguage.KURMANJI -> "Demên nimêjê"
+            AppLanguage.SORANI -> "کاتەکانی نوێژ"
+            AppLanguage.PERSIAN -> "اوقات شرعی"
+            AppLanguage.TURKISH -> "Namaz Vakitleri"
         }
     }
 
     fun getPrayerName(type: PrayerType, lang: AppLanguage): String {
         return when (type) {
             PrayerType.FAJR -> when (lang) {
-                AppLanguage.KURMANJI -> "Berebayî"
+                AppLanguage.KURMANJI -> "Berbang"
                 AppLanguage.SORANI -> "بەیانی"
                 AppLanguage.PERSIAN -> "اذان صبح"
                 AppLanguage.TURKISH -> "İmsak"
             }
             PrayerType.SUNRISE -> when (lang) {
-                AppLanguage.KURMANJI -> "Rojhelat"
+                AppLanguage.KURMANJI -> "Rojhilatin"
                 AppLanguage.SORANI -> "ڕۆژهەڵاتن"
                 AppLanguage.PERSIAN -> "طلوع آفتاب"
                 AppLanguage.TURKISH -> "Güneş"
@@ -383,7 +385,7 @@ object AppLocalization {
                 AppLanguage.TURKISH -> "Öğle"
             }
             PrayerType.ASR -> when (lang) {
-                AppLanguage.KURMANJI -> "Êvar (Eşr)"
+                AppLanguage.KURMANJI -> "Êvar"
                 AppLanguage.SORANI -> "عەسر"
                 AppLanguage.PERSIAN -> "اذان عصر"
                 AppLanguage.TURKISH -> "İkindi"
@@ -395,7 +397,7 @@ object AppLocalization {
                 AppLanguage.TURKISH -> "Akşam"
             }
             PrayerType.ISHA -> when (lang) {
-                AppLanguage.KURMANJI -> "Xewtên (Eşa)"
+                AppLanguage.KURMANJI -> "Îşa"
                 AppLanguage.SORANI -> "عیشا"
                 AppLanguage.PERSIAN -> "اذان عشاء"
                 AppLanguage.TURKISH -> "Yatsı"
@@ -406,7 +408,7 @@ object AppLocalization {
     fun getCalculationMethodName(method: PrayerCalculationMethod, lang: AppLanguage): String {
         return when (method) {
             PrayerCalculationMethod.MWL -> when (lang) {
-                AppLanguage.KURMANJI -> "Rابطة العالم الإسلامي (MWL - Ahl el-Sunne)"
+                AppLanguage.KURMANJI -> "Rabiteta Cîhana Îslamî (MWL - Ahl el-Sunne)"
                 AppLanguage.SORANI -> "رابطة العالم الإسلامي (MWL - ئەهل سوننەت)"
                 AppLanguage.PERSIAN -> "رابطة العالم الإسلامي (MWL - استاندارد اهل سنت)"
                 AppLanguage.TURKISH -> "Müslüman Dünya Ligi (MWL - Sünni)"
@@ -425,7 +427,7 @@ object AppLocalization {
             }
             PrayerCalculationMethod.DIYANET -> when (lang) {
                 AppLanguage.KURMANJI -> "Serokatiya Karên Dînî (Diyanet)"
-                AppLanguage.SORANI -> "سەرۆکایەتی کاروباری ئایینی (دیانەت ترکیە)"
+                AppLanguage.SORANI -> "سەرۆکایەتی کاروباری ئایینی (دیانەت)"
                 AppLanguage.PERSIAN -> "ریاست امور دینی ترکیه (دیانت)"
                 AppLanguage.TURKISH -> "Diyanet İşleri Başkanlığı"
             }
@@ -469,7 +471,7 @@ object AppLocalization {
 
     fun getNextPrayerLabel(lang: AppLanguage): String {
         return when (lang) {
-            AppLanguage.KURMANJI -> "Nêjê Paşîn:"
+            AppLanguage.KURMANJI -> "Nimêja Pişt Re:"
             AppLanguage.SORANI -> "نوێژی دواتر:"
             AppLanguage.PERSIAN -> "اذان بعدی:"
             AppLanguage.TURKISH -> "Sonraki Vakit:"
@@ -478,8 +480,8 @@ object AppLocalization {
 
     fun getPrayerSettingsTitle(lang: AppLanguage): String {
         return when (lang) {
-            AppLanguage.KURMANJI -> "Rêkxistina Demên Nêjê"
-            AppLanguage.SORANI -> "ڕێکخستنی اوقات شرعی"
+            AppLanguage.KURMANJI -> "Rêkxistina Demên Nimêjê"
+            AppLanguage.SORANI -> "ڕێکخستنی کاتەکانی نوێژ"
             AppLanguage.PERSIAN -> "تنظیمات اوقات شرعی"
             AppLanguage.TURKISH -> "Ezan Vakitleri Ayarları"
         }

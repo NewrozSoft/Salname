@@ -79,7 +79,7 @@ fun DateConverterScreen(
 
     val convertBtnText = when (lang) {
         AppLanguage.KURMANJI -> "Biguhêre"
-        AppLanguage.SORANI -> "بەروار گۆڕینەر"
+        AppLanguage.SORANI -> "گۆڕینی بەروار"
         AppLanguage.PERSIAN -> "تبدیل تاریخ"
         AppLanguage.TURKISH -> "Tarihi Dönüştür"
     }

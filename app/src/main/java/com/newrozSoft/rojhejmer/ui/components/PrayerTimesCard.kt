@@ -53,6 +53,7 @@ import com.newrozSoft.rojhejmer.ui.theme.KurdishSunGold
 import kotlinx.coroutines.delay
 import java.util.Date
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun PrayerTimesCard(
     lang: AppLanguage,
@@ -61,8 +62,8 @@ fun PrayerTimesCard(
     isUpdatingLocation: Boolean,
     isToday: Boolean = true,
     selectedDateText: String? = null,
-    onRefreshLocationClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    onRefreshLocationClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var currentTime by remember { mutableStateOf(Date()) }
@@ -76,7 +77,6 @@ fun PrayerTimesCard(
     }
 
     val cardTitle = AppLocalization.getPrayerTimesTitle(lang)
-    val nextPrayerLabel = AppLocalization.getNextPrayerLabel(lang)
 
     val nextInfo: NextPrayerInfo? = remember(prayerTimes, currentTime) {
         prayerTimes?.let { PrayerTimesCalculator.getNextPrayerInfo(it, currentTime) }
@@ -113,9 +113,9 @@ fun PrayerTimesCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp)
+                .padding(horizontal = 8.dp, vertical = 12.dp)
         ) {
-            // Top Bar: Icon + Title + Location & Refresh
+            // Top Bar: Icon + Title + Location & Timer (in top-right corner)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -123,7 +123,7 @@ fun PrayerTimesCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f, fill = false)
                 ) {
                     Box(
                         modifier = Modifier
@@ -145,118 +145,81 @@ fun PrayerTimesCard(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
-                            text = "📍 $cityName",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "📍 $cityName",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (isUpdatingLocation) {
+                                Spacer(modifier = Modifier.width(4.dp))
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(12.dp),
+                                    strokeWidth = 1.5.dp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                     }
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (isUpdatingLocation) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else {
-                        IconButton(
-                            onClick = onRefreshLocationClick,
-                            modifier = Modifier.size(32.dp)
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Top-Right Corner: Shortened Timer (Prayer Name + Timer Countdown)
+                if (isToday && nextInfo != null) {
+                    val nextPrayerName = AppLocalization.getPrayerName(nextInfo.nextPrayer, lang)
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            VectorRefreshIcon(
-                                modifier = Modifier.size(18.dp),
-                                tint = MaterialTheme.colorScheme.primary
+                            Text(
+                                text = nextPrayerName,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = "⏳ ${nextInfo.formattedRemaining}",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
-
-                    Spacer(modifier = Modifier.width(4.dp))
-
+                } else if (!isToday && !selectedDateText.isNullOrBlank()) {
                     Surface(
-                        onClick = onSettingsClick,
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.padding(start = 2.dp)
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
                     ) {
-                        Text(
-                            text = "⚙️",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            fontSize = 13.sp
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = selectedDateText,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            Text(
+                                text = "📅",
+                                fontSize = 12.sp
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Banner: Next Prayer (if today) or Selected Date (if not today)
-            if (isToday && nextInfo != null) {
-                val nextPrayerName = AppLocalization.getPrayerName(nextInfo.nextPrayer, lang)
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "$nextPrayerLabel $nextPrayerName",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        Text(
-                            text = "⏳ ${nextInfo.formattedRemaining}",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-            } else if (!isToday && !selectedDateText.isNullOrBlank()) {
-                val selectedLabel = when (lang) {
-                    AppLanguage.KURMANJI -> "Roja Hilbijartî:"
-                    AppLanguage.SORANI -> "ڕۆژی دیاریکراو:"
-                    AppLanguage.PERSIAN -> "تاریخ انتخابی:"
-                    AppLanguage.TURKISH -> "Seçilen Tarih:"
-                }
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "$selectedLabel $selectedDateText",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Text(
-                            text = "📅",
-                            fontSize = 14.sp
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-            }
+            Spacer(modifier = Modifier.height(12.dp))
 
             // 6 Prayer Times Items Row
             if (prayerTimes != null) {
@@ -308,7 +271,7 @@ private fun PrayerTimeItem(
 
     Column(
         modifier = modifier
-            .padding(horizontal = 2.dp)
+            .padding(horizontal = 1.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(bgColor)
             .border(
@@ -316,12 +279,12 @@ private fun PrayerTimeItem(
                 color = borderColor,
                 shape = RoundedCornerShape(12.dp)
             )
-            .padding(vertical = 8.dp, horizontal = 2.dp),
+            .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = label,
-            fontSize = 11.sp,
+            fontSize = 10.sp,
             fontWeight = if (isHighlighted) FontWeight.ExtraBold else FontWeight.SemiBold,
             color = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,

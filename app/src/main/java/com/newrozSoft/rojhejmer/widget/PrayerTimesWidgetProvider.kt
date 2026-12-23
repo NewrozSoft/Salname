@@ -1,0 +1,200 @@
+package com.newrozSoft.rojhejmer.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.widget.RemoteViews
+import com.newrozSoft.rojhejmer.MainActivity
+import com.newrozSoft.rojhejmer.R
+import com.newrozSoft.rojhejmer.data.AppLocalization
+import com.newrozSoft.rojhejmer.data.PrayerTimes
+import com.newrozSoft.rojhejmer.data.PrayerTimesCalculator
+import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
+import com.newrozSoft.rojhejmer.data.PrayerType
+import com.newrozSoft.rojhejmer.data.PreferencesManager
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+class PrayerTimesWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        for (appWidgetId in appWidgetIds) {
+            updateAppWidget(context, appWidgetManager, appWidgetId)
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        val action = intent.action
+        if (action == Intent.ACTION_DATE_CHANGED ||
+            action == Intent.ACTION_TIME_CHANGED ||
+            action == Intent.ACTION_TIMEZONE_CHANGED ||
+            action == Intent.ACTION_BOOT_COMPLETED ||
+            action == AppWidgetManager.ACTION_APPWIDGET_UPDATE
+        ) {
+            updateAllWidgets(context)
+        }
+    }
+
+    companion object {
+        fun updateAllWidgets(context: Context) {
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val componentName = ComponentName(context, PrayerTimesWidgetProvider::class.java)
+            val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
+            for (id in appWidgetIds) {
+                updateAppWidget(context, appWidgetManager, id)
+            }
+        }
+
+        fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+            val prefs = PreferencesManager(context)
+            val lang = prefs.language
+
+            val cal = Calendar.getInstance()
+            val gYear = cal.get(Calendar.YEAR)
+            val gMonth = cal.get(Calendar.MONTH) + 1
+            val gDay = cal.get(Calendar.DAY_OF_MONTH)
+            val currentTime = Date()
+
+            val lat = prefs.prayerLatitude
+            val lng = prefs.prayerLongitude
+            val cityName = prefs.prayerCityName
+            val calcMethod = prefs.prayerCalculationMethod
+            val asrMethod = prefs.prayerAsrMethod
+
+            val tzOffsetHours = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 3600000.0
+
+            val dateString = String.format(Locale.US, "%02d-%02d", gMonth, gDay)
+            val dbHelper = PrayerTimesDatabaseHelper(context)
+            val dbTimes = dbHelper.getPrayerTimesForLocation(lat, lng, dateString)
+
+            val prayerTimes = if (dbTimes != null) {
+                PrayerTimes(
+                    fajr = dbTimes.fajr,
+                    sunrise = dbTimes.sunrise,
+                    dhuhr = dbTimes.dhuhr,
+                    asr = dbTimes.asr,
+                    maghrib = dbTimes.maghrib,
+                    isha = dbTimes.isha,
+                    fajrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.fajr, prefs.prayerFajrOffset),
+                    sunriseDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.sunrise, 0),
+                    dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.dhuhr, prefs.prayerDhuhrOffset),
+                    asrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.asr, 0),
+                    maghribDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.maghrib, prefs.prayerMaghribOffset),
+                    ishaDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.isha, 0)
+                )
+            } else {
+                PrayerTimesCalculator.calculatePrayerTimes(
+                    year = gYear,
+                    month = gMonth,
+                    day = gDay,
+                    latitude = lat,
+                    longitude = lng,
+                    timeZoneOffsetHours = tzOffsetHours,
+                    method = calcMethod,
+                    asrMethod = asrMethod,
+                    fajrOffsetMinutes = prefs.prayerFajrOffset,
+                    dhuhrOffsetMinutes = prefs.prayerDhuhrOffset,
+                    maghribOffsetMinutes = prefs.prayerMaghribOffset
+                )
+            }
+
+            val nextInfo = PrayerTimesCalculator.getNextPrayerInfo(prayerTimes, currentTime)
+
+            val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
+
+            // Dynamic background with rounded golden border
+            val bgBitmap = createWidgetBackgroundBitmap(400, 180, prefs.widgetTransparency)
+            views.setImageViewBitmap(R.id.widget_prayer_bg, bgBitmap)
+
+            // Top Bar
+            val titleText = AppLocalization.getPrayerTimesTitle(lang)
+            views.setTextViewText(R.id.widget_prayer_title, titleText)
+            views.setTextViewText(R.id.widget_prayer_city, "📍 $cityName")
+
+            // Timer Badge
+            val nextPrayerName = AppLocalization.getPrayerName(nextInfo.nextPrayer, lang)
+            views.setTextViewText(R.id.widget_prayer_timer_name, nextPrayerName)
+            views.setTextViewText(R.id.widget_prayer_timer_countdown, "⏳ ${nextInfo.formattedRemaining}")
+
+            // 6 Prayer Times Items
+            val items = listOf(
+                Triple(PrayerType.FAJR, R.id.widget_prayer_item_fajr, Pair(R.id.widget_prayer_name_fajr, R.id.widget_prayer_time_fajr)),
+                Triple(PrayerType.SUNRISE, R.id.widget_prayer_item_sunrise, Pair(R.id.widget_prayer_name_sunrise, R.id.widget_prayer_time_sunrise)),
+                Triple(PrayerType.DHUHR, R.id.widget_prayer_item_dhuhr, Pair(R.id.widget_prayer_name_dhuhr, R.id.widget_prayer_time_dhuhr)),
+                Triple(PrayerType.ASR, R.id.widget_prayer_item_asr, Pair(R.id.widget_prayer_name_asr, R.id.widget_prayer_time_asr)),
+                Triple(PrayerType.MAGHRIB, R.id.widget_prayer_item_maghrib, Pair(R.id.widget_prayer_name_maghrib, R.id.widget_prayer_time_maghrib)),
+                Triple(PrayerType.ISHA, R.id.widget_prayer_item_isha, Pair(R.id.widget_prayer_name_isha, R.id.widget_prayer_time_isha))
+            )
+
+            for ((type, containerId, textIds) in items) {
+                val pName = AppLocalization.getPrayerName(type, lang)
+                val pTime = when (type) {
+                    PrayerType.FAJR -> prayerTimes.fajr
+                    PrayerType.SUNRISE -> prayerTimes.sunrise
+                    PrayerType.DHUHR -> prayerTimes.dhuhr
+                    PrayerType.ASR -> prayerTimes.asr
+                    PrayerType.MAGHRIB -> prayerTimes.maghrib
+                    PrayerType.ISHA -> prayerTimes.isha
+                }
+
+                views.setTextViewText(textIds.first, pName)
+                views.setTextViewText(textIds.second, pTime)
+
+                val isNext = (type == nextInfo.nextPrayer)
+                val bgRes = if (isNext) R.drawable.widget_prayer_item_highlighted_bg else R.drawable.widget_prayer_item_normal_bg
+                views.setInt(containerId, "setBackgroundResource", bgRes)
+            }
+
+            // Click pending intent to launch MainActivity
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                1,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_prayer_root, pendingIntent)
+
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        private fun createWidgetBackgroundBitmap(width: Int, height: Int, transparencyPercent: Int): Bitmap {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+
+            val alpha = ((100 - transparencyPercent.coerceIn(0, 100)) * 255 / 100).coerceIn(0, 255)
+            val rx = 14f
+            val rect = RectF(4f, 4f, width - 4f, height - 4f)
+
+            if (alpha > 0) {
+                val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.argb(alpha, 0x16, 0x1C, 0x24)
+                    style = Paint.Style.FILL
+                }
+                canvas.drawRoundRect(rect, rx, rx, bgPaint)
+            }
+
+            val strokeAlpha = alpha.coerceAtLeast(140).coerceIn(140, 255)
+            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(strokeAlpha, 0xFF, 0xC1, 0x07)
+                style = Paint.Style.STROKE
+                strokeWidth = 1.75f
+            }
+            canvas.drawRoundRect(rect, rx, rx, strokePaint)
+
+            return bitmap
+        }
+    }
+}

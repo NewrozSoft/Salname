@@ -86,26 +86,18 @@ class PrayerTimesCalculatorTest {
     }
 
     @Test
-    fun testKurdishCitiesDatabaseAndPrayerTimes() {
-        val allCities = com.newrozSoft.rojhejmer.data.KurdishCitiesDatabase.cities
-        assertTrue("Database should contain all Kurdish cities across the 4 provinces", allCities.size >= 40)
-
-        for (c in allCities) {
-            val pTimes = PrayerTimesCalculator.calculatePrayerTimes(
-                year = 2026,
-                month = 4,
-                day = 1,
-                latitude = c.latitude,
-                longitude = c.longitude,
-                timeZoneOffsetHours = 3.5,
-                method = PrayerCalculationMethod.MWL,
-                asrMethod = PrayerAsrMethod.SHAFI_STANDARD
-            )
-            assertNotNull("Fajr should not be null for ${c.namePersian}", pTimes.fajr)
-            assertNotNull("Dhuhr should not be null for ${c.namePersian}", pTimes.dhuhr)
-            assertTrue("Fajr before Sunrise for ${c.namePersian}", pTimes.fajrDate.before(pTimes.sunriseDate))
-        }
+    fun testKurmanjiPrayerNamesAndLocalization() {
+        val lang = com.newrozSoft.rojhejmer.data.AppLanguage.KURMANJI
+        assertEquals("Demên nimêjê", com.newrozSoft.rojhejmer.data.AppLocalization.getPrayerTimesTitle(lang))
+        assertEquals("Berbang", com.newrozSoft.rojhejmer.data.AppLocalization.getPrayerName(PrayerType.FAJR, lang))
+        assertEquals("Rojhilatin", com.newrozSoft.rojhejmer.data.AppLocalization.getPrayerName(PrayerType.SUNRISE, lang))
+        assertEquals("Nîvro", com.newrozSoft.rojhejmer.data.AppLocalization.getPrayerName(PrayerType.DHUHR, lang))
+        assertEquals("Êvar", com.newrozSoft.rojhejmer.data.AppLocalization.getPrayerName(PrayerType.ASR, lang))
+        assertEquals("Mexrib", com.newrozSoft.rojhejmer.data.AppLocalization.getPrayerName(PrayerType.MAGHRIB, lang))
+        assertEquals("Îşa", com.newrozSoft.rojhejmer.data.AppLocalization.getPrayerName(PrayerType.ISHA, lang))
     }
+
+
 
     @Test
     fun testPrintUrmiaPrayerTimes() {

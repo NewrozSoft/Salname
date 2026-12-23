@@ -109,6 +109,28 @@ class PrayerTimesDatabaseHelper(private val context: Context) : SQLiteOpenHelper
         db.close()
         return result
     }
+
+    /**
+     * Gets the nearest city name from the SQLite DB based on latitude and longitude coordinates.
+     */
+    fun getNearestCityName(lat: Double, lng: Double): String? {
+        var cityName: String? = null
+        try {
+            val db = readableDatabase
+            val cursor = db.rawQuery(
+                "SELECT name FROM cities ORDER BY ((lat - ?) * (lat - ?) + (lon - ?) * (lon - ?)) ASC LIMIT 1",
+                arrayOf(lat.toString(), lat.toString(), lng.toString(), lng.toString())
+            )
+            if (cursor.moveToFirst()) {
+                cityName = cursor.getString(0)
+            }
+            cursor.close()
+            db.close()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error resolving nearest city from DB", e)
+        }
+        return cityName
+    }
 }
 
 data class PrayerTimesFromDb(

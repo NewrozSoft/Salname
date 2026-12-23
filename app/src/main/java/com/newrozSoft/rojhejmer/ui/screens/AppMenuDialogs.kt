@@ -295,25 +295,25 @@ fun WidgetSettingsDialog(
     }
     val sectionPriority = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Asta Yekem a Salnamyê"
-        AppLanguage.SORANI -> "اولویت تقویم (ڕۆژژمێری سەرەکی)"
+        AppLanguage.SORANI -> "سەرەکیترین ڕۆژژمێر"
         AppLanguage.PERSIAN -> "اولویت تقویم اصلی"
         AppLanguage.TURKISH -> "Ana Takvim Önceliği"
     }
     val sectionEvent = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Nîşandana bûyera rojê"
-        AppLanguage.SORANI -> "نمایش رویداد روز (بۆنەی ڕۆژ)"
+        AppLanguage.SORANI -> "نیشاندانی بۆنەی ڕۆژ"
         AppLanguage.PERSIAN -> "نمایش رویداد روز"
         AppLanguage.TURKISH -> "Günün etkinliğini göster"
     }
     val sectionHistory = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Nîşandana di dîrokê de îro"
-        AppLanguage.SORANI -> "نمایش امروز در تاریخ (لە مێژوودا ئەمڕۆ)"
+        AppLanguage.SORANI -> "نیشاندانی لە مێژوودا ئەمڕۆ"
         AppLanguage.PERSIAN -> "نمایش امروز در تاریخ"
         AppLanguage.TURKISH -> "Tarihte bugünü göster"
     }
     val sectionTransparency = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Şeffafiya paşxanê"
-        AppLanguage.SORANI -> "ترنسپرنتی (شفافیت) پس زمینه"
+        AppLanguage.SORANI -> "ڕوونیی پاشبنەما"
         AppLanguage.PERSIAN -> "شفافیت پس‌زمینه"
         AppLanguage.TURKISH -> "Arka plan şeffaflığı"
     }
@@ -346,14 +346,14 @@ fun WidgetSettingsDialog(
         }
     }
     val saveLabel = when (currentLanguage) {
-        AppLanguage.KURMANJI -> "Têkildar Bike"
+        AppLanguage.KURMANJI -> "Tomar bike"
         AppLanguage.SORANI -> "تۆمارکردن"
         AppLanguage.PERSIAN -> "ذخیره"
         AppLanguage.TURKISH -> "Kaydet"
     }
     val closeLabel = when (currentLanguage) {
-        AppLanguage.KURMANJI -> "Betal bibe"
-        AppLanguage.SORANI -> "داخستن"
+        AppLanguage.KURMANJI -> "Betal bike"
+        AppLanguage.SORANI -> "پاشگەزبوونەوە"
         AppLanguage.PERSIAN -> "انصراف"
         AppLanguage.TURKISH -> "İptal"
     }
@@ -561,44 +561,44 @@ fun NotificationSettingsDialog(
 
     val title = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Rêkxistina Agahdarkirinê"
-        AppLanguage.SORANI -> "ڕێکخستنی ناتیفیکیشن بار"
+        AppLanguage.SORANI -> "ڕێکخستنی ئاگادارییەکان"
         AppLanguage.PERSIAN -> "تنظیمات نوار اعلان‌ها"
         AppLanguage.TURKISH -> "Bildirim Çubuğu Ayarları"
     }
     val labelEnable = when (currentLanguage) {
-        AppLanguage.KURMANJI -> "Çalakikirina agahdarkirinê"
-        AppLanguage.SORANI -> "چالاککردنی ناتیفیکیشن بار"
+        AppLanguage.KURMANJI -> "Çalakkirina agahdarkirinê"
+        AppLanguage.SORANI -> "چالاککردنی ئاگادارییەکان"
         AppLanguage.PERSIAN -> "فعال‌سازی نوار اعلان"
         AppLanguage.TURKISH -> "Bildirimleri etkinleştir"
     }
     val sectionPriority = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Asta Yekem a Salnamyê"
-        AppLanguage.SORANI -> "اولویت تقویم (ڕۆژژمێری سەرەکی)"
+        AppLanguage.SORANI -> "سەرەکیترین ڕۆژژمێر"
         AppLanguage.PERSIAN -> "اولویت تقویم اصلی"
         AppLanguage.TURKISH -> "Ana Takvim Önceliği"
     }
     val sectionTypes = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Nîşandana cureyên salnamyê"
-        AppLanguage.SORANI -> "نوع تقویم (دیاریکردنی ڕۆژژمێرەکان)"
+        AppLanguage.SORANI -> "دیاریکردنی جۆرەکانی ڕۆژژمێر"
         AppLanguage.PERSIAN -> "انواع تقویم‌های نمایشی"
         AppLanguage.TURKISH -> "Gösterilecek takvim türleri"
     }
     val sectionEvent = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Nîşandana bûyera rojê"
-        AppLanguage.SORANI -> "نمایش رویداد روز (بۆنەی ڕۆژ)"
+        AppLanguage.SORANI -> "نیشاندانی بۆنەی ڕۆژ"
         AppLanguage.PERSIAN -> "نمایش رویداد روز"
         AppLanguage.TURKISH -> "Günün etkinliğini göster"
     }
 
     val saveLabel = when (currentLanguage) {
-        AppLanguage.KURMANJI -> "Têkildar Bike"
+        AppLanguage.KURMANJI -> "Tomar bike"
         AppLanguage.SORANI -> "تۆمارکردن"
         AppLanguage.PERSIAN -> "ذخیره"
         AppLanguage.TURKISH -> "Kaydet"
     }
     val closeLabel = when (currentLanguage) {
-        AppLanguage.KURMANJI -> "Betal bibe"
-        AppLanguage.SORANI -> "داخستن"
+        AppLanguage.KURMANJI -> "Betal bike"
+        AppLanguage.SORANI -> "پاشگەزبوونەوە"
         AppLanguage.PERSIAN -> "انصراف"
         AppLanguage.TURKISH -> "İptal"
     }
@@ -784,18 +784,18 @@ fun AboutKurdishCalendarDialog(
     val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val title = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Der barê Salnameya Kurdî"
-        AppLanguage.SORANI -> "دەربارەی ڕۆژژمێری کوردی"
+        AppLanguage.SORANI -> "دەربارەی ساڵنامەی کوردی"
         AppLanguage.PERSIAN -> "درباره سالنامه کردی"
         AppLanguage.TURKISH -> "Kürtçe Takvim Hakkında"
     }
     val body = when (currentLanguage) {
         AppLanguage.KURMANJI ->
-            "Salnameya Kurdî (Rojhejmer) salnameyeke rojî ye ku bi Newrozê (21ê Adarê) dest pê dike. " +
-                "Sal di 12 mehan de tê dabeşkirin û bi gelemperî 365 roj e (di salên bereket de 366 roj). " +
+            "Salnameya Kurdî salnameyeke rojî ye ku bi Newrozê (21ê Adarê) dest pê dike. " +
+                "Sal di 12 mehan de tê dabeşkirin û bi gelemperî 365 roj e (di salên kebese de 366 roj). " +
                 "Ev salname li ser çerxa rojê û kevneşopiya salnameya kurdî ya dîrokî hatiye avakirin."
         AppLanguage.SORANI ->
-            "ڕۆژژمێری کوردی (ساڵنامەی کوردی) ڕۆژژمێرێکی خۆرییە کە بە نەورۆز (21ی ئازار) دەست پێدەکات. " +
-                "ساڵ دەبەشێتەوە بۆ 12 مانگ و بەزۆری 365 ڕۆژە (لە ساڵی پڕدا 366 ڕۆژ). " +
+            "ساڵنامەی کوردی ڕۆژژمێرێکی خۆرییە کە بە نەورۆز (21ی ئازار) دەست پێدەکات. " +
+                "ساڵ دابەش دەبێت بۆ 12 مانگ و بەزۆری 365 ڕۆژە (لە ساڵی پڕدا 366 ڕۆژ). " +
                 "ئەم ڕۆژژمێرە لەسەر بنەمای خولگەی خۆر و نەریتی ڕۆژژمێری کوردی دامەزراوە."
         AppLanguage.PERSIAN ->
             "سالنامه کردی یک تقویم خورشیدی است که با نوروز (۲۱ مارس / ۱ فروردین) آغاز می‌شود. " +
@@ -864,8 +864,8 @@ fun PrayerSettingsDialog(
 
     val title = AppLocalization.getPrayerSettingsTitle(currentLanguage)
     val enableLabel = when (currentLanguage) {
-        AppLanguage.KURMANJI -> "Çalakbûna Demên Nêjê"
-        AppLanguage.SORANI -> "چالاککردنی اوقات شرعی"
+        AppLanguage.KURMANJI -> "Çalakkirina Demên Nimêjê"
+        AppLanguage.SORANI -> "چالاککردنی کاتەکانی نوێژ"
         AppLanguage.PERSIAN -> "فعالسازی اوقات شرعی"
         AppLanguage.TURKISH -> "Ezan Vakitlerini Etkinleştir"
     }

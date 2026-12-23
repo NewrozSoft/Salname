@@ -21,6 +21,7 @@ data class UserLocationResult(
 
 class PrayerLocationManager(private val context: Context) {
 
+    private val dbHelper = PrayerTimesDatabaseHelper(context)
     private val locationManager: LocationManager? =
         context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
 
@@ -96,6 +97,7 @@ class PrayerLocationManager(private val context: Context) {
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun resolveCityName(lat: Double, lng: Double, lang: AppLanguage = AppLanguage.SORANI): String {
         try {
             val geocoder = Geocoder(context, Locale.getDefault())
@@ -104,11 +106,18 @@ class PrayerLocationManager(private val context: Context) {
             if (!addresses.isNullOrEmpty()) {
                 val address = addresses[0]
                 val city = address.locality ?: address.subAdminArea ?: address.adminArea ?: address.countryName
-                if (!city.isNullOrBlank()) {
+                if (!city.isNullOrBlank() && !city.contains("°")) {
                     return city
                 }
             }
         } catch (_: Exception) {}
-        return String.format(Locale.US, "%.2f° N, %.2f° E", lat, lng)
+
+        // Fallback: Resolve nearest city name from offline SQLite database
+        val nearestCity = dbHelper.getNearestCityName(lat, lng)
+        if (!nearestCity.isNullOrBlank()) {
+            return nearestCity
+        }
+
+        return "Hewlêr / Erbil"
     }
 }
