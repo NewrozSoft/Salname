@@ -9,6 +9,18 @@
     android:paddingBottom="6dp">
 
     <TextView
+        android:id="@+id/widget_item_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="2dp"
+        android:paddingBottom="1dp"
+        android:singleLine="false"
+        android:textColor="#FFC107"
+        android:textSize="12.5sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
         android:id="@+id/widget_item_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

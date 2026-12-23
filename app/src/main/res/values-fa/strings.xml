@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">سالنامه کردی</string>
     <string name="widget_prayer_times_name">اوقات شرعی</string>
+    <string name="widget_salname_transparent_name">سالنامه کردی (بدون پس‌زمینه)</string>
 </resources>

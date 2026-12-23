@@ -1,5 +1,6 @@
 package com.newrozSoft.rojhejmer.widget
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -11,15 +12,19 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.os.SystemClock
 import android.widget.RemoteViews
 import com.newrozSoft.rojhejmer.MainActivity
 import com.newrozSoft.rojhejmer.R
+import com.newrozSoft.rojhejmer.calendar.KurdishCalendarHelper
 import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.data.PrayerTimes
 import com.newrozSoft.rojhejmer.data.PrayerTimesCalculator
 import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
 import com.newrozSoft.rojhejmer.data.PrayerType
 import com.newrozSoft.rojhejmer.data.PreferencesManager
+import com.newrozSoft.rojhejmer.model.ActiveCalendarType
+import com.newrozSoft.rojhejmer.model.DigitType
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -39,13 +44,18 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED ||
             action == Intent.ACTION_BOOT_COMPLETED ||
-            action == AppWidgetManager.ACTION_APPWIDGET_UPDATE
+            action == AppWidgetManager.ACTION_APPWIDGET_UPDATE ||
+            action == ACTION_REFRESH_TIMER
         ) {
             updateAllWidgets(context)
         }
     }
 
     companion object {
+        private const val ACTION_REFRESH_TIMER =
+            "com.newrozSoft.rojhejmer.action.REFRESH_PRAYER_TIMER"
+        private const val TIMER_ALARM_REQUEST_CODE = 2001
+
         fun updateAllWidgets(context: Context) {
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val componentName = ComponentName(context, PrayerTimesWidgetProvider::class.java)
@@ -121,10 +131,39 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_prayer_title, titleText)
             views.setTextViewText(R.id.widget_prayer_city, "📍 $cityName")
 
-            // Timer Badge
+            // Timer Badge: Chronometer ticks automatically every second
             val nextPrayerName = AppLocalization.getPrayerName(nextInfo.nextPrayer, lang)
             views.setTextViewText(R.id.widget_prayer_timer_name, nextPrayerName)
-            views.setTextViewText(R.id.widget_prayer_timer_countdown, "⏳ ${nextInfo.formattedRemaining}")
+            val countdownBase = SystemClock.elapsedRealtime() + nextInfo.timeRemainingMillis.coerceAtLeast(0L)
+            views.setChronometer(
+                R.id.widget_prayer_timer_countdown,
+                countdownBase,
+                "⏳ %s",
+                true
+            )
+            views.setChronometerCountDown(R.id.widget_prayer_timer_countdown, true)
+            scheduleTimerRefresh(context, nextInfo.timeRemainingMillis)
+
+            // Today's primary date with weekday, centered below the prayer times
+            val today = KurdishCalendarHelper.getFullCalendarDateFromGregorian(gYear, gMonth, gDay)
+            val dowName = AppLocalization.getDayOfWeekName(today.dayOfWeek, lang)
+            val digitType = DigitType.LATIN
+            val mainDateText = when (prefs.widgetPrimaryCalendar) {
+                ActiveCalendarType.KURDISH -> AppLocalization.formatKurdishDate(
+                    today.kurdishDate.day, today.kurdishDate.month, today.kurdishDate.year,
+                    digitType, lang, showType = false
+                )
+                ActiveCalendarType.PERSIAN -> AppLocalization.formatPersianDate(
+                    today.persianDate.day, today.persianDate.month, today.persianDate.year,
+                    digitType, lang, showType = false
+                )
+                ActiveCalendarType.GREGORIAN -> AppLocalization.formatGregorianDate(
+                    today.gregorianDate.day, today.gregorianDate.month, today.gregorianDate.year,
+                    digitType, lang, showType = false
+                )
+            }
+            val dateSeparator = if (lang.isRtl) "، " else ", "
+            views.setTextViewText(R.id.widget_prayer_date, "$dowName$dateSeparator$mainDateText")
 
             // 6 Prayer Times Items
             val items = listOf(
@@ -168,6 +207,25 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_prayer_root, pendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        private fun scheduleTimerRefresh(context: Context, remainingMillis: Long) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val intent = Intent(context, PrayerTimesWidgetProvider::class.java).apply {
+                action = ACTION_REFRESH_TIMER
+            }
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                TIMER_ALARM_REQUEST_CODE,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val triggerAtMillis = System.currentTimeMillis() + remainingMillis.coerceAtLeast(0L) + 1000L
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent
+            )
         }
 
         private fun createWidgetBackgroundBitmap(width: Int, height: Int, transparencyPercent: Int): Bitmap {

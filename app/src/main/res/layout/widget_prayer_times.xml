@@ -91,13 +91,12 @@
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <Chronometer
                     android:id="@+id/widget_prayer_timer_countdown"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:singleLine="true"
-                    android:text="⏳ 02:15:30"
                     android:textColor="#FFC107"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -323,6 +322,19 @@
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Today's main date with weekday -->
+        <TextView
+            android:id="@+id/widget_prayer_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textAlignment="center"
+            android:textColor="#D0C4B0"
+            android:textSize="13sp" />
 
     </LinearLayout>
 

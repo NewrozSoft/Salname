@@ -3,10 +3,12 @@ package com.newrozSoft.rojhejmer.widget
 import android.content.Context
 import android.content.Intent
 import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.newrozSoft.rojhejmer.R
 import com.newrozSoft.rojhejmer.data.AppLanguage
+import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.data.DiDirokeDeIroProvider
 import com.newrozSoft.rojhejmer.data.PreferencesManager
 import java.util.Calendar
@@ -21,7 +23,9 @@ class SalnameHistoryWidgetFactory(
     private val context: Context
 ) : RemoteViewsService.RemoteViewsFactory {
 
-    private var historyList: List<String> = emptyList()
+    private data class HistoryRow(val text: String, val isHeader: Boolean)
+
+    private var historyList: List<HistoryRow> = emptyList()
     private var textScale: Float = PreferencesManager(context).widgetTextSize.scale
 
     override fun onCreate() {
@@ -47,10 +51,18 @@ class SalnameHistoryWidgetFactory(
         val lang = prefs.language
         val histEvents = DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gMonth, gDay)
 
-        historyList = histEvents.map { ev ->
-            val text = if (lang.isRtl) ev.textSorani else ev.textKurmanji
-            "📜 $text"
+        val grouped = histEvents.groupBy {
+            if (lang.isRtl) it.categorySorani else it.categoryKurmanji
         }
+        val rows = ArrayList<HistoryRow>()
+        grouped.forEach { (category, categoryEvents) ->
+            rows.add(HistoryRow("▫ $category:", isHeader = true))
+            categoryEvents.forEach { ev ->
+                val text = if (lang.isRtl) ev.textSorani else ev.textKurmanji
+                rows.add(HistoryRow("📜 ${AppLocalization.toLatinDigits(text)}", isHeader = false))
+            }
+        }
+        historyList = rows
     }
 
     override fun onDestroy() {
@@ -65,8 +77,19 @@ class SalnameHistoryWidgetFactory(
         }
 
         val views = RemoteViews(context.packageName, R.layout.widget_history_item)
-        views.setTextViewText(R.id.widget_item_text, historyList[position])
-        views.setTextViewTextSize(R.id.widget_item_text, TypedValue.COMPLEX_UNIT_SP, 11.5f * textScale)
+        val row = historyList[position]
+
+        if (row.isHeader) {
+            views.setViewVisibility(R.id.widget_item_header, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_item_text, View.GONE)
+            views.setTextViewText(R.id.widget_item_header, row.text)
+            views.setTextViewTextSize(R.id.widget_item_header, TypedValue.COMPLEX_UNIT_SP, 12.5f * textScale)
+        } else {
+            views.setViewVisibility(R.id.widget_item_header, View.GONE)
+            views.setViewVisibility(R.id.widget_item_text, View.VISIBLE)
+            views.setTextViewText(R.id.widget_item_text, row.text)
+            views.setTextViewTextSize(R.id.widget_item_text, TypedValue.COMPLEX_UNIT_SP, 11.5f * textScale)
+        }
 
         val fillInIntent = Intent()
         views.setOnClickFillInIntent(R.id.widget_item_text, fillInIntent)

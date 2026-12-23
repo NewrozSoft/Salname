@@ -838,7 +838,7 @@ fun SelectedDayDetailsCard(
                     KurdishSunLogo(
                         modifier = Modifier.size(28.dp)
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = dowName,
                         fontSize = 24.sp,

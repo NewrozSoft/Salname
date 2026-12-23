@@ -32,7 +32,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (appWidgetId in appWidgetIds) {
-            updateAppWidget(context, appWidgetManager, appWidgetId)
+            updateAppWidget(context, appWidgetManager, appWidgetId, transparent = false)
         }
     }
 
@@ -52,15 +52,25 @@ class SalnameWidgetProvider : AppWidgetProvider() {
 
     companion object {
         fun updateAllWidgets(context: Context) {
+            updateAllWidgets(context, SalnameWidgetProvider::class.java, transparent = false)
+            updateAllWidgets(context, TransparentSalnameWidgetProvider::class.java, transparent = true)
+        }
+
+        internal fun updateAllWidgets(context: Context, providerClass: Class<*>, transparent: Boolean) {
             val appWidgetManager = AppWidgetManager.getInstance(context)
-            val componentName = ComponentName(context, SalnameWidgetProvider::class.java)
+            val componentName = ComponentName(context, providerClass)
             val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
             for (id in appWidgetIds) {
-                updateAppWidget(context, appWidgetManager, id)
+                updateAppWidget(context, appWidgetManager, id, transparent)
             }
         }
 
-        fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+        fun updateAppWidget(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetId: Int,
+            transparent: Boolean = false
+        ) {
             val prefs = PreferencesManager(context)
             val cal = Calendar.getInstance()
             val gYear = cal.get(Calendar.YEAR)
@@ -77,6 +87,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             val kurdishDateText = AppLocalization.formatKurdishDate(today.kurdishDate.day, today.kurdishDate.month, today.kurdishDate.year, digitType, lang, showType = false)
             val persianDateText = AppLocalization.formatPersianDate(today.persianDate.day, today.persianDate.month, today.persianDate.year, digitType, lang, showType = false)
             val gregorianDateText = AppLocalization.formatGregorianDate(today.gregorianDate.day, today.gregorianDate.month, today.gregorianDate.year, digitType, lang, showType = false)
+            val hijriDateText = AppLocalization.formatHijriDate(today.hijriDate.day, today.hijriDate.month, today.hijriDate.year, digitType, lang, showType = false)
 
             val mainDateText: String
             val secondaryText: String
@@ -84,23 +95,30 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             when (primaryCalendar) {
                 ActiveCalendarType.KURDISH -> {
                     mainDateText = kurdishDateText
-                    secondaryText = "$persianDateText | $gregorianDateText"
+                    secondaryText = "$persianDateText | $gregorianDateText | $hijriDateText"
                 }
                 ActiveCalendarType.PERSIAN -> {
                     mainDateText = persianDateText
-                    secondaryText = "$kurdishDateText | $gregorianDateText"
+                    secondaryText = "$kurdishDateText | $gregorianDateText | $hijriDateText"
                 }
                 ActiveCalendarType.GREGORIAN -> {
                     mainDateText = gregorianDateText
-                    secondaryText = "$kurdishDateText | $persianDateText"
+                    secondaryText = "$kurdishDateText | $persianDateText | $hijriDateText"
                 }
             }
 
-            val views = RemoteViews(context.packageName, R.layout.widget_salname)
+            val layoutRes = if (transparent) {
+                R.layout.widget_salname_transparent
+            } else {
+                R.layout.widget_salname
+            }
+            val views = RemoteViews(context.packageName, layoutRes)
 
-            // Dynamic Background Image with Transparency and Reduced Corner Radius / 50% Reduced Border Thickness
-            val bgBitmap = createWidgetBackgroundBitmap(400, 240, prefs.widgetTransparency)
-            views.setImageViewBitmap(R.id.widget_background_image, bgBitmap)
+            if (!transparent) {
+                // Dynamic Background Image with Transparency and Reduced Corner Radius / 50% Reduced Border Thickness
+                val bgBitmap = createWidgetBackgroundBitmap(400, 240, prefs.widgetTransparency)
+                views.setImageViewBitmap(R.id.widget_background_image, bgBitmap)
+            }
 
             views.setTextViewText(R.id.widget_day_name, dowName)
             views.setTextViewText(R.id.widget_kurdish_date, mainDateText)
