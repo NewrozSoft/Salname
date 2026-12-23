@@ -202,7 +202,7 @@ fun AppDrawerContent(
         AppLanguage.TURKISH -> "Hakkında"
     }
     val menuRateLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Nirx dayînê"
+        AppLanguage.KURMANJI -> "Nirxandin"
         AppLanguage.SORANI -> "هەڵسەنگاندنی بەرنامە"
         AppLanguage.PERSIAN -> "امتیاز به برنامه"
         AppLanguage.TURKISH -> "Uygulamayı Puanla"
