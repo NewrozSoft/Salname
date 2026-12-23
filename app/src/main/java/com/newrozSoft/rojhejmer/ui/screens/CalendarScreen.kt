@@ -110,7 +110,8 @@ fun CalendarScreen(
     viewModel: CalendarViewModel,
     uiState: CalendarUiState,
     modifier: Modifier = Modifier,
-    onPrayerSettingsClick: () -> Unit = {}
+    onPrayerSettingsClick: () -> Unit = {},
+    onRequestPrayerLocation: () -> Unit = {}
 ) {
     var showAddNoteDialog by remember { mutableStateOf(false) }
     var showGoToDateDialog by remember { mutableStateOf(false) }
@@ -153,8 +154,8 @@ fun CalendarScreen(
             }
         }
 
-        // Sunnite Prayer Times Card — placed below "Di dîrokê de îro" card for selected date
-        if (uiState.prayerTimesEnabled) {
+        // Sunnite Prayer Times Card - placed below "Di dîrokê de îro" card for selected date
+        if (uiState.prayerTimesEnabled && uiState.prayerCityName.isNotBlank()) {
             Spacer(modifier = Modifier.height(10.dp))
             val isTodaySelected = (uiState.selectedDate.kurdishDate == uiState.todayDate.kurdishDate)
             val selectedDateFormatted = AppLocalization.formatKurdishDate(
@@ -172,7 +173,7 @@ fun CalendarScreen(
                 isUpdatingLocation = uiState.isUpdatingLocation,
                 isToday = isTodaySelected,
                 selectedDateText = selectedDateFormatted,
-                onRefreshLocationClick = { viewModel.fetchGpsLocation() },
+                onRefreshLocationClick = onRequestPrayerLocation,
                 onSettingsClick = onPrayerSettingsClick,
                 modifier = Modifier.fillMaxWidth()
             )

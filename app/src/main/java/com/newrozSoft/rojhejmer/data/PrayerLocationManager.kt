@@ -118,6 +118,6 @@ class PrayerLocationManager(private val context: Context) {
             return nearestCity
         }
 
-        return "Hewlêr / Erbil"
+        return String.format(Locale.US, "%.2f, %.2f", lat, lng)
     }
 }

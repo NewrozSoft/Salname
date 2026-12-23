@@ -41,6 +41,7 @@ import com.newrozSoft.rojhejmer.ui.components.VectorInfoIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorLanguageIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorMoonIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorNotificationIcon
+import com.newrozSoft.rojhejmer.ui.components.VectorStarIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorThemeIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorWidgetIcon
 import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
@@ -61,6 +62,7 @@ fun AppDrawerContent(
     onPrayerClick: () -> Unit,
     onConverterClick: () -> Unit,
     onAboutClick: () -> Unit,
+    onRateClick: () -> Unit,
     onCompassClick: () -> Unit
 ) {
     val drawerBackground = MaterialTheme.colorScheme.surface
@@ -108,10 +110,10 @@ fun AppDrawerContent(
         AppLanguage.TURKISH -> "Widget"
     }
     val menuWidgetSubtitle = when (lang) {
-        AppLanguage.KURMANJI -> "Bûyer · Dîrok · Paşxan"
-        AppLanguage.SORANI -> "بۆنەی ڕۆژ · مێژوو · ڕوونیی پاشبنەما"
-        AppLanguage.PERSIAN -> "رویداد روز · تاریخ · شفافیت"
-        AppLanguage.TURKISH -> "Günün Etkinliği · Tarih · Şeffaflık"
+        AppLanguage.KURMANJI -> "Çalakkirin · Mezinahî · Salname · Bûyer"
+        AppLanguage.SORANI -> "چالاککردن · قەبارە · ڕۆژژمێر · بۆنە"
+        AppLanguage.PERSIAN -> "فعال‌سازی · اندازه متن · تقویم · رویداد"
+        AppLanguage.TURKISH -> "Etkinleştir · Boyut · Takvim · Etkinlik"
     }
     val menuNotifLabel = when (lang) {
         AppLanguage.KURMANJI -> "Agahdarî"
@@ -198,6 +200,18 @@ fun AppDrawerContent(
         AppLanguage.SORANI -> "دەربارە"
         AppLanguage.PERSIAN -> "درباره"
         AppLanguage.TURKISH -> "Hakkında"
+    }
+    val menuRateLabel = when (lang) {
+        AppLanguage.KURMANJI -> "Nirx dayînê"
+        AppLanguage.SORANI -> "هەڵسەنگاندنی بەرنامە"
+        AppLanguage.PERSIAN -> "امتیاز به برنامه"
+        AppLanguage.TURKISH -> "Uygulamayı Puanla"
+    }
+    val menuRateSubtitle = when (lang) {
+        AppLanguage.KURMANJI -> "Li ser Google Play"
+        AppLanguage.SORANI -> "لە Google Play"
+        AppLanguage.PERSIAN -> "در Google Play"
+        AppLanguage.TURKISH -> "Google Play'de"
     }
 
     ModalDrawerSheet(
@@ -411,6 +425,20 @@ fun AppDrawerContent(
                 dividerColor = dividerColor,
                 icon = { VectorInfoIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
                 onClick = onAboutClick
+            )
+
+            DrawerMenuItem(
+                title = menuRateLabel,
+                subtitle = menuRateSubtitle,
+                titleColor = titleColor,
+                subtitleColor = subtitleColor,
+                iconContainerColor = iconContainer,
+                iconBorderColor = iconBorder,
+                chevronColor = chevronColor,
+                pointChevronLeft = lang.isRtl,
+                dividerColor = dividerColor,
+                icon = { VectorStarIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
+                onClick = onRateClick
             )
 
             Spacer(modifier = Modifier.height(16.dp))

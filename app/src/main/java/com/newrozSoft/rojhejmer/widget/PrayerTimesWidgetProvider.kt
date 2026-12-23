@@ -13,6 +13,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
+import android.view.View
 import android.widget.RemoteViews
 import com.newrozSoft.rojhejmer.MainActivity
 import com.newrozSoft.rojhejmer.R
@@ -75,6 +76,82 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             val gDay = cal.get(Calendar.DAY_OF_MONTH)
             val currentTime = Date()
 
+            val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
+
+            // Dynamic background with rounded golden border
+            val bgBitmap = createWidgetBackgroundBitmap(400, 180, prefs.widgetTransparency)
+            views.setImageViewBitmap(R.id.widget_prayer_bg, bgBitmap)
+
+            // Top Bar
+            val titleText = AppLocalization.getPrayerTimesTitle(lang)
+            views.setTextViewText(R.id.widget_prayer_title, titleText)
+
+            // Today's primary date with weekday, centered below the prayer times
+            val today = KurdishCalendarHelper.getFullCalendarDateFromGregorian(gYear, gMonth, gDay)
+            val dowName = AppLocalization.getDayOfWeekName(today.dayOfWeek, lang)
+            val digitType = DigitType.LATIN
+            val mainDateText = when (prefs.widgetPrimaryCalendar) {
+                ActiveCalendarType.KURDISH -> AppLocalization.formatKurdishDate(
+                    today.kurdishDate.day, today.kurdishDate.month, today.kurdishDate.year,
+                    digitType, lang, showType = false
+                )
+                ActiveCalendarType.PERSIAN -> AppLocalization.formatPersianDate(
+                    today.persianDate.day, today.persianDate.month, today.persianDate.year,
+                    digitType, lang, showType = false
+                )
+                ActiveCalendarType.GREGORIAN -> AppLocalization.formatGregorianDate(
+                    today.gregorianDate.day, today.gregorianDate.month, today.gregorianDate.year,
+                    digitType, lang, showType = false
+                )
+            }
+            val dateSeparator = if (lang.isRtl) "، " else ", "
+            views.setTextViewText(R.id.widget_prayer_date, "$dowName$dateSeparator$mainDateText")
+
+            // Click pending intent to launch MainActivity
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                1,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_prayer_root, pendingIntent)
+
+            // 6 Prayer Times Items
+            val items = listOf(
+                Triple(PrayerType.FAJR, R.id.widget_prayer_item_fajr, Pair(R.id.widget_prayer_name_fajr, R.id.widget_prayer_time_fajr)),
+                Triple(PrayerType.SUNRISE, R.id.widget_prayer_item_sunrise, Pair(R.id.widget_prayer_name_sunrise, R.id.widget_prayer_time_sunrise)),
+                Triple(PrayerType.DHUHR, R.id.widget_prayer_item_dhuhr, Pair(R.id.widget_prayer_name_dhuhr, R.id.widget_prayer_time_dhuhr)),
+                Triple(PrayerType.ASR, R.id.widget_prayer_item_asr, Pair(R.id.widget_prayer_name_asr, R.id.widget_prayer_time_asr)),
+                Triple(PrayerType.MAGHRIB, R.id.widget_prayer_item_maghrib, Pair(R.id.widget_prayer_name_maghrib, R.id.widget_prayer_time_maghrib)),
+                Triple(PrayerType.ISHA, R.id.widget_prayer_item_isha, Pair(R.id.widget_prayer_name_isha, R.id.widget_prayer_time_isha))
+            )
+
+            // No city selected yet: show a friendly prompt instead of wrong 0,0 times.
+            if (!prefs.hasPrayerCity) {
+                val selectCityText = when (lang) {
+                    com.newrozSoft.rojhejmer.data.AppLanguage.KURMANJI -> "Bajar hilbijêre"
+                    com.newrozSoft.rojhejmer.data.AppLanguage.SORANI -> "شار هەڵبژێرە"
+                    com.newrozSoft.rojhejmer.data.AppLanguage.PERSIAN -> "شهر را انتخاب کنید"
+                    com.newrozSoft.rojhejmer.data.AppLanguage.TURKISH -> "Şehir seçin"
+                }
+                views.setTextViewText(R.id.widget_prayer_city, "📍 $selectCityText")
+                views.setViewVisibility(R.id.widget_prayer_timer_badge, View.GONE)
+                for ((type, containerId, textIds) in items) {
+                    views.setTextViewText(textIds.first, AppLocalization.getPrayerName(type, lang))
+                    views.setTextViewText(textIds.second, "--:--")
+                    views.setInt(
+                        containerId,
+                        "setBackgroundResource",
+                        R.drawable.widget_prayer_item_normal_bg
+                    )
+                }
+                appWidgetManager.updateAppWidget(appWidgetId, views)
+                return
+            }
+
             val lat = prefs.prayerLatitude
             val lng = prefs.prayerLongitude
             val cityName = prefs.prayerCityName
@@ -120,15 +197,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
 
             val nextInfo = PrayerTimesCalculator.getNextPrayerInfo(prayerTimes, currentTime)
 
-            val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
-
-            // Dynamic background with rounded golden border
-            val bgBitmap = createWidgetBackgroundBitmap(400, 180, prefs.widgetTransparency)
-            views.setImageViewBitmap(R.id.widget_prayer_bg, bgBitmap)
-
-            // Top Bar
-            val titleText = AppLocalization.getPrayerTimesTitle(lang)
-            views.setTextViewText(R.id.widget_prayer_title, titleText)
+            views.setViewVisibility(R.id.widget_prayer_timer_badge, View.VISIBLE)
             views.setTextViewText(R.id.widget_prayer_city, "📍 $cityName")
 
             // Timer Badge: Chronometer ticks automatically every second
@@ -143,37 +212,6 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             )
             views.setChronometerCountDown(R.id.widget_prayer_timer_countdown, true)
             scheduleTimerRefresh(context, nextInfo.timeRemainingMillis)
-
-            // Today's primary date with weekday, centered below the prayer times
-            val today = KurdishCalendarHelper.getFullCalendarDateFromGregorian(gYear, gMonth, gDay)
-            val dowName = AppLocalization.getDayOfWeekName(today.dayOfWeek, lang)
-            val digitType = DigitType.LATIN
-            val mainDateText = when (prefs.widgetPrimaryCalendar) {
-                ActiveCalendarType.KURDISH -> AppLocalization.formatKurdishDate(
-                    today.kurdishDate.day, today.kurdishDate.month, today.kurdishDate.year,
-                    digitType, lang, showType = false
-                )
-                ActiveCalendarType.PERSIAN -> AppLocalization.formatPersianDate(
-                    today.persianDate.day, today.persianDate.month, today.persianDate.year,
-                    digitType, lang, showType = false
-                )
-                ActiveCalendarType.GREGORIAN -> AppLocalization.formatGregorianDate(
-                    today.gregorianDate.day, today.gregorianDate.month, today.gregorianDate.year,
-                    digitType, lang, showType = false
-                )
-            }
-            val dateSeparator = if (lang.isRtl) "، " else ", "
-            views.setTextViewText(R.id.widget_prayer_date, "$dowName$dateSeparator$mainDateText")
-
-            // 6 Prayer Times Items
-            val items = listOf(
-                Triple(PrayerType.FAJR, R.id.widget_prayer_item_fajr, Pair(R.id.widget_prayer_name_fajr, R.id.widget_prayer_time_fajr)),
-                Triple(PrayerType.SUNRISE, R.id.widget_prayer_item_sunrise, Pair(R.id.widget_prayer_name_sunrise, R.id.widget_prayer_time_sunrise)),
-                Triple(PrayerType.DHUHR, R.id.widget_prayer_item_dhuhr, Pair(R.id.widget_prayer_name_dhuhr, R.id.widget_prayer_time_dhuhr)),
-                Triple(PrayerType.ASR, R.id.widget_prayer_item_asr, Pair(R.id.widget_prayer_name_asr, R.id.widget_prayer_time_asr)),
-                Triple(PrayerType.MAGHRIB, R.id.widget_prayer_item_maghrib, Pair(R.id.widget_prayer_name_maghrib, R.id.widget_prayer_time_maghrib)),
-                Triple(PrayerType.ISHA, R.id.widget_prayer_item_isha, Pair(R.id.widget_prayer_name_isha, R.id.widget_prayer_time_isha))
-            )
 
             for ((type, containerId, textIds) in items) {
                 val pName = AppLocalization.getPrayerName(type, lang)
@@ -193,18 +231,6 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 val bgRes = if (isNext) R.drawable.widget_prayer_item_highlighted_bg else R.drawable.widget_prayer_item_normal_bg
                 views.setInt(containerId, "setBackgroundResource", bgRes)
             }
-
-            // Click pending intent to launch MainActivity
-            val intent = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            }
-            val pendingIntent = PendingIntent.getActivity(
-                context,
-                1,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(R.id.widget_prayer_root, pendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

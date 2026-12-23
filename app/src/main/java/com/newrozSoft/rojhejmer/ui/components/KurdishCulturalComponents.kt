@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.newrozSoft.rojhejmer.calendar.KurdishCalendarHelper
 import com.newrozSoft.rojhejmer.ui.theme.KurdishSunGold
 import java.util.Calendar
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -776,6 +777,32 @@ fun VectorInfoIcon(
             strokeWidth = strokeWidth,
             cap = StrokeCap.Round
         )
+    }
+}
+
+/** Star icon for the Play Store rating entry. */
+@Composable
+fun VectorStarIcon(
+    modifier: Modifier = Modifier.size(22.dp),
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    Canvas(modifier = modifier) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val outerRadius = minOf(size.width, size.height) * 0.43f
+        val innerRadius = outerRadius * 0.44f
+
+        val starPath = Path().apply {
+            for (i in 0 until 10) {
+                val radius = if (i % 2 == 0) outerRadius else innerRadius
+                val angle = (-90.0 + i * 36.0) * PI / 180.0
+                val x = cx + (radius * cos(angle)).toFloat()
+                val y = cy + (radius * sin(angle)).toFloat()
+                if (i == 0) moveTo(x, y) else lineTo(x, y)
+            }
+            close()
+        }
+        drawPath(path = starPath, color = tint)
     }
 }
 

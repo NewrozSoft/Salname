@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,17 +14,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -32,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -47,10 +56,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.AppLocalization
+import com.newrozSoft.rojhejmer.data.PrayerCity
+import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
+import com.newrozSoft.rojhejmer.data.WidgetEventType
 import com.newrozSoft.rojhejmer.data.WidgetTextSize
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 import com.newrozSoft.rojhejmer.ui.theme.previewColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
@@ -263,17 +277,26 @@ private fun SeasonalColorPreviewBadge(mode: AppThemeMode) {
     }
 }
 
+enum class WidgetKind {
+    CALENDAR,
+    TRANSPARENT_CALENDAR,
+    PRAYER_TIMES
+}
+
 @Composable
 fun WidgetSettingsDialog(
     currentLanguage: AppLanguage,
     showEvent: Boolean,
     showHistory: Boolean,
+    eventType: WidgetEventType,
     primaryCalendar: ActiveCalendarType,
     transparency: Int,
     textSize: WidgetTextSize,
+    onAddWidget: (WidgetKind) -> Unit,
     onSave: (
         showEvent: Boolean,
         showHistory: Boolean,
+        eventType: WidgetEventType,
         primaryCalendar: ActiveCalendarType,
         transparency: Int,
         textSize: WidgetTextSize
@@ -283,6 +306,7 @@ fun WidgetSettingsDialog(
     val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     var localShowEvent by remember { mutableStateOf(showEvent) }
     var localShowHistory by remember { mutableStateOf(showHistory) }
+    var localEventType by remember { mutableStateOf(eventType) }
     var localPrimaryCalendar by remember { mutableStateOf(primaryCalendar) }
     var localTransparency by remember { mutableFloatStateOf(transparency.toFloat()) }
     var localTextSize by remember { mutableStateOf(textSize) }
@@ -322,6 +346,76 @@ fun WidgetSettingsDialog(
         AppLanguage.SORANI -> "قەبارەی نووسین"
         AppLanguage.PERSIAN -> "اندازه متن"
         AppLanguage.TURKISH -> "Metin boyutu"
+    }
+    val sectionEnable = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Çalakkirina Wîcetan"
+        AppLanguage.SORANI -> "چالاککردنی ویجتەکان"
+        AppLanguage.PERSIAN -> "فعال‌سازی ویجت"
+        AppLanguage.TURKISH -> "Widget'ı Etkinleştir"
+    }
+    val enableHint = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Wîcetê li ser rûpela sereke zêde bike"
+        AppLanguage.SORANI -> "ویجتەکە زیاد بکە بۆ پەڕەی سەرەکی"
+        AppLanguage.PERSIAN -> "ویجت را به صفحه اصلی اضافه کنید"
+        AppLanguage.TURKISH -> "Widget'ı ana ekrana ekleyin"
+    }
+    val addLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Zêde bike"
+        AppLanguage.SORANI -> "زیادکردن"
+        AppLanguage.PERSIAN -> "افزودن"
+        AppLanguage.TURKISH -> "Ekle"
+    }
+    val widgetCalendarLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Wîceta Salnameyê"
+        AppLanguage.SORANI -> "ویجتی ڕۆژژمێر"
+        AppLanguage.PERSIAN -> "ویجت تقویم"
+        AppLanguage.TURKISH -> "Takvim Widget'ı"
+    }
+    val widgetTransparentLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Wîceta Salnameyê ya Şeffaf"
+        AppLanguage.SORANI -> "ویجتی ڕۆژژمێری شەفاف"
+        AppLanguage.PERSIAN -> "ویجت تقویم شفاف"
+        AppLanguage.TURKISH -> "Şeffaf Takvim Widget'ı"
+    }
+    val widgetPrayerLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Wîceta Demên Nimêjê"
+        AppLanguage.SORANI -> "ویجتی کاتەکانی نوێژ"
+        AppLanguage.PERSIAN -> "ویجت اوقات شرعی"
+        AppLanguage.TURKISH -> "Namaz Vakitleri Widget'ı"
+    }
+    val sectionEventType = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Cureyê bûyerê"
+        AppLanguage.SORANI -> "جۆری بۆنە"
+        AppLanguage.PERSIAN -> "نوع رویداد"
+        AppLanguage.TURKISH -> "Etkinlik türü"
+    }
+    val eventTypeLabel: (WidgetEventType) -> String = { type ->
+        when (type) {
+            WidgetEventType.ALL -> when (currentLanguage) {
+                AppLanguage.KURMANJI -> "Hemû"
+                AppLanguage.SORANI -> "هەموو"
+                AppLanguage.PERSIAN -> "همه"
+                AppLanguage.TURKISH -> "Tümü"
+            }
+            WidgetEventType.HOLIDAYS -> when (currentLanguage) {
+                AppLanguage.KURMANJI -> "Betlaneyên fermî"
+                AppLanguage.SORANI -> "پشووە فەرمییەکان"
+                AppLanguage.PERSIAN -> "تعطیلات رسمی"
+                AppLanguage.TURKISH -> "Resmi tatiller"
+            }
+            WidgetEventType.KURDISH -> when (currentLanguage) {
+                AppLanguage.KURMANJI -> "Kurdî"
+                AppLanguage.SORANI -> "کوردی"
+                AppLanguage.PERSIAN -> "کردی"
+                AppLanguage.TURKISH -> "Kürtçe"
+            }
+            WidgetEventType.HISTORICAL -> when (currentLanguage) {
+                AppLanguage.KURMANJI -> "Dîrokî"
+                AppLanguage.SORANI -> "مێژوویی"
+                AppLanguage.PERSIAN -> "تاریخی"
+                AppLanguage.TURKISH -> "Tarihi"
+            }
+        }
     }
     val textSizeLabel: (WidgetTextSize) -> String = { size ->
         when (size) {
@@ -370,76 +464,49 @@ fun WidgetSettingsDialog(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
+                    // 1. Enable / add widgets from inside the app
                     Text(
-                        text = sectionPriority,
+                        text = sectionEnable,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    ActiveCalendarType.entries.forEach { calType ->
-                        val isSelected = calType == localPrimaryCalendar
-                        val label = AppLocalization.getCalendarName(calType, currentLanguage)
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = enableHint,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    listOf(
+                        WidgetKind.CALENDAR to widgetCalendarLabel,
+                        WidgetKind.TRANSPARENT_CALENDAR to widgetTransparentLabel,
+                        WidgetKind.PRAYER_TIMES to widgetPrayerLabel
+                    ).forEach { (kind, label) ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { localPrimaryCalendar = calType }
-                                .padding(vertical = 4.dp),
+                                .padding(vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = { localPrimaryCalendar = calType }
+                            Text(
+                                text = label,
+                                modifier = Modifier.weight(1f),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = label, fontSize = 15.sp)
+                            FilledTonalButton(
+                                onClick = { onAddWidget(kind) },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                Text(text = addLabel, fontSize = 12.sp)
+                            }
                         }
                     }
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { localShowEvent = !localShowEvent }
-                            .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = sectionEvent,
-                            modifier = Modifier.weight(1f),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Switch(
-                            checked = localShowEvent,
-                            onCheckedChange = { localShowEvent = it }
-                        )
-                    }
-
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { localShowHistory = !localShowHistory }
-                            .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = sectionHistory,
-                            modifier = Modifier.weight(1f),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Switch(
-                            checked = localShowHistory,
-                            onCheckedChange = { localShowHistory = it }
-                        )
-                    }
-
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
-
+                    // 2. Widget text size
                     Text(
                         text = sectionTextSize,
                         fontSize = 14.sp,
@@ -477,6 +544,122 @@ fun WidgetSettingsDialog(
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
+                    // 3. Primary calendar type
+                    Text(
+                        text = sectionPriority,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    ActiveCalendarType.entries.forEach { calType ->
+                        val isSelected = calType == localPrimaryCalendar
+                        val label = AppLocalization.getCalendarName(calType, currentLanguage)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { localPrimaryCalendar = calType }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = isSelected,
+                                onClick = { localPrimaryCalendar = calType }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = label, fontSize = 15.sp)
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                    // 4. Daily event show/hide and event type
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { localShowEvent = !localShowEvent }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = sectionEvent,
+                            modifier = Modifier.weight(1f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Switch(
+                            checked = localShowEvent,
+                            onCheckedChange = { localShowEvent = it }
+                        )
+                    }
+
+                    if (localShowEvent) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = sectionEventType,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        WidgetEventType.entries.chunked(2).forEach { rowTypes ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                rowTypes.forEach { type ->
+                                    val isSelected = localEventType == type
+                                    FilterChip(
+                                        selected = isSelected,
+                                        onClick = { localEventType = type },
+                                        label = {
+                                            Text(
+                                                text = eventTypeLabel(type),
+                                                fontSize = 11.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                        ),
+                                        shape = RoundedCornerShape(14.dp),
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (rowTypes.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { localShowHistory = !localShowHistory }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = sectionHistory,
+                            modifier = Modifier.weight(1f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Switch(
+                            checked = localShowHistory,
+                            onCheckedChange = { localShowHistory = it }
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                    // 5. Background transparency
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -510,6 +693,7 @@ fun WidgetSettingsDialog(
                         onSave(
                             localShowEvent,
                             localShowHistory,
+                            localEventType,
                             localPrimaryCalendar,
                             localTransparency.roundToInt(),
                             localTextSize
@@ -855,12 +1039,18 @@ fun PrayerSettingsDialog(
     isEnabled: Boolean,
     autoGps: Boolean,
     cityName: String,
+    isUpdatingLocation: Boolean = false,
     onSave: (enabled: Boolean, autoGps: Boolean) -> Unit,
+    onEnableWithoutCity: () -> Unit = {},
+    onCityClick: () -> Unit = {},
     onRefreshGpsClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     var localEnabled by remember { mutableStateOf(isEnabled) }
+    LaunchedEffect(isEnabled) {
+        localEnabled = isEnabled
+    }
 
     val title = AppLocalization.getPrayerSettingsTitle(currentLanguage)
     val enableLabel = when (currentLanguage) {
@@ -870,16 +1060,37 @@ fun PrayerSettingsDialog(
         AppLanguage.TURKISH -> "Ezan Vakitlerini Etkinleştir"
     }
     val gpsSectionTitle = when (currentLanguage) {
-        AppLanguage.KURMANJI -> "Cihê GPS"
-        AppLanguage.SORANI -> "شوێنی GPS"
-        AppLanguage.PERSIAN -> "موقعیت مکانی GPS"
-        AppLanguage.TURKISH -> "GPS Konumu"
+        AppLanguage.KURMANJI -> "Cihê GPS / Bajar"
+        AppLanguage.SORANI -> "شوێنی GPS / شار"
+        AppLanguage.PERSIAN -> "موقعیت مکانی GPS / شهر"
+        AppLanguage.TURKISH -> "GPS Konumu / Şehir"
+    }
+    val noCityLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Tu bajar nehatiye hilbijartin"
+        AppLanguage.SORANI -> "هیچ شارێک هەڵنەبژێردراوە"
+        AppLanguage.PERSIAN -> "هیچ شهری انتخاب نشده است"
+        AppLanguage.TURKISH -> "Henüz şehir seçilmedi"
+    }
+    val chooseCityLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Bajar hilbijêre"
+        AppLanguage.SORANI -> "شار هەڵبژێرە"
+        AppLanguage.PERSIAN -> "انتخاب شهر"
+        AppLanguage.TURKISH -> "Şehir seç"
     }
     val okLabel = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Baş e"
         AppLanguage.SORANI -> "باشە"
         AppLanguage.PERSIAN -> "تأیید"
         AppLanguage.TURKISH -> "Tamam"
+    }
+
+    val toggleEnabled: (Boolean) -> Unit = { checked ->
+        if (checked && cityName.isBlank()) {
+            onEnableWithoutCity()
+        } else {
+            localEnabled = checked
+            onSave(checked, autoGps)
+        }
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
@@ -898,10 +1109,7 @@ fun PrayerSettingsDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                localEnabled = !localEnabled
-                                onSave(localEnabled, true)
-                            }
+                            .clickable { toggleEnabled(!localEnabled) }
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -914,17 +1122,14 @@ fun PrayerSettingsDialog(
                         )
                         Switch(
                             checked = localEnabled,
-                            onCheckedChange = {
-                                localEnabled = it
-                                onSave(it, true)
-                            }
+                            onCheckedChange = toggleEnabled
                         )
                     }
 
-                    if (localEnabled) {
+                    if (localEnabled || cityName.isBlank()) {
                         HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
-                        // Location & Refresh button
+                        // Location & city picker
                         Text(
                             text = gpsSectionTitle,
                             fontWeight = FontWeight.Bold,
@@ -936,21 +1141,43 @@ fun PrayerSettingsDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clickable { onCityClick() }
                                 .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(
-                                text = "📍 $cityName",
-                                fontSize = 14.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f)
-                            )
-                            IconButton(onClick = onRefreshGpsClick) {
-                                com.newrozSoft.rojhejmer.ui.components.VectorRefreshIcon(
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (cityName.isBlank()) noCityLabel else "📍 $cityName",
+                                    fontSize = 14.sp,
+                                    color = if (cityName.isBlank()) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
                                 )
+                                if (cityName.isBlank()) {
+                                    Text(
+                                        text = chooseCityLabel,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                            if (isUpdatingLocation) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            } else {
+                                IconButton(onClick = onRefreshGpsClick) {
+                                    com.newrozSoft.rojhejmer.ui.components.VectorRefreshIcon(
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
                         }
                     }
@@ -959,6 +1186,219 @@ fun PrayerSettingsDialog(
             confirmButton = {
                 TextButton(onClick = onDismiss) {
                     Text(okLabel)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun PrayerCityDialog(
+    currentLanguage: AppLanguage,
+    currentCity: String,
+    isUpdatingLocation: Boolean,
+    locationError: String?,
+    onRequestLocation: () -> Unit,
+    onCitySelected: (PrayerCity) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val context = LocalContext.current
+    val dbHelper = remember { PrayerTimesDatabaseHelper(context.applicationContext) }
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<PrayerCity>>(emptyList()) }
+    var isSearching by remember { mutableStateOf(false) }
+
+    LaunchedEffect(query) {
+        val q = query.trim()
+        if (q.isEmpty()) {
+            results = emptyList()
+            isSearching = false
+        } else {
+            isSearching = true
+            results = withContext(Dispatchers.IO) {
+                dbHelper.searchCities(q, 40)
+            }
+            isSearching = false
+        }
+    }
+
+    val title = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Hilbijartina Bajarê Nimêjê"
+        AppLanguage.SORANI -> "هەڵبژاردنی شاری نوێژ"
+        AppLanguage.PERSIAN -> "انتخاب شهر برای اوقات شرعی"
+        AppLanguage.TURKISH -> "Namaz İçin Şehir Seçimi"
+    }
+    val message = when (currentLanguage) {
+        AppLanguage.KURMANJI ->
+            "Ji bo dîtina demên nimêjê, cihê xwe bi GPS çalak bike an jî bajarê xwe hilbijêre."
+        AppLanguage.SORANI ->
+            "بۆ پیشاندانی کاتەکانی نوێژ، شوێنی خۆت بە GPS چالاک بکە یان شارەکەت هەڵبژێرە."
+        AppLanguage.PERSIAN ->
+            "برای نمایش اوقات شرعی، موقعیت مکانی خود را با GPS فعال کنید یا شهر خود را انتخاب کنید."
+        AppLanguage.TURKISH ->
+            "Namaz vakitlerini görmek için konumunuzu GPS ile etkinleştirin veya şehrinizi seçin."
+    }
+    val gpsLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Çalakkirina GPS û girtina cihê min"
+        AppLanguage.SORANI -> "چالاککردنی GPS و وەرگرتنی شوێنم"
+        AppLanguage.PERSIAN -> "فعال‌سازی GPS و دریافت موقعیت من"
+        AppLanguage.TURKISH -> "GPS'i Etkinleştir ve Konumumu Al"
+    }
+    val currentCityPrefix = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Bajarê niha:"
+        AppLanguage.SORANI -> "شاری ئێستا:"
+        AppLanguage.PERSIAN -> "شهر فعلی:"
+        AppLanguage.TURKISH -> "Mevcut şehir:"
+    }
+    val searchTitle = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "An jî bajarî hilbijêre"
+        AppLanguage.SORANI -> "یان شار هەڵبژێرە"
+        AppLanguage.PERSIAN -> "یا شهر را انتخاب کنید"
+        AppLanguage.TURKISH -> "Veya şehir seçin"
+    }
+    val searchHint = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Navê bajarî binivîse..."
+        AppLanguage.SORANI -> "ناوی شار بنووسە..."
+        AppLanguage.PERSIAN -> "نام شهر را وارد کنید..."
+        AppLanguage.TURKISH -> "Şehir adını yazın..."
+    }
+    val emptyResultsLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Bajar nehat dîtin"
+        AppLanguage.SORANI -> "شار نەدۆزرایەوە"
+        AppLanguage.PERSIAN -> "شهری یافت نشد"
+        AppLanguage.TURKISH -> "Şehir bulunamadı"
+    }
+    val closeLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Girtin"
+        AppLanguage.SORANI -> "داخستن"
+        AppLanguage.PERSIAN -> "بستن"
+        AppLanguage.TURKISH -> "Kapat"
+    }
+
+    CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = {
+                Text(text = title, fontWeight = FontWeight.Bold)
+            },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = message,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (currentCity.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "$currentCityPrefix $currentCity",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = onRequestLocation,
+                        enabled = !isUpdatingLocation,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (isUpdatingLocation) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+                        Text(text = "📍 $gpsLabel", fontSize = 13.sp)
+                    }
+                    if (!locationError.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = locationError,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+                    Text(
+                        text = searchTitle,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
+                        placeholder = {
+                            Text(text = searchHint, fontSize = 13.sp)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (query.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        when {
+                            isSearching -> {
+                                CircularProgressIndicator(
+                                    modifier = Modifier
+                                        .align(Alignment.CenterHorizontally)
+                                        .size(20.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            }
+                            results.isEmpty() -> {
+                                Text(
+                                    text = emptyResultsLabel,
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            else -> {
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(190.dp)
+                                ) {
+                                    items(results) { city ->
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { onCitySelected(city) }
+                                                .padding(vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = city.name,
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                                if (city.country.isNotBlank()) {
+                                                    Text(
+                                                        text = city.country,
+                                                        fontSize = 11.sp,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        HorizontalDivider(
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onDismiss) {
+                    Text(closeLabel)
                 }
             }
         )

@@ -23,6 +23,7 @@ import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.data.DiDirokeDeIroProvider
 import com.newrozSoft.rojhejmer.data.KurdishEventsProvider
 import com.newrozSoft.rojhejmer.data.PreferencesManager
+import com.newrozSoft.rojhejmer.data.WidgetEventType
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.model.DigitType
 import com.newrozSoft.rojhejmer.notification.SalnameNotificationManager
@@ -133,11 +134,16 @@ class SalnameWidgetProvider : AppWidgetProvider() {
 
             // Daily Event
             if (prefs.isWidgetShowEvent) {
-                val events = KurdishEventsProvider.getEventsForDay(today.kurdishDate.month, today.kurdishDate.day)
-                if (events.isNotEmpty()) {
-                    val ev = events.first()
-                    val evTitle = if (lang.isRtl) ev.titleSorani else ev.titleKurmanji
-                    views.setTextViewText(R.id.widget_event_text, "🎉 $evTitle")
+                val eventTitle = resolveWidgetEventTitle(
+                    prefs = prefs,
+                    lang = lang,
+                    kMonth = today.kurdishDate.month,
+                    kDay = today.kurdishDate.day,
+                    gMonth = gMonth,
+                    gDay = gDay
+                )
+                if (eventTitle != null) {
+                    views.setTextViewText(R.id.widget_event_text, "🎉 $eventTitle")
                     views.setViewVisibility(R.id.widget_event_text, View.VISIBLE)
                 } else {
                     views.setViewVisibility(R.id.widget_event_text, View.GONE)
@@ -176,6 +182,44 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        private fun resolveWidgetEventTitle(
+            prefs: PreferencesManager,
+            lang: AppLanguage,
+            kMonth: Int,
+            kDay: Int,
+            gMonth: Int,
+            gDay: Int
+        ): String? {
+            val kurdishEvents = KurdishEventsProvider.getEventsForDay(kMonth, kDay)
+            return when (prefs.widgetEventType) {
+                WidgetEventType.ALL -> {
+                    val ev = kurdishEvents.firstOrNull { it.isHoliday } ?: kurdishEvents.firstOrNull()
+                    if (ev != null) {
+                        AppLocalization.toLatinDigits(if (lang.isRtl) ev.titleSorani else ev.titleKurmanji)
+                    } else {
+                        DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gMonth, gDay)
+                            .firstOrNull()
+                            ?.let { AppLocalization.toLatinDigits(if (lang.isRtl) it.textSorani else it.textKurmanji) }
+                    }
+                }
+                WidgetEventType.HOLIDAYS -> {
+                    kurdishEvents.firstOrNull { it.isHoliday }?.let {
+                        AppLocalization.toLatinDigits(if (lang.isRtl) it.titleSorani else it.titleKurmanji)
+                    }
+                }
+                WidgetEventType.KURDISH -> {
+                    kurdishEvents.firstOrNull()?.let {
+                        AppLocalization.toLatinDigits(if (lang.isRtl) it.titleSorani else it.titleKurmanji)
+                    }
+                }
+                WidgetEventType.HISTORICAL -> {
+                    DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gMonth, gDay)
+                        .firstOrNull()
+                        ?.let { AppLocalization.toLatinDigits(if (lang.isRtl) it.textSorani else it.textKurmanji) }
+                }
+            }
         }
 
         private fun createWidgetBackgroundBitmap(width: Int, height: Int, transparencyPercent: Int): Bitmap {

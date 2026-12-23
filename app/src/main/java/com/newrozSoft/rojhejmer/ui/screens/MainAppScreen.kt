@@ -1,6 +1,14 @@
 package com.newrozSoft.rojhejmer.ui.screens
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,6 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,6 +67,9 @@ import com.newrozSoft.rojhejmer.ui.theme.NightBackgroundGradient
 import com.newrozSoft.rojhejmer.ui.theme.SalnameOnGradient
 import com.newrozSoft.rojhejmer.ui.theme.SalnameTheme
 import com.newrozSoft.rojhejmer.ui.theme.dayBackgroundGradient
+import com.newrozSoft.rojhejmer.widget.PrayerTimesWidgetProvider
+import com.newrozSoft.rojhejmer.widget.SalnameWidgetProvider
+import com.newrozSoft.rojhejmer.widget.TransparentSalnameWidgetProvider
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
@@ -79,12 +91,16 @@ fun MainAppScreen(
     val uiState by viewModel.uiState.collectAsState()
     val lang = uiState.currentLanguage
     val layoutDir = if (lang.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val context = LocalContext.current
 
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showWidgetSettingsDialog by remember { mutableStateOf(false) }
     var showNotificationSettingsDialog by remember { mutableStateOf(false) }
     var showPrayerSettingsDialog by remember { mutableStateOf(false) }
+    var showPrayerCityDialog by remember { mutableStateOf(false) }
+    var pendingPrayerAction by remember { mutableStateOf<PrayerPendingAction?>(null) }
+    var prayerLocationError by remember { mutableStateOf<String?>(null) }
     var showAboutDialog by remember { mutableStateOf(false) }
     var showCompassDialog by remember { mutableStateOf(false) }
     var headerMonth by remember { mutableIntStateOf(currentKurdishMonth()) }
@@ -95,7 +111,43 @@ fun MainAppScreen(
         val isGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         if (isGranted) {
-            viewModel.fetchGpsLocation()
+            prayerLocationError = null
+            viewModel.fetchGpsLocation { success ->
+                if (!success) {
+                    val error = locationErrorMessage(lang, permissionDenied = false)
+                    prayerLocationError = error
+                    if (!showPrayerCityDialog) {
+                        Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        } else {
+            val error = locationErrorMessage(lang, permissionDenied = true)
+            prayerLocationError = error
+            if (!showPrayerCityDialog) {
+                Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    LaunchedEffect(pendingPrayerAction, uiState.prayerCityName, uiState.isUpdatingLocation) {
+        val action = pendingPrayerAction
+        if (action != null && uiState.prayerCityName.isNotBlank() && !uiState.isUpdatingLocation) {
+            pendingPrayerAction = null
+            prayerLocationError = null
+            showPrayerCityDialog = false
+            when (action) {
+                PrayerPendingAction.ENABLE_AND_OPEN_SETTINGS -> {
+                    viewModel.updatePrayerSettings(
+                        enabled = true,
+                        autoGps = uiState.prayerAutoGps
+                    )
+                    showPrayerSettingsDialog = true
+                }
+                PrayerPendingAction.ADD_PRAYER_WIDGET -> {
+                    requestPinWidget(context, lang, WidgetKind.PRAYER_TIMES)
+                }
+            }
         }
     }
 
@@ -184,7 +236,13 @@ fun MainAppScreen(
                                 },
                                 onPrayerClick = {
                                     scope.launch { drawerState.close() }
-                                    showPrayerSettingsDialog = true
+                                    if (uiState.prayerCityName.isBlank()) {
+                                        pendingPrayerAction = PrayerPendingAction.ENABLE_AND_OPEN_SETTINGS
+                                        prayerLocationError = null
+                                        showPrayerCityDialog = true
+                                    } else {
+                                        showPrayerSettingsDialog = true
+                                    }
                                 },
                                 onConverterClick = {
                                     scope.launch { drawerState.close() }
@@ -193,6 +251,10 @@ fun MainAppScreen(
                                 onAboutClick = {
                                     scope.launch { drawerState.close() }
                                     showAboutDialog = true
+                                },
+                                onRateClick = {
+                                    scope.launch { drawerState.close() }
+                                    openPlayStoreRating(context)
                                 },
                                 onCompassClick = {
                                     scope.launch { drawerState.close() }
@@ -339,7 +401,16 @@ fun MainAppScreen(
                                         viewModel = viewModel,
                                         uiState = uiState,
                                         modifier = Modifier.padding(innerPadding),
-                                        onPrayerSettingsClick = { showPrayerSettingsDialog = true }
+                                        onPrayerSettingsClick = { showPrayerSettingsDialog = true },
+                                        onRequestPrayerLocation = {
+                                            prayerLocationError = null
+                                            locationPermissionLauncher.launch(
+                                                arrayOf(
+                                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                                )
+                                            )
+                                        }
                                     )
                                 }
                                 AppNavigationTab.CONVERTER -> {
@@ -382,11 +453,22 @@ fun MainAppScreen(
                                 currentLanguage = lang,
                                 showEvent = uiState.widgetShowEvent,
                                 showHistory = uiState.widgetShowHistory,
+                                eventType = uiState.widgetEventType,
                                 primaryCalendar = uiState.widgetPrimaryCalendar,
                                 transparency = uiState.widgetTransparency,
                                 textSize = uiState.widgetTextSize,
-                                onSave = { ev, hist, pri, trans, size ->
-                                    viewModel.updateWidgetSettings(ev, hist, pri, trans, size)
+                                onAddWidget = { kind ->
+                                    if (kind == WidgetKind.PRAYER_TIMES && uiState.prayerCityName.isBlank()) {
+                                        showWidgetSettingsDialog = false
+                                        pendingPrayerAction = PrayerPendingAction.ADD_PRAYER_WIDGET
+                                        prayerLocationError = null
+                                        showPrayerCityDialog = true
+                                    } else {
+                                        requestPinWidget(context, lang, kind)
+                                    }
+                                },
+                                onSave = { ev, hist, evType, pri, trans, size ->
+                                    viewModel.updateWidgetSettings(ev, hist, evType, pri, trans, size)
                                 },
                                 onDismiss = { showWidgetSettingsDialog = false }
                             )
@@ -415,13 +497,32 @@ fun MainAppScreen(
                                 isEnabled = uiState.prayerTimesEnabled,
                                 autoGps = uiState.prayerAutoGps,
                                 cityName = uiState.prayerCityName,
+                                isUpdatingLocation = uiState.isUpdatingLocation,
                                 onSave = { enabled, autoGps ->
-                                    viewModel.updatePrayerSettings(
-                                        enabled = enabled,
-                                        autoGps = autoGps
-                                    )
+                                    if (enabled && uiState.prayerCityName.isBlank()) {
+                                        showPrayerSettingsDialog = false
+                                        pendingPrayerAction = PrayerPendingAction.ENABLE_AND_OPEN_SETTINGS
+                                        prayerLocationError = null
+                                        showPrayerCityDialog = true
+                                    } else {
+                                        viewModel.updatePrayerSettings(
+                                            enabled = enabled,
+                                            autoGps = autoGps
+                                        )
+                                    }
+                                },
+                                onEnableWithoutCity = {
+                                    showPrayerSettingsDialog = false
+                                    pendingPrayerAction = PrayerPendingAction.ENABLE_AND_OPEN_SETTINGS
+                                    prayerLocationError = null
+                                    showPrayerCityDialog = true
+                                },
+                                onCityClick = {
+                                    prayerLocationError = null
+                                    showPrayerCityDialog = true
                                 },
                                 onRefreshGpsClick = {
+                                    prayerLocationError = null
                                     locationPermissionLauncher.launch(
                                         arrayOf(
                                             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -430,6 +531,39 @@ fun MainAppScreen(
                                     )
                                 },
                                 onDismiss = { showPrayerSettingsDialog = false }
+                            )
+                        }
+
+                        if (showPrayerCityDialog) {
+                            PrayerCityDialog(
+                                currentLanguage = lang,
+                                currentCity = uiState.prayerCityName,
+                                isUpdatingLocation = uiState.isUpdatingLocation,
+                                locationError = prayerLocationError,
+                                onRequestLocation = {
+                                    prayerLocationError = null
+                                    locationPermissionLauncher.launch(
+                                        arrayOf(
+                                            Manifest.permission.ACCESS_FINE_LOCATION,
+                                            Manifest.permission.ACCESS_COARSE_LOCATION
+                                        )
+                                    )
+                                },
+                                onCitySelected = { city ->
+                                    viewModel.selectPrayerCity(
+                                        cityName = city.name,
+                                        latitude = city.latitude,
+                                        longitude = city.longitude,
+                                        autoGps = false
+                                    )
+                                    prayerLocationError = null
+                                    showPrayerCityDialog = false
+                                },
+                                onDismiss = {
+                                    prayerLocationError = null
+                                    pendingPrayerAction = null
+                                    showPrayerCityDialog = false
+                                }
                             )
                         }
 
@@ -449,6 +583,88 @@ fun MainAppScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+private enum class PrayerPendingAction {
+    ENABLE_AND_OPEN_SETTINGS,
+    ADD_PRAYER_WIDGET
+}
+
+private fun openPlayStoreRating(context: Context) {
+    val packageName = context.packageName
+    val marketIntent = Intent(
+        Intent.ACTION_VIEW,
+        Uri.parse("market://details?id=$packageName")
+    )
+    try {
+        context.startActivity(marketIntent)
+    } catch (_: ActivityNotFoundException) {
+        val webIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
+        )
+        try {
+            context.startActivity(webIntent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, "Google Play", Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
+private fun requestPinWidget(context: Context, lang: AppLanguage, kind: WidgetKind) {
+    val providerClass = when (kind) {
+        WidgetKind.CALENDAR -> SalnameWidgetProvider::class.java
+        WidgetKind.TRANSPARENT_CALENDAR -> TransparentSalnameWidgetProvider::class.java
+        WidgetKind.PRAYER_TIMES -> PrayerTimesWidgetProvider::class.java
+    }
+    val appWidgetManager = AppWidgetManager.getInstance(context)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        appWidgetManager.isRequestPinAppWidgetSupported
+    ) {
+        appWidgetManager.requestPinAppWidget(
+            ComponentName(context, providerClass),
+            null,
+            null
+        )
+    } else {
+        val message = when (lang) {
+            AppLanguage.KURMANJI ->
+                "Amûra te piştgirî nade zêdekirina wîcetê. Ji kerema xwe wîcetê ji rûpela sereke zêde bike."
+            AppLanguage.SORANI ->
+                "ئامێرەکەت پشتگیری زیادکردنی ویجت ناکات. تکایە ویجتەکە لە پەڕەی سەرەکی زیاد بکە."
+            AppLanguage.PERSIAN ->
+                "دستگاه شما از افزودن خودکار ویجت پشتیبانی نمی‌کند. لطفاً ویجت را از صفحه اصلی اضافه کنید."
+            AppLanguage.TURKISH ->
+                "Cihazınız widget eklemeyi desteklemiyor. Lütfen widget'ı ana ekrandan ekleyin."
+        }
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+    }
+}
+
+private fun locationErrorMessage(lang: AppLanguage, permissionDenied: Boolean): String {
+    return if (permissionDenied) {
+        when (lang) {
+            AppLanguage.KURMANJI ->
+                "Destûra cihê nayê dayîn. Ji kerema xwe destûrê bide an jî bajarî bi destan hilbijêre."
+            AppLanguage.SORANI ->
+                "مۆڵەتی شوێن نەدرا. تکایە مۆڵەت بدە یان بە دەستی شار هەڵبژێرە."
+            AppLanguage.PERSIAN ->
+                "دسترسی موقعیت مکانی داده نشد. لطفاً اجازه دهید یا شهر را دستی انتخاب کنید."
+            AppLanguage.TURKISH ->
+                "Konum izni verilmedi. Lütfen izin verin veya şehri elle seçin."
+        }
+    } else {
+        when (lang) {
+            AppLanguage.KURMANJI ->
+                "Cih nayê dîtin. Ji kerema xwe dîsa biceribîne an jî bajarî bi destan hilbijêre."
+            AppLanguage.SORANI ->
+                "شوێن نەدۆزرایەوە. تکایە دووبارە هەوڵ بدە یان بە دەستی شار هەڵبژێرە."
+            AppLanguage.PERSIAN ->
+                "موقعیت مکانی دریافت نشد. لطفاً دوباره تلاش کنید یا شهر را دستی انتخاب کنید."
+            AppLanguage.TURKISH ->
+                "Konum alınamadı. Lütfen tekrar deneyin veya şehri elle seçin."
         }
     }
 }

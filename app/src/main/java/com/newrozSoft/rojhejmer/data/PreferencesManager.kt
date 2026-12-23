@@ -18,6 +18,13 @@ enum class WidgetTextSize(val scale: Float) {
     LARGE(1.2f)
 }
 
+enum class WidgetEventType(val id: String) {
+    ALL("all"),
+    HOLIDAYS("holidays"),
+    KURDISH("kurdish"),
+    HISTORICAL("historical")
+}
+
 class PreferencesManager(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("salname_prefs", Context.MODE_PRIVATE)
@@ -32,6 +39,7 @@ class PreferencesManager(context: Context) {
         // Widget Settings
         private const val KEY_WIDGET_SHOW_EVENT = "key_widget_show_event"
         private const val KEY_WIDGET_SHOW_HISTORY = "key_widget_show_history"
+        private const val KEY_WIDGET_EVENT_TYPE = "key_widget_event_type"
         private const val KEY_WIDGET_PRIMARY_CALENDAR = "key_widget_primary_calendar"
         private const val KEY_WIDGET_TRANSPARENCY = "key_widget_transparency"
         private const val KEY_WIDGET_TEXT_SIZE = "key_widget_text_size"
@@ -106,6 +114,15 @@ class PreferencesManager(context: Context) {
         get() = prefs.getBoolean(KEY_WIDGET_SHOW_HISTORY, true)
         set(value) {
             prefs.edit().putBoolean(KEY_WIDGET_SHOW_HISTORY, value).apply()
+        }
+
+    var widgetEventType: WidgetEventType
+        get() {
+            val id = prefs.getString(KEY_WIDGET_EVENT_TYPE, WidgetEventType.ALL.id) ?: WidgetEventType.ALL.id
+            return WidgetEventType.entries.firstOrNull { it.id == id } ?: WidgetEventType.ALL
+        }
+        set(value) {
+            prefs.edit().putString(KEY_WIDGET_EVENT_TYPE, value.id).apply()
         }
 
     var widgetPrimaryCalendar: ActiveCalendarType
@@ -212,22 +229,25 @@ class PreferencesManager(context: Context) {
         }
 
     var prayerLatitude: Double
-        get() = Double.fromBits(prefs.getLong(KEY_PRAYER_LATITUDE, 36.19.toBits()))
+        get() = Double.fromBits(prefs.getLong(KEY_PRAYER_LATITUDE, 0.0.toBits()))
         set(value) {
             prefs.edit().putLong(KEY_PRAYER_LATITUDE, value.toBits()).apply()
         }
 
     var prayerLongitude: Double
-        get() = Double.fromBits(prefs.getLong(KEY_PRAYER_LONGITUDE, 44.01.toBits()))
+        get() = Double.fromBits(prefs.getLong(KEY_PRAYER_LONGITUDE, 0.0.toBits()))
         set(value) {
             prefs.edit().putLong(KEY_PRAYER_LONGITUDE, value.toBits()).apply()
         }
 
     var prayerCityName: String
-        get() = prefs.getString(KEY_PRAYER_CITY_NAME, "Hewlêr / Erbil") ?: "Hewlêr / Erbil"
+        get() = prefs.getString(KEY_PRAYER_CITY_NAME, "") ?: ""
         set(value) {
             prefs.edit().putString(KEY_PRAYER_CITY_NAME, value).apply()
         }
+
+    val hasPrayerCity: Boolean
+        get() = prayerCityName.isNotBlank()
 
     var prayerDhuhrOffset: Int
         get() = prefs.getInt("key_prayer_dhuhr_offset", 0)

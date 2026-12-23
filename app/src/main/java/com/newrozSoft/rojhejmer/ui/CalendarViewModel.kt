@@ -13,6 +13,7 @@ import com.newrozSoft.rojhejmer.data.PrayerLocationManager
 import com.newrozSoft.rojhejmer.data.PrayerTimes
 import com.newrozSoft.rojhejmer.data.PrayerTimesCalculator
 import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
+import com.newrozSoft.rojhejmer.data.WidgetEventType
 import com.newrozSoft.rojhejmer.data.WidgetTextSize
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.model.DigitType
@@ -54,6 +55,7 @@ data class CalendarUiState(
     // Widget settings
     val widgetShowEvent: Boolean = true,
     val widgetShowHistory: Boolean = true,
+    val widgetEventType: WidgetEventType = WidgetEventType.ALL,
     val widgetPrimaryCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
     val widgetTransparency: Int = 20,
     val widgetTextSize: WidgetTextSize = WidgetTextSize.MEDIUM,
@@ -74,9 +76,9 @@ data class CalendarUiState(
     // Prayer Times State
     val prayerTimesEnabled: Boolean = false,
     val prayerAutoGps: Boolean = true,
-    val prayerLatitude: Double = 36.19,
-    val prayerLongitude: Double = 44.01,
-    val prayerCityName: String = "Hewlêr / Erbil",
+    val prayerLatitude: Double = 0.0,
+    val prayerLongitude: Double = 0.0,
+    val prayerCityName: String = "",
     val prayerTimes: PrayerTimes? = null,
     val isUpdatingLocation: Boolean = false
 ) {
@@ -118,11 +120,16 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             ActiveCalendarType.GREGORIAN -> todayFullDate.gregorianDate.month
         }
 
-        val savedPrayerEnabled = prefsManager.isPrayerTimesEnabled
+        val savedPrayerPrefEnabled = prefsManager.isPrayerTimesEnabled
         val savedPrayerAutoGps = prefsManager.isPrayerAutoGps
         val savedPrayerLat = prefsManager.prayerLatitude
         val savedPrayerLng = prefsManager.prayerLongitude
         val savedPrayerCity = prefsManager.prayerCityName
+        val savedPrayerEnabled = savedPrayerPrefEnabled && savedPrayerCity.isNotBlank()
+        if (savedPrayerPrefEnabled && !savedPrayerEnabled) {
+            // Do not keep prayer times enabled without a selected city.
+            prefsManager.isPrayerTimesEnabled = false
+        }
 
         val initialPrayerTimes = if (savedPrayerEnabled) {
             calculateCurrentPrayerTimes(
@@ -144,6 +151,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             displayedMonth = initialDispMonth,
             widgetShowEvent = prefsManager.isWidgetShowEvent,
             widgetShowHistory = prefsManager.isWidgetShowHistory,
+            widgetEventType = prefsManager.widgetEventType,
             widgetPrimaryCalendar = prefsManager.widgetPrimaryCalendar,
             widgetTransparency = prefsManager.widgetTransparency,
             widgetTextSize = prefsManager.widgetTextSize,
@@ -226,12 +234,14 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     fun updateWidgetSettings(
         showEvent: Boolean,
         showHistory: Boolean,
+        eventType: WidgetEventType,
         primaryCalendar: ActiveCalendarType,
         transparency: Int,
         textSize: WidgetTextSize
     ) {
         prefsManager.isWidgetShowEvent = showEvent
         prefsManager.isWidgetShowHistory = showHistory
+        prefsManager.widgetEventType = eventType
         prefsManager.widgetPrimaryCalendar = primaryCalendar
         prefsManager.widgetTransparency = transparency
         prefsManager.widgetTextSize = textSize
@@ -239,12 +249,14 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         _uiState.value = _uiState.value.copy(
             widgetShowEvent = showEvent,
             widgetShowHistory = showHistory,
+            widgetEventType = eventType,
             widgetPrimaryCalendar = primaryCalendar,
             widgetTransparency = transparency,
             widgetTextSize = textSize
         )
 
         SalnameWidgetProvider.updateAllWidgets(getApplication())
+        PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
     }
 
     fun updateNotificationSettings(
@@ -483,7 +495,16 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     fun updatePrayerSettings(
         enabled: Boolean,
         autoGps: Boolean
-    ) {
+    ): Boolean {
+        if (enabled && !prefsManager.hasPrayerCity) {
+            prefsManager.isPrayerTimesEnabled = false
+            _uiState.value = _uiState.value.copy(
+                prayerTimesEnabled = false,
+                prayerTimes = null
+            )
+            return false
+        }
+
         prefsManager.isPrayerTimesEnabled = enabled
         prefsManager.isPrayerAutoGps = autoGps
 
@@ -500,34 +521,58 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         if (enabled && autoGps) {
             fetchGpsLocation()
         }
+        return true
     }
 
-    fun fetchGpsLocation() {
-        if (!locationManager.hasLocationPermission()) return
+    fun selectPrayerCity(
+        cityName: String,
+        latitude: Double,
+        longitude: Double,
+        autoGps: Boolean = false
+    ) {
+        if (cityName.isBlank()) return
+        prefsManager.prayerCityName = cityName
+        prefsManager.prayerLatitude = latitude
+        prefsManager.prayerLongitude = longitude
+        prefsManager.isPrayerAutoGps = autoGps
+
+        val state = _uiState.value
+        val newPrayerTimes = if (state.prayerTimesEnabled) {
+            calculateCurrentPrayerTimes(lat = latitude, lng = longitude)
+        } else null
+
+        _uiState.value = state.copy(
+            prayerLatitude = latitude,
+            prayerLongitude = longitude,
+            prayerCityName = cityName,
+            prayerAutoGps = autoGps,
+            prayerTimes = newPrayerTimes,
+            isUpdatingLocation = false
+        )
+        PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+    }
+
+    fun fetchGpsLocation(onResult: ((Boolean) -> Unit)? = null) {
+        if (!locationManager.hasLocationPermission()) {
+            onResult?.invoke(false)
+            return
+        }
         _uiState.value = _uiState.value.copy(isUpdatingLocation = true)
         locationManager.fetchCurrentLocation { result ->
             if (result != null) {
-                val cityName = result.cityName
-
-                prefsManager.prayerLatitude = result.latitude
-                prefsManager.prayerLongitude = result.longitude
-                prefsManager.prayerCityName = cityName
-
-                val newPrayerTimes = calculateCurrentPrayerTimes(
-                    lat = result.latitude,
-                    lng = result.longitude
+                val cityName = result.cityName.ifBlank {
+                    String.format(Locale.US, "%.2f, %.2f", result.latitude, result.longitude)
+                }
+                selectPrayerCity(
+                    cityName = cityName,
+                    latitude = result.latitude,
+                    longitude = result.longitude,
+                    autoGps = true
                 )
-
-                _uiState.value = _uiState.value.copy(
-                    prayerLatitude = result.latitude,
-                    prayerLongitude = result.longitude,
-                    prayerCityName = cityName,
-                    prayerTimes = newPrayerTimes,
-                    isUpdatingLocation = false
-                )
-                PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+                onResult?.invoke(true)
             } else {
                 _uiState.value = _uiState.value.copy(isUpdatingLocation = false)
+                onResult?.invoke(false)
             }
         }
     }

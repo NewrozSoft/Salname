@@ -111,6 +111,39 @@ class PrayerTimesDatabaseHelper(private val context: Context) : SQLiteOpenHelper
     }
 
     /**
+     * Searches cities by name from the offline database.
+     */
+    fun searchCities(query: String, limit: Int = 30): List<PrayerCity> {
+        val result = ArrayList<PrayerCity>()
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return result
+        try {
+            val db = readableDatabase
+            val cursor = db.rawQuery(
+                "SELECT name, country, lat, lon, source_id FROM cities " +
+                    "WHERE name LIKE ? ORDER BY CASE WHEN name LIKE ? THEN 0 ELSE 1 END, name ASC LIMIT ?",
+                arrayOf("%$trimmed%", "$trimmed%", limit.toString())
+            )
+            while (cursor.moveToNext()) {
+                result.add(
+                    PrayerCity(
+                        name = cursor.getString(0) ?: "",
+                        country = cursor.getString(1) ?: "",
+                        latitude = cursor.getDouble(2),
+                        longitude = cursor.getDouble(3),
+                        sourceId = cursor.getInt(4)
+                    )
+                )
+            }
+            cursor.close()
+            db.close()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error searching cities", e)
+        }
+        return result
+    }
+
+    /**
      * Gets the nearest city name from the SQLite DB based on latitude and longitude coordinates.
      */
     fun getNearestCityName(lat: Double, lng: Double): String? {
@@ -118,11 +151,17 @@ class PrayerTimesDatabaseHelper(private val context: Context) : SQLiteOpenHelper
         try {
             val db = readableDatabase
             val cursor = db.rawQuery(
-                "SELECT name FROM cities ORDER BY ((lat - ?) * (lat - ?) + (lon - ?) * (lon - ?)) ASC LIMIT 1",
+                "SELECT name, ((lat - ?) * (lat - ?) + (lon - ?) * (lon - ?)) AS dist " +
+                    "FROM cities ORDER BY dist ASC LIMIT 1",
                 arrayOf(lat.toString(), lat.toString(), lng.toString(), lng.toString())
             )
             if (cursor.moveToFirst()) {
-                cityName = cursor.getString(0)
+                val distSq = cursor.getDouble(1)
+                // Only accept cities within ~150 km so users far from the offline
+                // database region are not assigned a wrong city.
+                if (distSq <= 1.5 * 1.5) {
+                    cityName = cursor.getString(0)
+                }
             }
             cursor.close()
             db.close()
@@ -140,4 +179,12 @@ data class PrayerTimesFromDb(
     val asr: String,
     val maghrib: String,
     val isha: String
+)
+
+data class PrayerCity(
+    val name: String,
+    val country: String,
+    val latitude: Double,
+    val longitude: Double,
+    val sourceId: Int
 )
