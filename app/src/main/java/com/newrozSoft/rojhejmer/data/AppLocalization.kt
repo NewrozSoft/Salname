@@ -383,7 +383,7 @@ object AppLocalization {
         val typeLabel = if (showType) {
             when (lang) {
                 AppLanguage.KURMANJI -> "Hicrî"
-                AppLanguage.SORANI -> "قمری"
+                AppLanguage.SORANI -> "کۆچی"
                 AppLanguage.PERSIAN -> "قمری"
                 AppLanguage.TURKISH -> "Hicri"
             }

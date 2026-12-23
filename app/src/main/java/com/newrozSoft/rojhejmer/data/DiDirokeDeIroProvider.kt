@@ -12,9 +12,13 @@ object DiDirokeDeIroProvider {
         getMonth10Events() + getMonth11Events() + getMonth12Events()
     }
 
+    private val eventsByDateMap: Map<Pair<Int, Int>, List<HistoricalEvent>> by lazy {
+        allHistoricalEvents.groupBy { Pair(it.month, it.day) }
+    }
+
     fun getHistoricalEventsForGregorianDate(gregorianMonth: Int, gregorianDay: Int): List<HistoricalEvent> {
-        val list = allHistoricalEvents.filter { it.month == gregorianMonth && it.day == gregorianDay }
-        if (list.isNotEmpty()) return list
+        val list = eventsByDateMap[Pair(gregorianMonth, gregorianDay)]
+        if (!list.isNullOrEmpty()) return list
         return listOf(
             HistoricalEvent(
                 id = "fallback_${gregorianMonth}_${gregorianDay}",

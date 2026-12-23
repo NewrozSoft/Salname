@@ -599,6 +599,15 @@ fun SwipeableMonthGrid(
     }
 }
 
+private data class MonthGridCellData(
+    val dayNumber: Int,
+    val fullDate: FullCalendarDate,
+    val isToday: Boolean,
+    val isSelected: Boolean,
+    val hasEvents: Boolean,
+    val hasNotes: Boolean
+)
+
 @Composable
 fun MonthGrid(
     activeCalendar: ActiveCalendarType,
@@ -611,57 +620,72 @@ fun MonthGrid(
     onDayClick: (FullCalendarDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val firstDayOfMonthFullDate = when (activeCalendar) {
-        ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(displayedYear, displayedMonth, 1)
-        ActiveCalendarType.PERSIAN -> KurdishCalendarHelper.getFullCalendarDateFromPersian(displayedYear, displayedMonth, 1)
-        ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getFullCalendarDateFromGregorian(displayedYear, displayedMonth, 1)
-    }
+    val (rows, cellsData) = remember(
+        activeCalendar, displayedYear, displayedMonth,
+        todayDate.jdn, selectedDate.jdn, userNotes
+    ) {
+        val firstDayOfMonthFullDate = when (activeCalendar) {
+            ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(displayedYear, displayedMonth, 1)
+            ActiveCalendarType.PERSIAN -> KurdishCalendarHelper.getFullCalendarDateFromPersian(displayedYear, displayedMonth, 1)
+            ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getFullCalendarDateFromGregorian(displayedYear, displayedMonth, 1)
+        }
 
-    val startDayOfWeek = firstDayOfMonthFullDate.dayOfWeek
-    val totalDaysInMonth = when (activeCalendar) {
-        ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getKurdishMonthDays(displayedYear, displayedMonth)
-        ActiveCalendarType.PERSIAN -> KurdishCalendarHelper.getJalaliMonthDays(displayedYear, displayedMonth)
-        ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getGregorianMonthDays(displayedYear, displayedMonth)
-    }
+        val startDayOfWeek = firstDayOfMonthFullDate.dayOfWeek
+        val totalDaysInMonth = when (activeCalendar) {
+            ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getKurdishMonthDays(displayedYear, displayedMonth)
+            ActiveCalendarType.PERSIAN -> KurdishCalendarHelper.getJalaliMonthDays(displayedYear, displayedMonth)
+            ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getGregorianMonthDays(displayedYear, displayedMonth)
+        }
 
-    val totalCells = startDayOfWeek + totalDaysInMonth
-    val rows = (totalCells + 6) / 7
+        val totalCells = startDayOfWeek + totalDaysInMonth
+        val numRows = (totalCells + 6) / 7
+        val list = ArrayList<MonthGridCellData?>(numRows * 7)
+
+        for (cellIndex in 0 until (numRows * 7)) {
+            val dayNum = cellIndex - startDayOfWeek + 1
+            if (dayNum in 1..totalDaysInMonth) {
+                val fullDate = when (activeCalendar) {
+                    ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(displayedYear, displayedMonth, dayNum)
+                    ActiveCalendarType.PERSIAN -> KurdishCalendarHelper.getFullCalendarDateFromPersian(displayedYear, displayedMonth, dayNum)
+                    ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getFullCalendarDateFromGregorian(displayedYear, displayedMonth, dayNum)
+                }
+
+                val isToday = (fullDate.jdn == todayDate.jdn)
+                val isSelected = (fullDate.jdn == selectedDate.jdn)
+                val hasEvents = KurdishEventsProvider.getEventsForDay(fullDate.kurdishDate.month, fullDate.kurdishDate.day).isNotEmpty()
+                val hasNotes = userNotes.any {
+                    it.kurdishYear == fullDate.kurdishDate.year &&
+                            it.kurdishMonth == fullDate.kurdishDate.month &&
+                            it.kurdishDay == fullDate.kurdishDate.day
+                }
+                list.add(MonthGridCellData(dayNum, fullDate, isToday, isSelected, hasEvents, hasNotes))
+            } else {
+                list.add(null)
+            }
+        }
+        numRows to list
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         for (r in 0 until rows) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 for (c in 0 until 7) {
                     val cellIndex = r * 7 + c
-                    val dayNum = cellIndex - startDayOfWeek + 1
+                    val cellData = cellsData.getOrNull(cellIndex)
 
-                    if (dayNum in 1..totalDaysInMonth) {
-                        val fullDate = when (activeCalendar) {
-                            ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(displayedYear, displayedMonth, dayNum)
-                            ActiveCalendarType.PERSIAN -> KurdishCalendarHelper.getFullCalendarDateFromPersian(displayedYear, displayedMonth, dayNum)
-                            ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getFullCalendarDateFromGregorian(displayedYear, displayedMonth, dayNum)
-                        }
-
-                        val isToday = (fullDate.jdn == todayDate.jdn)
-                        val isSelected = (fullDate.jdn == selectedDate.jdn)
-                        val hasEvents = KurdishEventsProvider.getEventsForDay(fullDate.kurdishDate.month, fullDate.kurdishDate.day).isNotEmpty()
-                        val hasNotes = userNotes.any {
-                            it.kurdishYear == fullDate.kurdishDate.year &&
-                                    it.kurdishMonth == fullDate.kurdishDate.month &&
-                                    it.kurdishDay == fullDate.kurdishDate.day
-                        }
-
+                    if (cellData != null) {
                         DayCell(
-                            dayNumber = dayNum,
-                            isToday = isToday,
-                            isSelected = isSelected,
-                            hasEvents = hasEvents,
-                            hasNotes = hasNotes,
+                            dayNumber = cellData.dayNumber,
+                            isToday = cellData.isToday,
+                            isSelected = cellData.isSelected,
+                            hasEvents = cellData.hasEvents,
+                            hasNotes = cellData.hasNotes,
                             uiState = uiState,
                             modifier = Modifier
                                 .weight(1f)
                                 .aspectRatio(1.1f)
                                 .padding(2.dp),
-                            onClick = { onDayClick(fullDate) }
+                            onClick = { onDayClick(cellData.fullDate) }
                         )
                     } else {
                         Spacer(

@@ -106,7 +106,7 @@ class PrayerTimesDatabaseHelper(private val context: Context) : SQLiteOpenHelper
             cursor.close()
         }
         
-        db.close()
+        // Do not call db.close() here; SQLiteOpenHelper manages open connections efficiently
         return result
     }
 
@@ -136,7 +136,6 @@ class PrayerTimesDatabaseHelper(private val context: Context) : SQLiteOpenHelper
                 )
             }
             cursor.close()
-            db.close()
         } catch (e: Exception) {
             Log.e(TAG, "Error searching cities", e)
         }
@@ -164,7 +163,6 @@ class PrayerTimesDatabaseHelper(private val context: Context) : SQLiteOpenHelper
                 }
             }
             cursor.close()
-            db.close()
         } catch (e: Exception) {
             Log.e(TAG, "Error resolving nearest city from DB", e)
         }

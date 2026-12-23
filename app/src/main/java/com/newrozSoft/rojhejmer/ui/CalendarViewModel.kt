@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.newrozSoft.rojhejmer.calendar.KurdishCalendarHelper
 import com.newrozSoft.rojhejmer.data.AppLanguage
+import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.data.DiDirokeDeIroProvider
 import com.newrozSoft.rojhejmer.data.KurdishEventsProvider
 import com.newrozSoft.rojhejmer.data.PreferencesManager
@@ -412,9 +413,19 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun performConversion() {
-        val y = _uiState.value.converterInputYear.toIntOrNull() ?: return
-        val m = _uiState.value.converterInputMonth.toIntOrNull()?.coerceIn(1, 12) ?: 1
-        val d = _uiState.value.converterInputDay.toIntOrNull()?.coerceIn(1, 31) ?: 1
+        val rawY = AppLocalization.toLatinDigits(_uiState.value.converterInputYear)
+        val rawM = AppLocalization.toLatinDigits(_uiState.value.converterInputMonth)
+        val rawD = AppLocalization.toLatinDigits(_uiState.value.converterInputDay)
+
+        val y = rawY.toIntOrNull() ?: return
+        val m = rawM.toIntOrNull()?.coerceIn(1, 12) ?: 1
+
+        val maxDays = when (_uiState.value.converterInputCalendar) {
+            ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getKurdishMonthDays(y, m)
+            ActiveCalendarType.PERSIAN -> KurdishCalendarHelper.getJalaliMonthDays(y, m)
+            ActiveCalendarType.GREGORIAN -> KurdishCalendarHelper.getGregorianMonthDays(y, m)
+        }
+        val d = rawD.toIntOrNull()?.coerceIn(1, maxDays) ?: 1
 
         val result = when (_uiState.value.converterInputCalendar) {
             ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(y, m, d)
@@ -463,33 +474,57 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         lat: Double, lng: Double
     ): PrayerTimes {
         val dateString = String.format(Locale.US, "%02d-%02d", month, day) // format MM-DD for muslim db
-        
         val dbTimes = prayerDbHelper.getPrayerTimesForLocation(lat, lng, dateString)
+
+        val fajrOffset = prefsManager.prayerFajrOffset
+        val dhuhrOffset = prefsManager.prayerDhuhrOffset
+        val asrOffset = prefsManager.prayerAsrOffset
+        val maghribOffset = prefsManager.prayerMaghribOffset
+        val ishaOffset = prefsManager.prayerIshaOffset
+
         if (dbTimes != null) {
             return PrayerTimes(
-                fajr = dbTimes.fajr,
+                fajr = formatDbTimeWithOffset(dbTimes.fajr, fajrOffset),
                 sunrise = dbTimes.sunrise,
-                dhuhr = dbTimes.dhuhr,
-                asr = dbTimes.asr,
-                maghrib = dbTimes.maghrib,
-                isha = dbTimes.isha,
-                fajrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.fajr, 0),
+                dhuhr = formatDbTimeWithOffset(dbTimes.dhuhr, dhuhrOffset),
+                asr = formatDbTimeWithOffset(dbTimes.asr, asrOffset),
+                maghrib = formatDbTimeWithOffset(dbTimes.maghrib, maghribOffset),
+                isha = formatDbTimeWithOffset(dbTimes.isha, ishaOffset),
+                fajrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.fajr, fajrOffset),
                 sunriseDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.sunrise, 0),
-                dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.dhuhr, 0),
-                asrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.asr, 0),
-                maghribDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.maghrib, 0),
-                ishaDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.isha, 0)
+                dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.dhuhr, dhuhrOffset),
+                asrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.asr, asrOffset),
+                maghribDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.maghrib, maghribOffset),
+                ishaDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.isha, ishaOffset)
             )
         }
 
-        // Fallback to offline calculation (using defaults)
+        // Fallback to offline calculation (using saved methods and offsets)
         return PrayerTimesCalculator.calculatePrayerTimes(
             year = year,
             month = month,
             day = day,
             latitude = lat,
-            longitude = lng
+            longitude = lng,
+            method = prefsManager.prayerCalculationMethod,
+            asrMethod = prefsManager.prayerAsrMethod,
+            fajrOffsetMinutes = fajrOffset,
+            dhuhrOffsetMinutes = dhuhrOffset,
+            asrOffsetMinutes = asrOffset,
+            maghribOffsetMinutes = maghribOffset,
+            ishaOffsetMinutes = ishaOffset
         )
+    }
+
+    private fun formatDbTimeWithOffset(timeStr: String, offsetMinutes: Int): String {
+        if (offsetMinutes == 0) return timeStr
+        val parts = timeStr.split(":")
+        var h = if (parts.isNotEmpty()) parts[0].toIntOrNull() ?: 0 else 0
+        var m = if (parts.size > 1) parts[1].toIntOrNull() ?: 0 else 0
+        val totalMinutes = (h * 60 + m + offsetMinutes + 1440) % 1440
+        h = totalMinutes / 60
+        m = totalMinutes % 60
+        return String.format(Locale.US, "%02d:%02d", h, m)
     }
 
     fun updatePrayerSettings(

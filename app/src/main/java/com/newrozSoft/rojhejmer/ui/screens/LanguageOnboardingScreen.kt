@@ -21,8 +21,8 @@ import com.newrozSoft.rojhejmer.data.AppLanguage
 fun LanguageOnboardingScreen(
     onLanguageSelected: (AppLanguage) -> Unit
 ) {
-    val welcomeTitle = "Bi xêr hatî Salnameya Kurdî"
-    val welcomeSubtitle = "Ji bo berdewamkirinê zimanê xwe hilbijêrin"
+    val welcomeTitle = "Salnameya Kurdî • ساڵنامەی کوردی"
+    val welcomeSubtitle = "Zimanê xwe hilbijêrin • زمانەکەت هەڵبژێرە\nزبان خود را انتخاب کنید • Dilinizi seçin"
 
     val languages = remember {
         listOf(

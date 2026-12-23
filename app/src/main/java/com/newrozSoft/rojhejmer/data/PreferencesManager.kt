@@ -279,3 +279,5 @@ class PreferencesManager(context: Context) {
             prefs.edit().putInt("key_prayer_isha_offset", value).apply()
         }
 }
+
+

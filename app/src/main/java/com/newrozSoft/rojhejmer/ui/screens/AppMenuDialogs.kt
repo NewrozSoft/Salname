@@ -56,8 +56,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.AppLocalization
+import com.newrozSoft.rojhejmer.data.PrayerAsrMethod
+import com.newrozSoft.rojhejmer.data.PrayerCalculationMethod
 import com.newrozSoft.rojhejmer.data.PrayerCity
 import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
+import com.newrozSoft.rojhejmer.data.PrayerType
 import com.newrozSoft.rojhejmer.data.WidgetEventType
 import com.newrozSoft.rojhejmer.data.WidgetTextSize
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
@@ -862,7 +865,7 @@ fun NotificationSettingsDialog(
                         val gLabel = AppLocalization.getCalendarName(ActiveCalendarType.GREGORIAN, currentLanguage)
                         val hLabel = when (currentLanguage) {
                             AppLanguage.KURMANJI -> "Hicrî / Qemerî"
-                            AppLanguage.SORANI -> "قەمری / هجری"
+                            AppLanguage.SORANI -> "کۆچی / هجری"
                             AppLanguage.PERSIAN -> "قمری / هجری"
                             AppLanguage.TURKISH -> "Hicri"
                         }

@@ -6,12 +6,14 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -58,6 +60,7 @@ import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.ui.AppNavigationTab
 import com.newrozSoft.rojhejmer.ui.CalendarViewModel
 import com.newrozSoft.rojhejmer.ui.components.VectorCalendarIcon
+import com.newrozSoft.rojhejmer.ui.components.VectorCompassIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorConverterIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorEventsIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorMenuIcon
@@ -184,6 +187,12 @@ fun MainAppScreen(
                     val tabCalendarText = AppLocalization.getTabCalendar(lang)
                     val tabConverterText = AppLocalization.getTabConverter(lang)
                     val tabEventsText = AppLocalization.getTabEvents(lang)
+                    val tabCompassText = when (lang) {
+                        AppLanguage.KURMANJI -> "Kompas"
+                        AppLanguage.SORANI -> "قیبلەنما"
+                        AppLanguage.PERSIAN -> "قبله‌نما"
+                        AppLanguage.TURKISH -> "Pusula"
+                    }
                     val nightModeLabel = when (lang) {
                         AppLanguage.KURMANJI -> if (uiState.isDarkTheme) "Moda Rojê" else "Moda Şevê"
                         AppLanguage.SORANI -> if (uiState.isDarkTheme) "دۆخی ڕۆژ" else "دۆخی شەو"
@@ -244,10 +253,6 @@ fun MainAppScreen(
                                         showPrayerSettingsDialog = true
                                     }
                                 },
-                                onConverterClick = {
-                                    scope.launch { drawerState.close() }
-                                    viewModel.selectTab(AppNavigationTab.CONVERTER)
-                                },
                                 onAboutClick = {
                                     scope.launch { drawerState.close() }
                                     showAboutDialog = true
@@ -255,10 +260,6 @@ fun MainAppScreen(
                                 onRateClick = {
                                     scope.launch { drawerState.close() }
                                     openPlayStoreRating(context)
-                                },
-                                onCompassClick = {
-                                    scope.launch { drawerState.close() }
-                                    showCompassDialog = true
                                 }
                             )
                         }
@@ -372,6 +373,23 @@ fun MainAppScreen(
                                             Text(
                                                 tabConverterText,
                                                 fontWeight = if (isConverterSelected) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        },
+                                        colors = navColors
+                                    )
+                                    NavigationBarItem(
+                                        selected = showCompassDialog,
+                                        onClick = { showCompassDialog = true },
+                                        icon = {
+                                            VectorCompassIcon(
+                                                modifier = Modifier.size(22.dp),
+                                                tint = if (showCompassDialog) selectedIconTint else unselectedIconTint
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                tabCompassText,
+                                                fontWeight = if (showCompassDialog) FontWeight.Bold else FontWeight.Normal
                                             )
                                         },
                                         colors = navColors
@@ -577,6 +595,39 @@ fun MainAppScreen(
                         if (showCompassDialog) {
                             CompassDialog(
                                 currentLanguage = lang,
+                                latitude = uiState.prayerLatitude,
+                                longitude = uiState.prayerLongitude,
+                                cityName = uiState.prayerCityName,
+                                isUpdatingLocation = uiState.isUpdatingLocation,
+                                onFetchGpsLocation = {
+                                    if (ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.ACCESS_FINE_LOCATION
+                                        ) == PackageManager.PERMISSION_GRANTED ||
+                                        ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.ACCESS_COARSE_LOCATION
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                    ) {
+                                        prayerLocationError = null
+                                        viewModel.fetchGpsLocation { success ->
+                                            if (!success) {
+                                                val error = locationErrorMessage(lang, permissionDenied = false)
+                                                prayerLocationError = error
+                                                if (!showPrayerCityDialog) {
+                                                    Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        locationPermissionLauncher.launch(
+                                            arrayOf(
+                                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                                Manifest.permission.ACCESS_COARSE_LOCATION
+                                            )
+                                        )
+                                    }
+                                },
                                 onDismiss = { showCompassDialog = false }
                             )
                         }

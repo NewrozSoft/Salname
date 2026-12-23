@@ -35,8 +35,6 @@ import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.ui.components.MonthHeaderIllustration
 import com.newrozSoft.rojhejmer.ui.components.VectorCalendarIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorChevronIcon
-import com.newrozSoft.rojhejmer.ui.components.VectorCompassIcon
-import com.newrozSoft.rojhejmer.ui.components.VectorConverterIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorInfoIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorLanguageIcon
 import com.newrozSoft.rojhejmer.ui.components.VectorMoonIcon
@@ -60,10 +58,8 @@ fun AppDrawerContent(
     onWidgetClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onPrayerClick: () -> Unit,
-    onConverterClick: () -> Unit,
     onAboutClick: () -> Unit,
-    onRateClick: () -> Unit,
-    onCompassClick: () -> Unit
+    onRateClick: () -> Unit
 ) {
     val drawerBackground = MaterialTheme.colorScheme.surface
     val titleColor = MaterialTheme.colorScheme.onSurface
@@ -165,30 +161,6 @@ fun AppDrawerContent(
         }
     }
     val menuThemeSubtitle = seasonName
-    val menuConverterLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Guhervana dîrokê"
-        AppLanguage.SORANI -> "گۆڕینی بەروار"
-        AppLanguage.PERSIAN -> "مبدل تاریخ"
-        AppLanguage.TURKISH -> "Tarih Dönüştürücü"
-    }
-    val menuConverterSubtitle = when (lang) {
-        AppLanguage.KURMANJI -> "Zayînî · Şemsî · Hicrî"
-        AppLanguage.SORANI -> "زایینی · شەمسی · قەمری"
-        AppLanguage.PERSIAN -> "میلادی · شمسی · قمری"
-        AppLanguage.TURKISH -> "Miladi · Şemsi · Hicri"
-    }
-    val menuCompassLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Rûgehnas"
-        AppLanguage.SORANI -> "ڕووگەناس"
-        AppLanguage.PERSIAN -> "قبله‌نما"
-        AppLanguage.TURKISH -> "Pusula"
-    }
-    val menuCompassSubtitle = when (lang) {
-        AppLanguage.KURMANJI -> "Aliyê Bakur"
-        AppLanguage.SORANI -> "ئاراستەی باکوور"
-        AppLanguage.PERSIAN -> "جهت شمال"
-        AppLanguage.TURKISH -> "Kuzey Yönü"
-    }
     val menuAboutLabel = when (lang) {
         AppLanguage.KURMANJI -> "Derbare"
         AppLanguage.SORANI -> "دەربارە"
@@ -367,34 +339,6 @@ fun AppDrawerContent(
                 onClick = onThemeClick
             )
 
-            DrawerMenuItem(
-                title = menuConverterLabel,
-                subtitle = menuConverterSubtitle,
-                titleColor = titleColor,
-                subtitleColor = subtitleColor,
-                iconContainerColor = iconContainer,
-                iconBorderColor = iconBorder,
-                chevronColor = chevronColor,
-                pointChevronLeft = lang.isRtl,
-                dividerColor = dividerColor,
-                icon = { VectorConverterIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
-                onClick = onConverterClick
-            )
-
-            DrawerMenuItem(
-                title = menuCompassLabel,
-                subtitle = menuCompassSubtitle,
-                titleColor = titleColor,
-                subtitleColor = subtitleColor,
-                iconContainerColor = iconContainer,
-                iconBorderColor = iconBorder,
-                chevronColor = chevronColor,
-                pointChevronLeft = lang.isRtl,
-                dividerColor = dividerColor,
-                icon = { VectorCompassIcon(modifier = Modifier.size(19.dp), tint = iconTint) },
-                onClick = onCompassClick
-            )
-
             // Group 2: About
             DrawerGroupHeader(title = groupAbout, color = groupTitleColor, dividerColor = dividerColor)
 
@@ -470,6 +414,7 @@ private fun DrawerMenuItem(
     chevronColor: Color,
     pointChevronLeft: Boolean,
     dividerColor: Color,
+    enabled: Boolean = true,
     icon: @Composable () -> Unit,
     onClick: () -> Unit
 ) {
@@ -479,7 +424,13 @@ private fun DrawerMenuItem(
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .clickable(onClick = onClick)
+                .then(
+                    if (enabled) {
+                        Modifier.clickable(onClick = onClick)
+                    } else {
+                        Modifier
+                    }
+                )
                 .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
