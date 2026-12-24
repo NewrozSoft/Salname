@@ -43,15 +43,9 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import com.newrozSoft.rojhejmer.R
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
-import android.content.pm.ActivityInfo
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,12 +57,6 @@ import com.newrozSoft.rojhejmer.ui.components.KurdishSunLogo
 import com.newrozSoft.rojhejmer.ui.theme.KurdishSunGold
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
-
-fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-}
 
 /**
  * Animated Splash / Welcome Screen for Salname app.
@@ -88,19 +76,10 @@ fun SplashScreen(
     // Slogan to be typed out character by character
     val sloganText = "Dem, Dîrok û Çanda me"
 
-    val context = LocalContext.current
-    DisposableEffect(Unit) {
-        val activity = context.findActivity()
-        val originalOrientation = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        onDispose {
-            activity?.requestedOrientation = originalOrientation
-        }
-    }
-
     // Animation States
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
+    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
     val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
     
     // Start sun from the bottom of the screen
@@ -207,7 +186,7 @@ fun SplashScreen(
             },
         contentAlignment = Alignment.Center
     ) {
-        // Main Splash Content Column (Sun + Slogan) (Placed BEHIND mountain illustration)
+        // Main Splash Content Column (Sun + Slogan)
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -282,16 +261,19 @@ fun SplashScreen(
             }
         }
 
-        // Beautiful Mountain Illustration Image (Placed HERE to be BEHIND the sun/text, but IN FRONT of background/glow)
-        Image(
-            painter = painterResource(id = R.drawable.splash_mountain),
-            contentDescription = "Mountain scenery",
-            modifier = Modifier
-                .fillMaxSize() 
-                .align(Alignment.BottomCenter),
-            contentScale = ContentScale.FillWidth, 
-            alignment = Alignment.BottomCenter
-        )
+        // Portrait: mountain illustration in front so the sun and golden glow rise from behind it
+        // Landscape: no mountain illustration
+        if (!isLandscape) {
+            Image(
+                painter = painterResource(id = R.drawable.splash_mountain),
+                contentDescription = "Mountain scenery",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .align(Alignment.BottomCenter),
+                contentScale = ContentScale.FillWidth,
+                alignment = Alignment.BottomCenter
+            )
+        }
     }
 }
 
