@@ -8,10 +8,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -68,6 +70,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -122,149 +125,102 @@ fun CalendarScreen(
     var showHistoricalEventsPage by remember { mutableStateOf(false) }
     val historicalEvents = viewModel.getHistoricalEventsForSelectedDate()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 6.dp)
-    ) {
-        // Selected Day Multi-Calendar Details Card (date & events) at the top — LIGHT SECTION
-        SalnameLightSection(
-            themeMode = uiState.themeMode
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
+
+    if (isLandscape) {
+        val layoutDir = LocalLayoutDirection.current
+        Row(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SelectedDayDetailsCard(
-                selectedDate = uiState.selectedDate,
+            if (layoutDir == LayoutDirection.Ltr) {
+                CalendarSidePanel(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                ) {
+                    CalendarOtherCardsContent(
+                        viewModel = viewModel,
+                        uiState = uiState,
+                        historicalEvents = historicalEvents,
+                        onAddNoteClick = { showAddNoteDialog = true },
+                        onGoToDateClick = { showGoToDateDialog = true },
+                        onPrayerSettingsClick = onPrayerSettingsClick,
+                        onRequestPrayerLocation = onRequestPrayerLocation
+                    )
+                }
+                CalendarSidePanel(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                ) {
+                    CalendarMonthCardContent(
+                        viewModel = viewModel,
+                        uiState = uiState
+                    )
+                }
+            } else {
+                CalendarSidePanel(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                ) {
+                    CalendarMonthCardContent(
+                        viewModel = viewModel,
+                        uiState = uiState
+                    )
+                }
+                CalendarSidePanel(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                ) {
+                    CalendarOtherCardsContent(
+                        viewModel = viewModel,
+                        uiState = uiState,
+                        historicalEvents = historicalEvents,
+                        onAddNoteClick = { showAddNoteDialog = true },
+                        onGoToDateClick = { showGoToDateDialog = true },
+                        onPrayerSettingsClick = onPrayerSettingsClick,
+                        onRequestPrayerLocation = onRequestPrayerLocation
+                    )
+                }
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 6.dp)
+        ) {
+            CalendarOtherCardsContent(
+                viewModel = viewModel,
                 uiState = uiState,
-                events = viewModel.getEventsForSelectedDate(),
-                notes = viewModel.getNotesForSelectedDate(),
+                historicalEvents = historicalEvents,
                 onAddNoteClick = { showAddNoteDialog = true },
                 onGoToDateClick = { showGoToDateDialog = true },
-                onDeleteNote = { noteId -> viewModel.deleteUserNote(noteId) },
-                modifier = Modifier.fillMaxWidth()
+                onPrayerSettingsClick = onPrayerSettingsClick,
+                onRequestPrayerLocation = onRequestPrayerLocation
             )
-        }
 
-        // "Di dîrokê de îro" card placed outside and below the golden card — LIGHT SECTION
-        if (uiState.showDiDirokeDeIro && historicalEvents.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(12.dp))
+
+            KurdishKilimBorder(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                height = 8.dp
+            )
+
             Spacer(modifier = Modifier.height(10.dp))
-            SalnameLightSection(
-                themeMode = uiState.themeMode
-            ) {
-                HistoricalEventsCard(
-                    uiState = uiState,
-                    historicalEvents = historicalEvents,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
 
-        // Sunnite Prayer Times Card - placed below "Di dîrokê de îro" card for selected date
-        if (uiState.prayerTimesEnabled && uiState.prayerCityName.isNotBlank()) {
-            Spacer(modifier = Modifier.height(10.dp))
-            val isTodaySelected = (uiState.selectedDate.kurdishDate == uiState.todayDate.kurdishDate)
-            val selectedDateFormatted = AppLocalization.formatKurdishDate(
-                day = uiState.selectedDate.kurdishDate.day,
-                month = uiState.selectedDate.kurdishDate.month,
-                year = uiState.selectedDate.kurdishDate.year,
-                digits = uiState.digitType,
-                lang = uiState.currentLanguage,
-                showType = false
+            CalendarMonthCardContent(
+                viewModel = viewModel,
+                uiState = uiState
             )
-            PrayerTimesCard(
-                lang = uiState.currentLanguage,
-                prayerTimes = uiState.prayerTimes,
-                cityName = uiState.prayerCityName,
-                isUpdatingLocation = uiState.isUpdatingLocation,
-                isToday = isTodaySelected,
-                selectedDateText = selectedDateFormatted,
-                onRefreshLocationClick = onRequestPrayerLocation,
-                onSettingsClick = onPrayerSettingsClick,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        KurdishKilimBorder(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-            height = 8.dp
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Calendar pager section (mode switcher, month header, weekdays & days grid) — DARK SECTION
-        SalnameDarkSection(
-            themeMode = uiState.themeMode
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Active Calendar Mode Switcher (Kurdish | Persian / Solar | Gregorian)
-                    Box(modifier = Modifier.weight(1f)) {
-                        CalendarModeSelector(
-                            activeCalendar = uiState.activeCalendar,
-                            lang = uiState.currentLanguage,
-                            onCalendarSelected = { calendarType ->
-                                viewModel.setActiveCalendar(calendarType)
-                            }
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    // Go to today button at the corner of the calendar pager
-                    FilledIconButton(
-                        onClick = { viewModel.goToToday() },
-                        modifier = Modifier
-                            .size(34.dp)
-                            .semantics {
-                                contentDescription = AppLocalization.getTodayLabel(uiState.currentLanguage)
-                            },
-                        shape = CircleShape,
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        VectorRefreshIcon(
-                            modifier = Modifier.size(19.dp),
-                            tint = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Luxury Animated Month & Year Header
-                MonthHeader(
-                    year = uiState.displayedYear,
-                    month = uiState.displayedMonth,
-                    uiState = uiState,
-                    onPreviousMonth = { viewModel.previousMonth() },
-                    onNextMonth = { viewModel.nextMonth() },
-                    onPreviousYear = { viewModel.previousYear() },
-                    onNextYear = { viewModel.nextYear() }
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Weekday Names Row
-                WeekdayHeader(uiState = uiState)
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                // Swipeable & Animated Month Days Grid
-                SwipeableMonthGrid(
-                    uiState = uiState,
-                    onMonthSelected = { year, month -> viewModel.setDisplayedMonth(year, month) },
-                    onDayClick = { fullDate -> viewModel.selectDate(fullDate) }
-                )
-            }
         }
     }
 
@@ -312,6 +268,163 @@ fun CalendarScreen(
                     onDismiss = { showHistoricalEventsPage = false }
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun CalendarSidePanel(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        content = content
+    )
+}
+
+@Composable
+private fun CalendarOtherCardsContent(
+    viewModel: CalendarViewModel,
+    uiState: CalendarUiState,
+    historicalEvents: List<HistoricalEvent>,
+    onAddNoteClick: () -> Unit,
+    onGoToDateClick: () -> Unit,
+    onPrayerSettingsClick: () -> Unit,
+    onRequestPrayerLocation: () -> Unit
+) {
+    // Selected Day Multi-Calendar Details Card (date & events) at the top — LIGHT SECTION
+    SalnameLightSection(
+        themeMode = uiState.themeMode
+    ) {
+        SelectedDayDetailsCard(
+            selectedDate = uiState.selectedDate,
+            uiState = uiState,
+            events = viewModel.getEventsForSelectedDate(),
+            notes = viewModel.getNotesForSelectedDate(),
+            onAddNoteClick = onAddNoteClick,
+            onGoToDateClick = onGoToDateClick,
+            onDeleteNote = { noteId -> viewModel.deleteUserNote(noteId) },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+
+    // "Di dîrokê de îro" card placed outside and below the golden card — LIGHT SECTION
+    if (uiState.showDiDirokeDeIro && historicalEvents.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(10.dp))
+        SalnameLightSection(
+            themeMode = uiState.themeMode
+        ) {
+            HistoricalEventsCard(
+                uiState = uiState,
+                historicalEvents = historicalEvents,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+
+    // Sunnite Prayer Times Card - placed below "Di dîrokê de îro" card for selected date
+    if (uiState.prayerTimesEnabled && uiState.prayerCityName.isNotBlank()) {
+        Spacer(modifier = Modifier.height(10.dp))
+        val isTodaySelected = (uiState.selectedDate.kurdishDate == uiState.todayDate.kurdishDate)
+        val selectedDateFormatted = AppLocalization.formatKurdishDate(
+            day = uiState.selectedDate.kurdishDate.day,
+            month = uiState.selectedDate.kurdishDate.month,
+            year = uiState.selectedDate.kurdishDate.year,
+            digits = uiState.digitType,
+            lang = uiState.currentLanguage,
+            showType = false
+        )
+        PrayerTimesCard(
+            lang = uiState.currentLanguage,
+            prayerTimes = uiState.prayerTimes,
+            cityName = uiState.prayerCityName,
+            isUpdatingLocation = uiState.isUpdatingLocation,
+            isToday = isTodaySelected,
+            selectedDateText = selectedDateFormatted,
+            onRefreshLocationClick = onRequestPrayerLocation,
+            onSettingsClick = onPrayerSettingsClick,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun CalendarMonthCardContent(
+    viewModel: CalendarViewModel,
+    uiState: CalendarUiState
+) {
+    // Calendar pager section (mode switcher, month header, weekdays & days grid) — DARK SECTION
+    SalnameDarkSection(
+        themeMode = uiState.themeMode
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Active Calendar Mode Switcher (Kurdish | Persian / Solar | Gregorian)
+                Box(modifier = Modifier.weight(1f)) {
+                    CalendarModeSelector(
+                        activeCalendar = uiState.activeCalendar,
+                        lang = uiState.currentLanguage,
+                        onCalendarSelected = { calendarType ->
+                            viewModel.setActiveCalendar(calendarType)
+                        }
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                // Go to today button at the corner of the calendar pager
+                FilledIconButton(
+                    onClick = { viewModel.goToToday() },
+                    modifier = Modifier
+                        .size(34.dp)
+                        .semantics {
+                            contentDescription = AppLocalization.getTodayLabel(uiState.currentLanguage)
+                        },
+                    shape = CircleShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    VectorRefreshIcon(
+                        modifier = Modifier.size(19.dp),
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Luxury Animated Month & Year Header
+            MonthHeader(
+                year = uiState.displayedYear,
+                month = uiState.displayedMonth,
+                uiState = uiState,
+                onPreviousMonth = { viewModel.previousMonth() },
+                onNextMonth = { viewModel.nextMonth() },
+                onPreviousYear = { viewModel.previousYear() },
+                onNextYear = { viewModel.nextYear() }
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Weekday Names Row
+            WeekdayHeader(uiState = uiState)
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Swipeable & Animated Month Days Grid
+            SwipeableMonthGrid(
+                uiState = uiState,
+                onMonthSelected = { year, month -> viewModel.setDisplayedMonth(year, month) },
+                onDayClick = { fullDate -> viewModel.selectDate(fullDate) }
+            )
         }
     }
 }
