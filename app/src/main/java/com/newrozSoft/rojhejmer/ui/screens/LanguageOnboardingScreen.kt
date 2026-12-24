@@ -16,14 +16,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newrozSoft.rojhejmer.data.AppLanguage
+import com.newrozSoft.rojhejmer.ui.components.VectorLanguageIcon
 
 @Composable
 fun LanguageOnboardingScreen(
     onLanguageSelected: (AppLanguage) -> Unit
 ) {
-    val welcomeTitle = "Salnameya Kurdî • ساڵنامەی کوردی"
-    val welcomeSubtitle = "Zimanê xwe hilbijêrin • زمانەکەت هەڵبژێرە\nزبان خود را انتخاب کنید • Dilinizi seçin"
-
     val languages = remember {
         listOf(
             AppLanguage.KURMANJI,
@@ -53,21 +51,10 @@ fun LanguageOnboardingScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = welcomeTitle,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = welcomeSubtitle,
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+            // Language Icon in the middle
+            VectorLanguageIcon(
+                modifier = Modifier.size(72.dp),
+                tint = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(32.dp))
