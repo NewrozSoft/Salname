@@ -95,7 +95,7 @@ fun AppDrawerContent(
         AppLanguage.TURKISH -> "Dil"
     }
     val menuCalendarSettingsLabel = when (lang) {
-        AppLanguage.KURMANJI -> "Salnamey"
+        AppLanguage.KURMANJI -> "Salname"
         AppLanguage.SORANI -> "ڕۆژژمێر"
         AppLanguage.PERSIAN -> "تقویم"
         AppLanguage.TURKISH -> "Takvim"

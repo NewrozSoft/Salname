@@ -86,7 +86,10 @@ def generate_provider():
             text_k = escape_kotlin_string(ev.get('TextKurmanji', ''))
             text_s = escape_kotlin_string(ev.get('TextSorani', ''))
 
-            lines.append(f'        list.add(HistoricalEvent(id = "{event_id}", month = {m}, day = {day}, categorySorani = "{cat_s}", categoryKurmanji = "{cat_k}", textSorani = "{text_s}", textKurmanji = "{text_k}"))')
+            if 'pkk' in text_k.lower() or 'pkk' in text_s.lower():
+                lines.append(f'        // list.add(HistoricalEvent(id = "{event_id}", month = {m}, day = {day}, categorySorani = "{cat_s}", categoryKurmanji = "{cat_k}", textSorani = "{text_s}", textKurmanji = "{text_k}"))')
+            else:
+                lines.append(f'        list.add(HistoricalEvent(id = "{event_id}", month = {m}, day = {day}, categorySorani = "{cat_s}", categoryKurmanji = "{cat_k}", textSorani = "{text_s}", textKurmanji = "{text_k}"))')
             idx += 1
 
         lines.append("        return list")
