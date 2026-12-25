@@ -44,7 +44,7 @@ data class CalendarUiState(
     val currentLanguage: AppLanguage = AppLanguage.SORANI,
     val isOnboardingCompleted: Boolean = false,
     val isDarkTheme: Boolean = true,
-    val themeMode: AppThemeMode = AppThemeMode.SPRING,
+    val themeMode: AppThemeMode = AppThemeMode.AUTO,
     val selectedTab: AppNavigationTab = AppNavigationTab.CALENDAR,
     val activeCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
     val firstDayOfWeek: Int = 0,

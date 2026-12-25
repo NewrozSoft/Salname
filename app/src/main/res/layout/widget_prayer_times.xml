@@ -3,7 +3,7 @@
     android:id="@+id/widget_prayer_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="2dp">
+    android:padding="0dp">
 
     <!-- Dynamic background image (handles transparency & rounded golden border) -->
     <ImageView

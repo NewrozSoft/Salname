@@ -472,7 +472,7 @@ private val WinterGradientMid = Color(0xFF15223F)
 private val WinterGradientBottom = Color(0xFF0A1022)
 
 /** Vertical background gradient matching the identity of each season. */
-fun AppThemeMode.dayBackgroundGradient(): Brush = when (this) {
+fun AppThemeMode.dayBackgroundGradient(): Brush = when (this.resolveSeason()) {
     AppThemeMode.SPRING -> Brush.verticalGradient(
         0.00f to SpringGradientTop,
         0.50f to SpringGradientMid,
@@ -493,6 +493,11 @@ fun AppThemeMode.dayBackgroundGradient(): Brush = when (this) {
         0.50f to WinterGradientMid,
         1.00f to WinterGradientBottom
     )
+    AppThemeMode.AUTO -> Brush.verticalGradient(
+        0.00f to SpringGradientTop,
+        0.50f to SpringGradientMid,
+        1.00f to SpringGradientBottom
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -500,19 +505,21 @@ fun AppThemeMode.dayBackgroundGradient(): Brush = when (this) {
 // ---------------------------------------------------------------------------
 
 /** Light palette for the given season. */
-internal fun AppThemeMode.lightPalette(): SalnamePalette = when (this) {
+internal fun AppThemeMode.lightPalette(): SalnamePalette = when (this.resolveSeason()) {
     AppThemeMode.SPRING -> SpringLight
     AppThemeMode.SUMMER -> SummerLight
     AppThemeMode.AUTUMN -> AutumnLight
     AppThemeMode.WINTER -> WinterLight
+    AppThemeMode.AUTO -> SpringLight
 }
 
 /** Dark palette for the given season. */
-internal fun AppThemeMode.darkPalette(): SalnamePalette = when (this) {
+internal fun AppThemeMode.darkPalette(): SalnamePalette = when (this.resolveSeason()) {
     AppThemeMode.SPRING -> SpringDark
     AppThemeMode.SUMMER -> SummerDark
     AppThemeMode.AUTUMN -> AutumnDark
     AppThemeMode.WINTER -> WinterDark
+    AppThemeMode.AUTO -> SpringDark
 }
 
 /**
@@ -520,6 +527,7 @@ internal fun AppThemeMode.darkPalette(): SalnamePalette = when (this) {
  * brightness. Used by the theme picker to render a palette preview.
  */
 fun AppThemeMode.previewColors(dark: Boolean = false): List<Color> {
-    val palette = if (dark) darkPalette() else lightPalette()
+    val resolved = this.resolveSeason()
+    val palette = if (dark) resolved.darkPalette() else resolved.lightPalette()
     return listOf(palette.primary, palette.secondary, palette.tertiary)
 }

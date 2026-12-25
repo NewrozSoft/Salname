@@ -148,19 +148,19 @@ fun AboutScreen(
     onRateAppClick: () -> Unit
 ) {
     val layoutDir = if (lang.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-    val pageTitle = stringResource(R.string.about_us_title)
-    val appTitle = stringResource(R.string.app_name)
-    val tagline = stringResource(R.string.about_tagline)
-    val description = stringResource(R.string.about_description)
-    val developerTitle = stringResource(R.string.about_developer_title)
+    val pageTitle = AppLocalization.getAboutUsTitle(lang)
+    val appTitle = AppLocalization.getAppTitle(lang)
+    val tagline = AppLocalization.getAboutUsTagline(lang)
+    val description = AppLocalization.getAboutUsDescription(lang)
+    val developerTitle = AppLocalization.getAboutUsDeveloperLabel(lang)
     val developerName = stringResource(R.string.about_developer_name)
-    val designerDevTitle = stringResource(R.string.about_designer_dev_title)
+    val designerDevTitle = AppLocalization.getAboutUsDesignerDevLabel(lang)
     val designerDevName = stringResource(R.string.about_designer_dev_name)
-    val emailTitle = stringResource(R.string.about_email_title)
+    val emailTitle = AppLocalization.getAboutUsEmailLabel(lang)
     val emailAddress = stringResource(R.string.about_email_address)
-    val btnContactUs = stringResource(R.string.about_btn_contact_us)
-    val btnOtherProducts = stringResource(R.string.about_btn_other_products)
-    val btnRateApp = stringResource(R.string.about_btn_rate_app)
+    val btnContactUs = AppLocalization.getAboutUsContactUs(lang)
+    val btnOtherProducts = AppLocalization.getAboutUsOtherProducts(lang)
+    val btnRateApp = AppLocalization.getAboutUsRateApp(lang)
     val context = LocalContext.current
     val versionName = remember(context) {
         try {
@@ -175,7 +175,7 @@ fun AboutScreen(
             "2027.1.1"
         }
     }
-    val versionLabel = stringResource(R.string.about_version_label, versionName)
+    val versionLabel = AppLocalization.getAboutUsVersion(lang, versionName)
     val appIconBitmap = remember(context) {
         try {
             val drawable = context.packageManager.getApplicationIcon(context.packageName)

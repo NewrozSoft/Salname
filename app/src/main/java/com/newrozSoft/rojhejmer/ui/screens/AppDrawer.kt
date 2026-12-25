@@ -49,7 +49,7 @@ import com.newrozSoft.rojhejmer.ui.theme.KurdishSunGold
 fun AppDrawerContent(
     lang: AppLanguage,
     isDarkTheme: Boolean,
-    themeMode: AppThemeMode = AppThemeMode.SPRING,
+    themeMode: AppThemeMode = AppThemeMode.AUTO,
     appTitle: String,
     kurdishMonth: Int,
     todayDayText: String = "",
@@ -148,7 +148,8 @@ fun AppDrawerContent(
         AppLanguage.PERSIAN -> "تم"
         AppLanguage.TURKISH -> "Tema"
     }
-    val seasonName = when (themeMode) {
+    val activeSeason = themeMode.resolveSeason()
+    val seasonName = when (activeSeason) {
         AppThemeMode.SPRING -> when (lang) {
             AppLanguage.KURMANJI -> "Bihar 🌸"
             AppLanguage.TURKISH -> "Bahar 🌸"
@@ -173,8 +174,18 @@ fun AppDrawerContent(
             AppLanguage.PERSIAN -> "زمستان ❄️"
             AppLanguage.TURKISH -> "Kış ❄️"
         }
+        AppThemeMode.AUTO -> "Otomatîk"
     }
-    val menuThemeSubtitle = seasonName
+    val menuThemeSubtitle = if (themeMode == AppThemeMode.AUTO) {
+        when (lang) {
+            AppLanguage.KURMANJI -> "Otomatîk ($seasonName)"
+            AppLanguage.SORANI -> "خودکار ($seasonName)"
+            AppLanguage.PERSIAN -> "خودکار ($seasonName)"
+            AppLanguage.TURKISH -> "Otomatik ($seasonName)"
+        }
+    } else {
+        seasonName
+    }
     val menuAboutLabel = when (lang) {
         AppLanguage.KURMANJI -> "Derbare"
         AppLanguage.SORANI -> "دەربارە"

@@ -102,8 +102,8 @@ class PreferencesManager(context: Context) {
 
     var themeMode: AppThemeMode
         get() {
-            val id = prefs.getString(KEY_THEME_MODE, AppThemeMode.SPRING.id) ?: AppThemeMode.SPRING.id
-            return AppThemeMode.entries.firstOrNull { it.id == id } ?: AppThemeMode.SPRING
+            val id = prefs.getString(KEY_THEME_MODE, AppThemeMode.AUTO.id) ?: AppThemeMode.AUTO.id
+            return AppThemeMode.entries.firstOrNull { it.id == id } ?: AppThemeMode.AUTO
         }
         set(value) {
             prefs.edit().putString(KEY_THEME_MODE, value.id).apply()

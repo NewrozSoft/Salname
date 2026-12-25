@@ -173,6 +173,12 @@ fun ThemeSettingsDialog(
                     AppThemeMode.entries.forEach { mode ->
                         val isSelected = mode == themeMode
                         val modeTitle = when (mode) {
+                            AppThemeMode.AUTO -> when (currentLanguage) {
+                                AppLanguage.KURMANJI -> "Otomatîk (Li gorî demsalê) 🔄"
+                                AppLanguage.SORANI -> "خودکار (بەپێی وەرز) 🔄"
+                                AppLanguage.PERSIAN -> "خودکار (مطابق با فصل) 🔄"
+                                AppLanguage.TURKISH -> "Otomatik (Mevsime göre) 🔄"
+                            }
                             AppThemeMode.SPRING -> when (currentLanguage) {
                                 AppLanguage.KURMANJI, AppLanguage.TURKISH -> "Bahar 🌸"
                                 AppLanguage.SORANI -> "بەهار 🌸"

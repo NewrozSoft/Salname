@@ -11,7 +11,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
 
 // ---------------------------------------------------------------------------
@@ -82,7 +84,7 @@ val LocalSalnameNightMode = staticCompositionLocalOf { false }
 @Composable
 fun SalnameTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    themeMode: AppThemeMode = AppThemeMode.SPRING,
+    themeMode: AppThemeMode = AppThemeMode.AUTO,
     content: @Composable () -> Unit
 ) {
     // Night mode always uses the dedicated black & gold palette, while the
@@ -93,7 +95,18 @@ fun SalnameTheme(
 
     SyncSystemBars(darkTheme = darkTheme)
 
-    CompositionLocalProvider(LocalSalnameNightMode provides darkTheme) {
+    val currentDensity = LocalDensity.current
+    val density = remember(currentDensity) {
+        Density(
+            density = currentDensity.density,
+            fontScale = currentDensity.fontScale.coerceIn(0.8f, 1.15f)
+        )
+    }
+
+    CompositionLocalProvider(
+        LocalSalnameNightMode provides darkTheme,
+        LocalDensity provides density
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = SalnameTypography,
