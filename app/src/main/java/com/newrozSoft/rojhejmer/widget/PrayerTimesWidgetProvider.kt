@@ -19,6 +19,7 @@ import com.newrozSoft.rojhejmer.MainActivity
 import com.newrozSoft.rojhejmer.R
 import com.newrozSoft.rojhejmer.calendar.KurdishCalendarHelper
 import com.newrozSoft.rojhejmer.data.AppLocalization
+import com.newrozSoft.rojhejmer.data.PrayerLocationManager
 import com.newrozSoft.rojhejmer.data.PrayerTimes
 import com.newrozSoft.rojhejmer.data.PrayerTimesCalculator
 import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
@@ -41,7 +42,31 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         val action = intent.action
-        if (action == Intent.ACTION_DATE_CHANGED ||
+        if (action == ACTION_REFRESH_GPS) {
+            val locationManager = PrayerLocationManager(context.applicationContext)
+            if (locationManager.hasLocationPermission()) {
+                locationManager.fetchCurrentLocation { result ->
+                    if (result != null) {
+                        val prefs = PreferencesManager(context.applicationContext)
+                        val cityName = result.cityName.ifBlank {
+                            String.format(Locale.US, "%.2f, %.2f", result.latitude, result.longitude)
+                        }
+                        prefs.prayerCityName = cityName
+                        prefs.prayerLatitude = result.latitude
+                        prefs.prayerLongitude = result.longitude
+                        prefs.isPrayerAutoGps = true
+
+                        updateAllWidgets(context.applicationContext)
+                        SalnameWidgetProvider.updateAllWidgets(context.applicationContext)
+                    }
+                }
+            } else {
+                val openIntent = Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
+                context.startActivity(openIntent)
+            }
+        } else if (action == Intent.ACTION_DATE_CHANGED ||
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED ||
             action == Intent.ACTION_BOOT_COMPLETED ||
@@ -56,6 +81,9 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         private const val ACTION_REFRESH_TIMER =
             "com.newrozSoft.rojhejmer.action.REFRESH_PRAYER_TIMER"
         private const val TIMER_ALARM_REQUEST_CODE = 2001
+        private const val ACTION_REFRESH_GPS =
+            "com.newrozSoft.rojhejmer.action.REFRESH_PRAYER_GPS"
+        private const val GPS_REFRESH_REQUEST_CODE = 2002
 
         fun updateAllWidgets(context: Context) {
             val appWidgetManager = AppWidgetManager.getInstance(context)
@@ -67,8 +95,9 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         }
 
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
-            val prefs = PreferencesManager(context)
-            val lang = prefs.language
+            try {
+                val prefs = PreferencesManager(context)
+                val lang = prefs.language
 
             val cal = Calendar.getInstance()
             val gYear = cal.get(Calendar.YEAR)
@@ -118,6 +147,18 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_prayer_root, pendingIntent)
+
+            // Click pending intent for GPS refresh button
+            val gpsIntent = Intent(context, PrayerTimesWidgetProvider::class.java).apply {
+                action = ACTION_REFRESH_GPS
+            }
+            val gpsPendingIntent = PendingIntent.getBroadcast(
+                context,
+                GPS_REFRESH_REQUEST_CODE,
+                gpsIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_prayer_refresh_gps, gpsPendingIntent)
 
             // 6 Prayer Times Items
             val items = listOf(
@@ -241,6 +282,9 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             }
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
 
         private fun scheduleTimerRefresh(context: Context, remainingMillis: Long) {

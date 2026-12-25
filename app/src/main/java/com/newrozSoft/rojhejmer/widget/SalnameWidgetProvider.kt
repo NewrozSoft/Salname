@@ -77,7 +77,8 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int,
             transparent: Boolean = false
         ) {
-            val prefs = PreferencesManager(context)
+            try {
+                val prefs = PreferencesManager(context)
             val cal = Calendar.getInstance()
             val gYear = cal.get(Calendar.YEAR)
             val gMonth = cal.get(Calendar.MONTH) + 1
@@ -325,6 +326,9 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
 
         private fun resolveWidgetEventTitle(
