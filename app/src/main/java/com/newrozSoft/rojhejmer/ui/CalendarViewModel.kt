@@ -674,7 +674,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
                 val app = getApplication<Application>()
                 val msg = AppLocalization.getGpsSuccessMessage(cityName, prefsManager.language)
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_SHORT).show()
+                    com.newrozSoft.rojhejmer.ui.components.SalnameToast.show(app, msg)
                 }
                 onResult?.invoke(true)
             } else {

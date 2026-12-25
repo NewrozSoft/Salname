@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import com.newrozSoft.rojhejmer.AboutActivity
+import com.newrozSoft.rojhejmer.ui.components.SalnameToast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -144,7 +145,7 @@ fun MainAppScreen(
                         val error = locationErrorMessage(lang, permissionDenied = false)
                         prayerLocationError = error
                         if (!showPrayerCityDialog) {
-                            Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                            SalnameToast.show(context, error)
                         }
                     }
                 }
@@ -153,7 +154,7 @@ fun MainAppScreen(
             val error = locationErrorMessage(lang, permissionDenied = true)
             prayerLocationError = error
             if (!showPrayerCityDialog) {
-                Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                SalnameToast.show(context, error)
             }
         }
     }
@@ -177,7 +178,7 @@ fun MainAppScreen(
                     if (!success) {
                         val error = locationErrorMessage(lang, permissionDenied = false)
                         prayerLocationError = error
-                        Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                        SalnameToast.show(context, error)
                     }
                 }
             }
@@ -699,7 +700,7 @@ fun MainAppScreen(
                                                 val error = locationErrorMessage(lang, permissionDenied = false)
                                                 prayerLocationError = error
                                                 if (!showPrayerCityDialog) {
-                                                    Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                                                    SalnameToast.show(context, error)
                                                 }
                                             }
                                         }
@@ -744,7 +745,7 @@ private fun openPlayStoreRating(context: Context) {
         try {
             context.startActivity(webIntent)
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "Google Play", Toast.LENGTH_SHORT).show()
+            SalnameToast.show(context, "Google Play")
         }
     }
 }
@@ -775,7 +776,7 @@ private fun requestPinWidget(context: Context, lang: AppLanguage, kind: WidgetKi
             AppLanguage.TURKISH ->
                 "Cihazınız widget eklemeyi desteklemiyor. Lütfen widget'ı ana ekrandan ekleyin."
         }
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        SalnameToast.show(context, message, isLong = true)
     }
 }
 

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
+import com.newrozSoft.rojhejmer.ui.components.SalnameToast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -103,7 +104,7 @@ class AboutActivity : ComponentActivity() {
         try {
             context.startActivity(emailIntent)
         } catch (_: Exception) {
-            Toast.makeText(context, "newroz.soft@gmail.com", Toast.LENGTH_LONG).show()
+            SalnameToast.show(context, "newroz.soft@gmail.com", isLong = true)
         }
     }
 
@@ -116,7 +117,7 @@ class AboutActivity : ComponentActivity() {
             try {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(playSearchUrl)))
             } catch (_: Exception) {
-                Toast.makeText(context, "Google Play Store", Toast.LENGTH_SHORT).show()
+                SalnameToast.show(context, "Google Play Store")
             }
         }
     }
@@ -131,7 +132,7 @@ class AboutActivity : ComponentActivity() {
             try {
                 context.startActivity(webIntent)
             } catch (_: Exception) {
-                Toast.makeText(context, "Google Play Store", Toast.LENGTH_SHORT).show()
+                SalnameToast.show(context, "Google Play Store")
             }
         }
     }

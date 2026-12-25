@@ -150,7 +150,8 @@ fun AppDrawerContent(
     }
     val seasonName = when (themeMode) {
         AppThemeMode.SPRING -> when (lang) {
-            AppLanguage.KURMANJI, AppLanguage.TURKISH -> "Bahar 🌸"
+            AppLanguage.KURMANJI -> "Bihar 🌸"
+            AppLanguage.TURKISH -> "Bahar 🌸"
             AppLanguage.SORANI -> "بەهار 🌸"
             AppLanguage.PERSIAN -> "بهار 🌸"
         }
