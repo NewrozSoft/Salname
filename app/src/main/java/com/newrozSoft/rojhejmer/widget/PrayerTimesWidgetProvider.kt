@@ -164,20 +164,26 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             val dbHelper = PrayerTimesDatabaseHelper(context)
             val dbTimes = dbHelper.getPrayerTimesForLocation(lat, lng, dateString)
 
+            val fajrOffset = prefs.prayerFajrOffset
+            val dhuhrOffset = prefs.prayerDhuhrOffset
+            val asrOffset = prefs.prayerAsrOffset
+            val maghribOffset = prefs.prayerMaghribOffset
+            val ishaOffset = prefs.prayerIshaOffset
+
             val prayerTimes = if (dbTimes != null) {
                 PrayerTimes(
-                    fajr = dbTimes.fajr,
+                    fajr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.fajr, fajrOffset),
                     sunrise = dbTimes.sunrise,
-                    dhuhr = dbTimes.dhuhr,
-                    asr = dbTimes.asr,
-                    maghrib = dbTimes.maghrib,
-                    isha = dbTimes.isha,
-                    fajrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.fajr, prefs.prayerFajrOffset),
+                    dhuhr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.dhuhr, dhuhrOffset),
+                    asr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.asr, asrOffset),
+                    maghrib = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.maghrib, maghribOffset),
+                    isha = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.isha, ishaOffset),
+                    fajrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.fajr, fajrOffset),
                     sunriseDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.sunrise, 0),
-                    dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.dhuhr, prefs.prayerDhuhrOffset),
-                    asrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.asr, 0),
-                    maghribDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.maghrib, prefs.prayerMaghribOffset),
-                    ishaDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.isha, 0)
+                    dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.dhuhr, dhuhrOffset),
+                    asrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.asr, asrOffset),
+                    maghribDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.maghrib, maghribOffset),
+                    ishaDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.isha, ishaOffset)
                 )
             } else {
                 PrayerTimesCalculator.calculatePrayerTimes(
@@ -189,9 +195,11 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                     timeZoneOffsetHours = tzOffsetHours,
                     method = calcMethod,
                     asrMethod = asrMethod,
-                    fajrOffsetMinutes = prefs.prayerFajrOffset,
-                    dhuhrOffsetMinutes = prefs.prayerDhuhrOffset,
-                    maghribOffsetMinutes = prefs.prayerMaghribOffset
+                    fajrOffsetMinutes = fajrOffset,
+                    dhuhrOffsetMinutes = dhuhrOffset,
+                    asrOffsetMinutes = asrOffset,
+                    maghribOffsetMinutes = maghribOffset,
+                    ishaOffsetMinutes = ishaOffset
                 )
             }
 

@@ -319,6 +319,17 @@ object PrayerTimesCalculator {
         return String.format(Locale.US, "%02d:%02d", h, m)
     }
 
+    fun formatDbTimeWithOffset(timeStr: String, offsetMinutes: Int): String {
+        if (offsetMinutes == 0) return timeStr
+        val parts = timeStr.split(":")
+        var h = if (parts.isNotEmpty()) parts[0].toIntOrNull() ?: 0 else 0
+        var m = if (parts.size > 1) parts[1].toIntOrNull() ?: 0 else 0
+        val totalMinutes = (h * 60 + m + offsetMinutes + 1440) % 1440
+        h = totalMinutes / 60
+        m = totalMinutes % 60
+        return String.format(Locale.US, "%02d:%02d", h, m)
+    }
+
     fun parseDbTimeToDate(year: Int, month: Int, day: Int, timeStr: String, offsetMinutes: Int = 0): Date {
         val parts = timeStr.split(":")
         var h = if (parts.isNotEmpty()) parts[0].toIntOrNull() ?: 0 else 0

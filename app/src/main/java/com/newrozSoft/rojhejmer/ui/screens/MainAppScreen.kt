@@ -557,7 +557,13 @@ fun MainAppScreen(
                                 autoGps = uiState.prayerAutoGps,
                                 cityName = uiState.prayerCityName,
                                 isUpdatingLocation = uiState.isUpdatingLocation,
-                                onSave = { enabled, autoGps ->
+                                prayerTimes = uiState.prayerTimes,
+                                fajrOffset = uiState.prayerFajrOffset,
+                                dhuhrOffset = uiState.prayerDhuhrOffset,
+                                asrOffset = uiState.prayerAsrOffset,
+                                maghribOffset = uiState.prayerMaghribOffset,
+                                ishaOffset = uiState.prayerIshaOffset,
+                                onSave = { enabled, autoGps, fajr, dhuhr, asr, maghrib, isha ->
                                     if (enabled && uiState.prayerCityName.isBlank()) {
                                         showPrayerSettingsDialog = false
                                         pendingPrayerAction = PrayerPendingAction.ENABLE_AND_OPEN_SETTINGS
@@ -566,7 +572,12 @@ fun MainAppScreen(
                                     } else {
                                         viewModel.updatePrayerSettings(
                                             enabled = enabled,
-                                            autoGps = autoGps
+                                            autoGps = autoGps,
+                                            fajrOffset = fajr,
+                                            dhuhrOffset = dhuhr,
+                                            asrOffset = asr,
+                                            maghribOffset = maghrib,
+                                            ishaOffset = isha
                                         )
                                     }
                                 },

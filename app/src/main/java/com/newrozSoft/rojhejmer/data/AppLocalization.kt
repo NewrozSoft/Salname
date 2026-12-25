@@ -525,6 +525,26 @@ object AppLocalization {
         }
     }
 
+    fun getPrayerOffsetsTitle(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Guhartina Demên Nimêjê (Deqîqe)"
+            AppLanguage.SORANI -> "دەستکاریکردنی کاتەکانی نوێژ (خولەک)"
+            AppLanguage.PERSIAN -> "تنظیم انحراف زمان اذان (دقیقه)"
+            AppLanguage.TURKISH -> "Vakit Düzeltmeleri (Dakika)"
+        }
+    }
+
+    fun formatOffsetMinutes(offset: Int, lang: AppLanguage): String {
+        val numStr = if (offset > 0) "+$offset" else offset.toString()
+        val unit = when (lang) {
+            AppLanguage.KURMANJI -> "deq"
+            AppLanguage.SORANI -> "خولەک"
+            AppLanguage.PERSIAN -> "دقیقه"
+            AppLanguage.TURKISH -> "dk"
+        }
+        return "$numStr $unit"
+    }
+
     fun getAboutUsTitle(lang: AppLanguage): String {
         return when (lang) {
             AppLanguage.KURMANJI -> "Derbarê Me"

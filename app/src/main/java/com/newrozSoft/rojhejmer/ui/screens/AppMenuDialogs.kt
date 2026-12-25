@@ -61,6 +61,7 @@ import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.data.PrayerAsrMethod
 import com.newrozSoft.rojhejmer.data.PrayerCalculationMethod
 import com.newrozSoft.rojhejmer.data.PrayerCity
+import com.newrozSoft.rojhejmer.data.PrayerTimes
 import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
 import com.newrozSoft.rojhejmer.data.PrayerType
 import com.newrozSoft.rojhejmer.data.WidgetEventType
@@ -1045,7 +1046,21 @@ fun PrayerSettingsDialog(
     autoGps: Boolean,
     cityName: String,
     isUpdatingLocation: Boolean = false,
-    onSave: (enabled: Boolean, autoGps: Boolean) -> Unit,
+    prayerTimes: PrayerTimes? = null,
+    fajrOffset: Int = 0,
+    dhuhrOffset: Int = 0,
+    asrOffset: Int = 0,
+    maghribOffset: Int = 0,
+    ishaOffset: Int = 0,
+    onSave: (
+        enabled: Boolean,
+        autoGps: Boolean,
+        fajrOffset: Int,
+        dhuhrOffset: Int,
+        asrOffset: Int,
+        maghribOffset: Int,
+        ishaOffset: Int
+    ) -> Unit,
     onEnableWithoutCity: () -> Unit = {},
     onCityClick: () -> Unit = {},
     onRefreshGpsClick: () -> Unit,
@@ -1053,11 +1068,23 @@ fun PrayerSettingsDialog(
 ) {
     val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     var localEnabled by remember { mutableStateOf(isEnabled) }
-    LaunchedEffect(isEnabled) {
+    var localFajrOffset by remember { mutableIntStateOf(fajrOffset) }
+    var localDhuhrOffset by remember { mutableIntStateOf(dhuhrOffset) }
+    var localAsrOffset by remember { mutableIntStateOf(asrOffset) }
+    var localMaghribOffset by remember { mutableIntStateOf(maghribOffset) }
+    var localIshaOffset by remember { mutableIntStateOf(ishaOffset) }
+
+    LaunchedEffect(isEnabled, fajrOffset, dhuhrOffset, asrOffset, maghribOffset, ishaOffset) {
         localEnabled = isEnabled
+        localFajrOffset = fajrOffset
+        localDhuhrOffset = dhuhrOffset
+        localAsrOffset = asrOffset
+        localMaghribOffset = maghribOffset
+        localIshaOffset = ishaOffset
     }
 
     val title = AppLocalization.getPrayerSettingsTitle(currentLanguage)
+    val offsetsTitle = AppLocalization.getPrayerOffsetsTitle(currentLanguage)
     val enableLabel = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Çalakkirina Demên Nimêjê"
         AppLanguage.SORANI -> "چالاککردنی کاتەکانی نوێژ"
@@ -1089,13 +1116,40 @@ fun PrayerSettingsDialog(
         AppLanguage.TURKISH -> "Tamam"
     }
 
+    val saveCurrent: (Boolean, Int, Int, Int, Int, Int) -> Unit = { enabled, fajr, dhuhr, asr, maghrib, isha ->
+        onSave(enabled, autoGps, fajr, dhuhr, asr, maghrib, isha)
+    }
+
     val toggleEnabled: (Boolean) -> Unit = { checked ->
         if (checked && cityName.isBlank()) {
             onEnableWithoutCity()
         } else {
             localEnabled = checked
-            onSave(checked, autoGps)
+            saveCurrent(checked, localFajrOffset, localDhuhrOffset, localAsrOffset, localMaghribOffset, localIshaOffset)
         }
+    }
+
+    val updateOffset: (PrayerType, Int) -> Unit = { prayerType, newOffset ->
+        val clamped = newOffset.coerceIn(-60, 60)
+        when (prayerType) {
+            PrayerType.FAJR -> localFajrOffset = clamped
+            PrayerType.DHUHR -> localDhuhrOffset = clamped
+            PrayerType.ASR -> localAsrOffset = clamped
+            PrayerType.MAGHRIB -> localMaghribOffset = clamped
+            PrayerType.ISHA -> localIshaOffset = clamped
+            else -> {}
+        }
+        saveCurrent(localEnabled, localFajrOffset, localDhuhrOffset, localAsrOffset, localMaghribOffset, localIshaOffset)
+    }
+
+    val dailyPrayers = remember {
+        listOf(
+            PrayerType.FAJR,
+            PrayerType.DHUHR,
+            PrayerType.ASR,
+            PrayerType.MAGHRIB,
+            PrayerType.ISHA
+        )
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
@@ -1182,6 +1236,112 @@ fun PrayerSettingsDialog(
                                         modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
+                                }
+                            }
+                        }
+
+                        if (cityName.isNotBlank()) {
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                            Text(
+                                text = offsetsTitle,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            dailyPrayers.forEach { pType ->
+                                val currentOffset = when (pType) {
+                                    PrayerType.FAJR -> localFajrOffset
+                                    PrayerType.DHUHR -> localDhuhrOffset
+                                    PrayerType.ASR -> localAsrOffset
+                                    PrayerType.MAGHRIB -> localMaghribOffset
+                                    PrayerType.ISHA -> localIshaOffset
+                                    else -> 0
+                                }
+                                val prayerTimeStr = when (pType) {
+                                    PrayerType.FAJR -> prayerTimes?.fajr
+                                    PrayerType.DHUHR -> prayerTimes?.dhuhr
+                                    PrayerType.ASR -> prayerTimes?.asr
+                                    PrayerType.MAGHRIB -> prayerTimes?.maghrib
+                                    PrayerType.ISHA -> prayerTimes?.isha
+                                    else -> null
+                                }
+                                val prayerName = AppLocalization.getPrayerName(pType, currentLanguage)
+                                val labelText = if (!prayerTimeStr.isNullOrBlank()) "$prayerName ($prayerTimeStr)" else prayerName
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = labelText,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f)
+                                    )
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.surfaceVariant,
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .clickable(enabled = currentOffset > -60) {
+                                                    updateOffset(pType, currentOffset - 1)
+                                                }
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = "-",
+                                                    fontSize = 18.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (currentOffset > -60) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                                                )
+                                            }
+                                        }
+
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = if (currentOffset != 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                            modifier = Modifier.padding(horizontal = 2.dp)
+                                        ) {
+                                            Text(
+                                                text = AppLocalization.formatOffsetMinutes(currentOffset, currentLanguage),
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (currentOffset != 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                            )
+                                        }
+
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.surfaceVariant,
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .clickable(enabled = currentOffset < 60) {
+                                                    updateOffset(pType, currentOffset + 1)
+                                                }
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = "+",
+                                                    fontSize = 16.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (currentOffset < 60) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }

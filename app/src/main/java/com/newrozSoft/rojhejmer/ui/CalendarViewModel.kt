@@ -83,6 +83,11 @@ data class CalendarUiState(
     val prayerLatitude: Double = 0.0,
     val prayerLongitude: Double = 0.0,
     val prayerCityName: String = "",
+    val prayerFajrOffset: Int = 0,
+    val prayerDhuhrOffset: Int = 0,
+    val prayerAsrOffset: Int = 0,
+    val prayerMaghribOffset: Int = 0,
+    val prayerIshaOffset: Int = 0,
     val prayerTimes: PrayerTimes? = null,
     val isUpdatingLocation: Boolean = false
 ) {
@@ -129,6 +134,11 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         val savedPrayerLat = prefsManager.prayerLatitude
         val savedPrayerLng = prefsManager.prayerLongitude
         val savedPrayerCity = prefsManager.prayerCityName
+        val savedPrayerFajrOffset = prefsManager.prayerFajrOffset
+        val savedPrayerDhuhrOffset = prefsManager.prayerDhuhrOffset
+        val savedPrayerAsrOffset = prefsManager.prayerAsrOffset
+        val savedPrayerMaghribOffset = prefsManager.prayerMaghribOffset
+        val savedPrayerIshaOffset = prefsManager.prayerIshaOffset
         val savedPrayerEnabled = savedPrayerPrefEnabled && savedPrayerCity.isNotBlank()
         if (savedPrayerPrefEnabled && !savedPrayerEnabled) {
             // Do not keep prayer times enabled without a selected city.
@@ -175,6 +185,11 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             prayerLatitude = savedPrayerLat,
             prayerLongitude = savedPrayerLng,
             prayerCityName = savedPrayerCity,
+            prayerFajrOffset = savedPrayerFajrOffset,
+            prayerDhuhrOffset = savedPrayerDhuhrOffset,
+            prayerAsrOffset = savedPrayerAsrOffset,
+            prayerMaghribOffset = savedPrayerMaghribOffset,
+            prayerIshaOffset = savedPrayerIshaOffset,
             prayerTimes = initialPrayerTimes
         )
 
@@ -509,12 +524,12 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
 
         if (dbTimes != null) {
             return PrayerTimes(
-                fajr = formatDbTimeWithOffset(dbTimes.fajr, fajrOffset),
+                fajr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.fajr, fajrOffset),
                 sunrise = dbTimes.sunrise,
-                dhuhr = formatDbTimeWithOffset(dbTimes.dhuhr, dhuhrOffset),
-                asr = formatDbTimeWithOffset(dbTimes.asr, asrOffset),
-                maghrib = formatDbTimeWithOffset(dbTimes.maghrib, maghribOffset),
-                isha = formatDbTimeWithOffset(dbTimes.isha, ishaOffset),
+                dhuhr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.dhuhr, dhuhrOffset),
+                asr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.asr, asrOffset),
+                maghrib = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.maghrib, maghribOffset),
+                isha = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.isha, ishaOffset),
                 fajrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.fajr, fajrOffset),
                 sunriseDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.sunrise, 0),
                 dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.dhuhr, dhuhrOffset),
@@ -541,20 +556,14 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
-    private fun formatDbTimeWithOffset(timeStr: String, offsetMinutes: Int): String {
-        if (offsetMinutes == 0) return timeStr
-        val parts = timeStr.split(":")
-        var h = if (parts.isNotEmpty()) parts[0].toIntOrNull() ?: 0 else 0
-        var m = if (parts.size > 1) parts[1].toIntOrNull() ?: 0 else 0
-        val totalMinutes = (h * 60 + m + offsetMinutes + 1440) % 1440
-        h = totalMinutes / 60
-        m = totalMinutes % 60
-        return String.format(Locale.US, "%02d:%02d", h, m)
-    }
-
     fun updatePrayerSettings(
         enabled: Boolean,
-        autoGps: Boolean
+        autoGps: Boolean,
+        fajrOffset: Int = prefsManager.prayerFajrOffset,
+        dhuhrOffset: Int = prefsManager.prayerDhuhrOffset,
+        asrOffset: Int = prefsManager.prayerAsrOffset,
+        maghribOffset: Int = prefsManager.prayerMaghribOffset,
+        ishaOffset: Int = prefsManager.prayerIshaOffset
     ): Boolean {
         if (enabled && !prefsManager.hasPrayerCity) {
             prefsManager.isPrayerTimesEnabled = false
@@ -567,6 +576,11 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
 
         prefsManager.isPrayerTimesEnabled = enabled
         prefsManager.isPrayerAutoGps = autoGps
+        prefsManager.prayerFajrOffset = fajrOffset
+        prefsManager.prayerDhuhrOffset = dhuhrOffset
+        prefsManager.prayerAsrOffset = asrOffset
+        prefsManager.prayerMaghribOffset = maghribOffset
+        prefsManager.prayerIshaOffset = ishaOffset
 
         val pTimes = if (enabled) {
             calculateCurrentPrayerTimes()
@@ -575,8 +589,15 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         _uiState.value = _uiState.value.copy(
             prayerTimesEnabled = enabled,
             prayerAutoGps = autoGps,
+            prayerFajrOffset = fajrOffset,
+            prayerDhuhrOffset = dhuhrOffset,
+            prayerAsrOffset = asrOffset,
+            prayerMaghribOffset = maghribOffset,
+            prayerIshaOffset = ishaOffset,
             prayerTimes = pTimes
         )
+
+        PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
 
         if (enabled && autoGps) {
             fetchGpsLocation()
