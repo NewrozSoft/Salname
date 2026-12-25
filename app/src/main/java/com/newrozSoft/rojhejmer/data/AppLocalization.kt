@@ -534,6 +534,15 @@ object AppLocalization {
         }
     }
 
+    fun getGpsSuccessMessage(cityName: String, lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> "Cih hat dîtin: $cityName"
+            AppLanguage.SORANI -> "شارەکە دۆزراوەتەوە: $cityName"
+            AppLanguage.PERSIAN -> "موقعیت با موفقیت یافت شد: $cityName"
+            AppLanguage.TURKISH -> "Konum başarıyla bulundu: $cityName"
+        }
+    }
+
     fun formatOffsetMinutes(offset: Int, lang: AppLanguage): String {
         val numStr = if (offset > 0) "+$offset" else offset.toString()
         val unit = when (lang) {

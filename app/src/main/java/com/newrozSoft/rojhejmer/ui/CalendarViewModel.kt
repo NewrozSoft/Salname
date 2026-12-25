@@ -664,6 +664,11 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
                     longitude = result.longitude,
                     autoGps = true
                 )
+                val app = getApplication<Application>()
+                val msg = AppLocalization.getGpsSuccessMessage(cityName, prefsManager.language)
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_SHORT).show()
+                }
                 onResult?.invoke(true)
             } else {
                 _uiState.value = _uiState.value.copy(isUpdatingLocation = false)

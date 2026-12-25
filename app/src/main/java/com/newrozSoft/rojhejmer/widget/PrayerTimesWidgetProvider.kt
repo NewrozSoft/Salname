@@ -56,6 +56,9 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                         prefs.prayerLongitude = result.longitude
                         prefs.isPrayerAutoGps = true
 
+                        val msg = AppLocalization.getGpsSuccessMessage(cityName, prefs.language)
+                        android.widget.Toast.makeText(context.applicationContext, msg, android.widget.Toast.LENGTH_SHORT).show()
+
                         updateAllWidgets(context.applicationContext)
                         SalnameWidgetProvider.updateAllWidgets(context.applicationContext)
                     }
