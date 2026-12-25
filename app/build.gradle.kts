@@ -13,8 +13,8 @@ android {
         applicationId = "com.newrozSoft.rojhejmer"
         minSdk = 24
         targetSdk = 37
-        versionCode = 20272
-        versionName = "2027.1.2"
+        versionCode = 20273
+        versionName = "2027.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
