@@ -1662,7 +1662,7 @@ fun CalendarSettingsDialog(
     }
 
     val sectionPrimaryCalendar = when (currentLanguage) {
-        AppLanguage.KURMANJI -> "Salnameya Pêşwerz (Sereke)"
+        AppLanguage.KURMANJI -> "Salnameya Pêşferz (Sereke)"
         AppLanguage.SORANI -> "ڕۆژژمێری پێش‌فەرز (سەرەکی)"
         AppLanguage.PERSIAN -> "تقویم پیش‌فرض (اصلی)"
         AppLanguage.TURKISH -> "Varsayılan Takvim"
