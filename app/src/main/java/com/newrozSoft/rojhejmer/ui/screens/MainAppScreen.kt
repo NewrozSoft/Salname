@@ -512,6 +512,8 @@ fun MainAppScreen(
                                 currentLanguage = lang,
                                 showEvent = uiState.widgetShowEvent,
                                 showHistory = uiState.widgetShowHistory,
+                                showClock = uiState.widgetShowClock,
+                                showPrayerTimes = uiState.widgetShowPrayerTimes,
                                 eventType = uiState.widgetEventType,
                                 primaryCalendar = uiState.widgetPrimaryCalendar,
                                 transparency = uiState.widgetTransparency,
@@ -526,8 +528,8 @@ fun MainAppScreen(
                                         requestPinWidget(context, lang, kind)
                                     }
                                 },
-                                onSave = { ev, hist, evType, pri, trans, size ->
-                                    viewModel.updateWidgetSettings(ev, hist, evType, pri, trans, size)
+                                onSave = { ev, hist, clock, pTimes, evType, pri, trans, size ->
+                                    viewModel.updateWidgetSettings(ev, hist, clock, pTimes, evType, pri, trans, size)
                                 },
                                 onDismiss = { showWidgetSettingsDialog = false }
                             )

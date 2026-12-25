@@ -22,12 +22,17 @@ import com.newrozSoft.rojhejmer.data.AppLanguage
 import com.newrozSoft.rojhejmer.data.AppLocalization
 import com.newrozSoft.rojhejmer.data.DiDirokeDeIroProvider
 import com.newrozSoft.rojhejmer.data.KurdishEventsProvider
+import com.newrozSoft.rojhejmer.data.PrayerTimes
+import com.newrozSoft.rojhejmer.data.PrayerTimesCalculator
+import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
+import com.newrozSoft.rojhejmer.data.PrayerType
 import com.newrozSoft.rojhejmer.data.PreferencesManager
 import com.newrozSoft.rojhejmer.data.WidgetEventType
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.model.DigitType
 import com.newrozSoft.rojhejmer.notification.SalnameNotificationManager
 import java.util.Calendar
+import java.util.Locale
 
 class SalnameWidgetProvider : AppWidgetProvider() {
 
@@ -130,17 +135,145 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_day_header_row_rtl, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_day_header_row_ltr, View.GONE)
                 views.setTextViewText(R.id.widget_day_name_rtl, dowName)
-                views.setTextViewTextSize(R.id.widget_day_name_rtl, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
+                views.setTextViewTextSize(R.id.widget_day_name_rtl, TypedValue.COMPLEX_UNIT_SP, 28f * textScale)
             } else {
                 views.setViewVisibility(R.id.widget_day_header_row_ltr, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_day_header_row_rtl, View.GONE)
                 views.setTextViewText(R.id.widget_day_name_ltr, dowName)
-                views.setTextViewTextSize(R.id.widget_day_name_ltr, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
+                views.setTextViewTextSize(R.id.widget_day_name_ltr, TypedValue.COMPLEX_UNIT_SP, 28f * textScale)
             }
 
             views.setTextViewTextSize(R.id.widget_kurdish_date, TypedValue.COMPLEX_UNIT_SP, 14f * textScale)
             views.setTextViewTextSize(R.id.widget_secondary_dates, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
             views.setTextViewTextSize(R.id.widget_event_text, TypedValue.COMPLEX_UNIT_SP, 12f * textScale)
+
+            // Digital Clock (Hours, Minutes, Seconds)
+            if (prefs.isWidgetShowClock) {
+                if (lang.isRtl) {
+                    views.setViewVisibility(R.id.widget_clock_container_rtl, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_clock_container_ltr, View.GONE)
+                    views.setTextViewTextSize(R.id.widget_clock_rtl, TypedValue.COMPLEX_UNIT_SP, 30f * textScale)
+                } else {
+                    views.setViewVisibility(R.id.widget_clock_container_ltr, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_clock_container_rtl, View.GONE)
+                    views.setTextViewTextSize(R.id.widget_clock_ltr, TypedValue.COMPLEX_UNIT_SP, 30f * textScale)
+                }
+            } else {
+                views.setViewVisibility(R.id.widget_clock_container_ltr, View.GONE)
+                views.setViewVisibility(R.id.widget_clock_container_rtl, View.GONE)
+            }
+
+            // Daily Event
+            if (prefs.isWidgetShowEvent) {
+                val eventTitle = resolveWidgetEventTitle(
+                    prefs = prefs,
+                    lang = lang,
+                    kMonth = today.kurdishDate.month,
+                    kDay = today.kurdishDate.day,
+                    gMonth = gMonth,
+                    gDay = gDay
+                )
+                if (eventTitle != null) {
+                    views.setTextViewText(R.id.widget_event_text, "🎉 $eventTitle")
+                    views.setViewVisibility(R.id.widget_event_text, View.VISIBLE)
+                } else {
+                    views.setViewVisibility(R.id.widget_event_text, View.GONE)
+                }
+            } else {
+                views.setViewVisibility(R.id.widget_event_text, View.GONE)
+            }
+
+            // Prayer Times Container
+            if (prefs.isWidgetShowPrayerTimes) {
+                if (prefs.hasPrayerCity) {
+                    val lat = prefs.prayerLatitude
+                    val lng = prefs.prayerLongitude
+                    val cityName = prefs.prayerCityName
+                    val dateString = String.format(Locale.US, "%02d-%02d", gMonth, gDay)
+                    val dbHelper = PrayerTimesDatabaseHelper(context)
+                    val dbTimes = dbHelper.getPrayerTimesForLocation(lat, lng, dateString)
+
+                    val fajrOffset = prefs.prayerFajrOffset
+                    val dhuhrOffset = prefs.prayerDhuhrOffset
+                    val asrOffset = prefs.prayerAsrOffset
+                    val maghribOffset = prefs.prayerMaghribOffset
+                    val ishaOffset = prefs.prayerIshaOffset
+
+                    val pTimes = if (dbTimes != null) {
+                        PrayerTimes(
+                            fajr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.fajr, fajrOffset),
+                            sunrise = dbTimes.sunrise,
+                            dhuhr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.dhuhr, dhuhrOffset),
+                            asr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.asr, asrOffset),
+                            maghrib = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.maghrib, maghribOffset),
+                            isha = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.isha, ishaOffset),
+                            fajrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.fajr, fajrOffset),
+                            sunriseDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.sunrise, 0),
+                            dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.dhuhr, dhuhrOffset),
+                            asrDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.asr, asrOffset),
+                            maghribDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.maghrib, maghribOffset),
+                            ishaDate = PrayerTimesCalculator.parseDbTimeToDate(gYear, gMonth, gDay, dbTimes.isha, ishaOffset)
+                        )
+                    } else {
+                        val tzOffsetHours = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 3600000.0
+                        PrayerTimesCalculator.calculatePrayerTimes(
+                            year = gYear,
+                            month = gMonth,
+                            day = gDay,
+                            latitude = lat,
+                            longitude = lng,
+                            timeZoneOffsetHours = tzOffsetHours,
+                            method = prefs.prayerCalculationMethod,
+                            asrMethod = prefs.prayerAsrMethod,
+                            fajrOffsetMinutes = fajrOffset,
+                            dhuhrOffsetMinutes = dhuhrOffset,
+                            asrOffsetMinutes = asrOffset,
+                            maghribOffsetMinutes = maghribOffset,
+                            ishaOffsetMinutes = ishaOffset
+                        )
+                    }
+
+                    views.setTextViewText(R.id.widget_salname_prayer_city, "📍 $cityName")
+
+                    views.setTextViewText(R.id.widget_salname_pname_fajr, AppLocalization.getPrayerName(PrayerType.FAJR, lang))
+                    views.setTextViewText(R.id.widget_salname_ptime_fajr, pTimes.fajr)
+
+                    views.setTextViewText(R.id.widget_salname_pname_sunrise, AppLocalization.getPrayerName(PrayerType.SUNRISE, lang))
+                    views.setTextViewText(R.id.widget_salname_ptime_sunrise, pTimes.sunrise)
+
+                    views.setTextViewText(R.id.widget_salname_pname_dhuhr, AppLocalization.getPrayerName(PrayerType.DHUHR, lang))
+                    views.setTextViewText(R.id.widget_salname_ptime_dhuhr, pTimes.dhuhr)
+
+                    views.setTextViewText(R.id.widget_salname_pname_asr, AppLocalization.getPrayerName(PrayerType.ASR, lang))
+                    views.setTextViewText(R.id.widget_salname_ptime_asr, pTimes.asr)
+
+                    views.setTextViewText(R.id.widget_salname_pname_maghrib, AppLocalization.getPrayerName(PrayerType.MAGHRIB, lang))
+                    views.setTextViewText(R.id.widget_salname_ptime_maghrib, pTimes.maghrib)
+
+                    views.setTextViewText(R.id.widget_salname_pname_isha, AppLocalization.getPrayerName(PrayerType.ISHA, lang))
+                    views.setTextViewText(R.id.widget_salname_ptime_isha, pTimes.isha)
+
+                    views.setTextViewTextSize(R.id.widget_salname_prayer_city, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_pname_fajr, TypedValue.COMPLEX_UNIT_SP, 9f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_ptime_fajr, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_pname_sunrise, TypedValue.COMPLEX_UNIT_SP, 9f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_ptime_sunrise, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_pname_dhuhr, TypedValue.COMPLEX_UNIT_SP, 9f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_ptime_dhuhr, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_pname_asr, TypedValue.COMPLEX_UNIT_SP, 9f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_ptime_asr, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_pname_maghrib, TypedValue.COMPLEX_UNIT_SP, 9f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_ptime_maghrib, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_pname_isha, TypedValue.COMPLEX_UNIT_SP, 9f * textScale)
+                    views.setTextViewTextSize(R.id.widget_salname_ptime_isha, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
+
+                    views.setViewVisibility(R.id.widget_salname_prayer_container, View.VISIBLE)
+                } else {
+                    views.setViewVisibility(R.id.widget_salname_prayer_container, View.GONE)
+                }
+            } else {
+                views.setViewVisibility(R.id.widget_salname_prayer_container, View.GONE)
+            }
 
             // Daily Event
             if (prefs.isWidgetShowEvent) {

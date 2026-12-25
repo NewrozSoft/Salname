@@ -44,6 +44,8 @@ class PreferencesManager(context: Context) {
         // Widget Settings
         private const val KEY_WIDGET_SHOW_EVENT = "key_widget_show_event"
         private const val KEY_WIDGET_SHOW_HISTORY = "key_widget_show_history"
+        private const val KEY_WIDGET_SHOW_CLOCK = "key_widget_show_clock"
+        private const val KEY_WIDGET_SHOW_PRAYER_TIMES = "key_widget_show_prayer_times"
         private const val KEY_WIDGET_EVENT_TYPE = "key_widget_event_type"
         private const val KEY_WIDGET_PRIMARY_CALENDAR = "key_widget_primary_calendar"
         private const val KEY_WIDGET_TRANSPARENCY = "key_widget_transparency"
@@ -140,7 +142,7 @@ class PreferencesManager(context: Context) {
         }
 
     var isWidgetShowHistory: Boolean
-        get() = prefs.getBoolean(KEY_WIDGET_SHOW_HISTORY, true)
+        get() = prefs.getBoolean(KEY_WIDGET_SHOW_HISTORY, false)
         set(value) {
             prefs.edit().putBoolean(KEY_WIDGET_SHOW_HISTORY, value).apply()
         }
@@ -176,6 +178,18 @@ class PreferencesManager(context: Context) {
         }
         set(value) {
             prefs.edit().putString(KEY_WIDGET_TEXT_SIZE, value.name).apply()
+        }
+
+    var isWidgetShowClock: Boolean
+        get() = prefs.getBoolean(KEY_WIDGET_SHOW_CLOCK, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_WIDGET_SHOW_CLOCK, value).apply()
+        }
+
+    var isWidgetShowPrayerTimes: Boolean
+        get() = prefs.getBoolean(KEY_WIDGET_SHOW_PRAYER_TIMES, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_WIDGET_SHOW_PRAYER_TIMES, value).apply()
         }
 
     // --- Notification Preferences ---

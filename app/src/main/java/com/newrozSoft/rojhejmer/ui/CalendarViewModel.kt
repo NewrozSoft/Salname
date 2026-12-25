@@ -58,7 +58,9 @@ data class CalendarUiState(
     val userNotes: List<UserNote> = emptyList(),
     // Widget settings
     val widgetShowEvent: Boolean = true,
-    val widgetShowHistory: Boolean = true,
+    val widgetShowHistory: Boolean = false,
+    val widgetShowClock: Boolean = true,
+    val widgetShowPrayerTimes: Boolean = false,
     val widgetEventType: WidgetEventType = WidgetEventType.ALL,
     val widgetPrimaryCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
     val widgetTransparency: Int = 20,
@@ -168,6 +170,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             displayedMonth = initialDispMonth,
             widgetShowEvent = prefsManager.isWidgetShowEvent,
             widgetShowHistory = prefsManager.isWidgetShowHistory,
+            widgetShowClock = prefsManager.isWidgetShowClock,
+            widgetShowPrayerTimes = prefsManager.isWidgetShowPrayerTimes,
             widgetEventType = prefsManager.widgetEventType,
             widgetPrimaryCalendar = prefsManager.widgetPrimaryCalendar,
             widgetTransparency = prefsManager.widgetTransparency,
@@ -275,6 +279,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     fun updateWidgetSettings(
         showEvent: Boolean,
         showHistory: Boolean,
+        showClock: Boolean,
+        showPrayerTimes: Boolean,
         eventType: WidgetEventType,
         primaryCalendar: ActiveCalendarType,
         transparency: Int,
@@ -282,6 +288,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     ) {
         prefsManager.isWidgetShowEvent = showEvent
         prefsManager.isWidgetShowHistory = showHistory
+        prefsManager.isWidgetShowClock = showClock
+        prefsManager.isWidgetShowPrayerTimes = showPrayerTimes
         prefsManager.widgetEventType = eventType
         prefsManager.widgetPrimaryCalendar = primaryCalendar
         prefsManager.widgetTransparency = transparency
@@ -290,6 +298,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         _uiState.value = _uiState.value.copy(
             widgetShowEvent = showEvent,
             widgetShowHistory = showHistory,
+            widgetShowClock = showClock,
+            widgetShowPrayerTimes = showPrayerTimes,
             widgetEventType = eventType,
             widgetPrimaryCalendar = primaryCalendar,
             widgetTransparency = transparency,

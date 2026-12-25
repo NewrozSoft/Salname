@@ -294,6 +294,8 @@ fun WidgetSettingsDialog(
     currentLanguage: AppLanguage,
     showEvent: Boolean,
     showHistory: Boolean,
+    showClock: Boolean = false,
+    showPrayerTimes: Boolean = false,
     eventType: WidgetEventType,
     primaryCalendar: ActiveCalendarType,
     transparency: Int,
@@ -302,6 +304,8 @@ fun WidgetSettingsDialog(
     onSave: (
         showEvent: Boolean,
         showHistory: Boolean,
+        showClock: Boolean,
+        showPrayerTimes: Boolean,
         eventType: WidgetEventType,
         primaryCalendar: ActiveCalendarType,
         transparency: Int,
@@ -312,6 +316,8 @@ fun WidgetSettingsDialog(
     val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     var localShowEvent by remember { mutableStateOf(showEvent) }
     var localShowHistory by remember { mutableStateOf(showHistory) }
+    var localShowClock by remember { mutableStateOf(showClock) }
+    var localShowPrayerTimes by remember { mutableStateOf(showPrayerTimes) }
     var localEventType by remember { mutableStateOf(eventType) }
     var localPrimaryCalendar by remember { mutableStateOf(primaryCalendar) }
     var localTransparency by remember { mutableFloatStateOf(transparency.toFloat()) }
@@ -340,6 +346,18 @@ fun WidgetSettingsDialog(
         AppLanguage.SORANI -> "نیشاندانی لە مێژوودا ئەمڕۆ"
         AppLanguage.PERSIAN -> "نمایش امروز در تاریخ"
         AppLanguage.TURKISH -> "Tarihte bugünü göster"
+    }
+    val sectionClock = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Nîşandana saetê di wîcetê de"
+        AppLanguage.SORANI -> "نیشاندانی کاتژمێر لە ویجتدا"
+        AppLanguage.PERSIAN -> "نمایش ساعت در ویجت"
+        AppLanguage.TURKISH -> "Widget'ta saati göster"
+    }
+    val sectionPrayerTimes = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Nîşandana demên nimêjê di wîcetê de"
+        AppLanguage.SORANI -> "نیشاندانی کاتەکانی نوێژ لە ویجتدا"
+        AppLanguage.PERSIAN -> "نمایش اوقات شرعی در ویجت"
+        AppLanguage.TURKISH -> "Widget'ta namaz vakitlerini göster"
     }
     val sectionTransparency = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Şeffafiya paşxanê"
@@ -665,6 +683,48 @@ fun WidgetSettingsDialog(
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { localShowClock = !localShowClock }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = sectionClock,
+                            modifier = Modifier.weight(1f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Switch(
+                            checked = localShowClock,
+                            onCheckedChange = { localShowClock = it }
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { localShowPrayerTimes = !localShowPrayerTimes }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = sectionPrayerTimes,
+                            modifier = Modifier.weight(1f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Switch(
+                            checked = localShowPrayerTimes,
+                            onCheckedChange = { localShowPrayerTimes = it }
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
                     // 5. Background transparency
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -699,6 +759,8 @@ fun WidgetSettingsDialog(
                         onSave(
                             localShowEvent,
                             localShowHistory,
+                            localShowClock,
+                            localShowPrayerTimes,
                             localEventType,
                             localPrimaryCalendar,
                             localTransparency.roundToInt(),
