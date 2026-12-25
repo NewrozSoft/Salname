@@ -156,12 +156,22 @@ fun PrayerTimesCard(
                                 overflow = TextOverflow.Ellipsis
                             )
                             if (isUpdatingLocation) {
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(12.dp),
-                                    strokeWidth = 1.5.dp,
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
                                     color = MaterialTheme.colorScheme.primary
                                 )
+                            } else {
+                                IconButton(
+                                    onClick = onRefreshLocationClick,
+                                    modifier = Modifier.size(24.dp).padding(start = 4.dp)
+                                ) {
+                                    VectorRefreshIcon(
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
                         }
                     }

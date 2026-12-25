@@ -39,6 +39,11 @@ class PrayerLocationManager(private val context: Context) {
         return finePermission || coarsePermission
     }
 
+    fun isGpsEnabled(): Boolean {
+        return locationManager?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true ||
+                locationManager?.isProviderEnabled(LocationManager.NETWORK_PROVIDER) == true
+    }
+
     @SuppressLint("MissingPermission")
     fun fetchCurrentLocation(onResult: (UserLocationResult?) -> Unit) {
         if (!hasLocationPermission() || locationManager == null) {

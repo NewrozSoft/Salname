@@ -615,6 +615,10 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         return true
     }
 
+    fun isGpsEnabled(): Boolean {
+        return locationManager.isGpsEnabled()
+    }
+
     fun selectPrayerCity(
         cityName: String,
         latitude: Double,

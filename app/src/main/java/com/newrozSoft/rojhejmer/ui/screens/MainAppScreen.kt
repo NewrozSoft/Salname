@@ -113,6 +113,21 @@ fun MainAppScreen(
     var showSplash by rememberSaveable { mutableStateOf(true) }
     var headerMonth by remember { mutableIntStateOf(currentKurdishMonth()) }
 
+    val enableGpsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        viewModel.fetchGpsLocation { success ->
+            if (!success) {
+                prayerLocationError = when (lang) {
+                    AppLanguage.KURMANJI -> "Nehat dîtin. Ji kerema xwe ve GPS veke."
+                    AppLanguage.SORANI -> "نەدۆزرایەوە. تکایە GPS بکەرەوە."
+                    AppLanguage.PERSIAN -> "یافت نشد. لطفاً GPS را روشن کنید."
+                    AppLanguage.TURKISH -> "Bulunamadı. Lütfen GPS'i açın."
+                }
+            }
+        }
+    }
+
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -120,12 +135,17 @@ fun MainAppScreen(
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         if (isGranted) {
             prayerLocationError = null
-            viewModel.fetchGpsLocation { success ->
-                if (!success) {
-                    val error = locationErrorMessage(lang, permissionDenied = false)
-                    prayerLocationError = error
-                    if (!showPrayerCityDialog) {
-                        Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+            if (!viewModel.isGpsEnabled()) {
+                val intent = android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                enableGpsLauncher.launch(intent)
+            } else {
+                viewModel.fetchGpsLocation { success ->
+                    if (!success) {
+                        val error = locationErrorMessage(lang, permissionDenied = false)
+                        prayerLocationError = error
+                        if (!showPrayerCityDialog) {
+                            Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
             }
@@ -135,6 +155,39 @@ fun MainAppScreen(
             if (!showPrayerCityDialog) {
                 Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    val triggerGpsRefresh: () -> Unit = {
+        prayerLocationError = null
+        if (ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            if (!viewModel.isGpsEnabled()) {
+                val intent = Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                enableGpsLauncher.launch(intent)
+            } else {
+                viewModel.fetchGpsLocation { success ->
+                    if (!success) {
+                        val error = locationErrorMessage(lang, permissionDenied = false)
+                        prayerLocationError = error
+                        Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
         }
     }
 
@@ -441,15 +494,7 @@ fun MainAppScreen(
                                         uiState = uiState,
                                         modifier = Modifier.padding(innerPadding),
                                         onPrayerSettingsClick = { showPrayerSettingsDialog = true },
-                                        onRequestPrayerLocation = {
-                                            prayerLocationError = null
-                                            locationPermissionLauncher.launch(
-                                                arrayOf(
-                                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                                )
-                                            )
-                                        }
+                                        onRequestPrayerLocation = triggerGpsRefresh
                                     )
                                 }
                                 AppNavigationTab.CONVERTER -> {
@@ -593,15 +638,7 @@ fun MainAppScreen(
                                     prayerLocationError = null
                                     showPrayerCityDialog = true
                                 },
-                                onRefreshGpsClick = {
-                                    prayerLocationError = null
-                                    locationPermissionLauncher.launch(
-                                        arrayOf(
-                                            Manifest.permission.ACCESS_FINE_LOCATION,
-                                            Manifest.permission.ACCESS_COARSE_LOCATION
-                                        )
-                                    )
-                                },
+                                onRefreshGpsClick = triggerGpsRefresh,
                                 onDismiss = { showPrayerSettingsDialog = false }
                             )
                         }
