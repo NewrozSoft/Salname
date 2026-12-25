@@ -101,7 +101,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
 
     private val prefsManager = PreferencesManager(application)
     private val locationManager = PrayerLocationManager(application)
-    private val prayerDbHelper = PrayerTimesDatabaseHelper(application)
+    private val prayerDbHelper = PrayerTimesDatabaseHelper.getInstance(application)
     private val _uiState: MutableStateFlow<CalendarUiState>
     val uiState: StateFlow<CalendarUiState>
 

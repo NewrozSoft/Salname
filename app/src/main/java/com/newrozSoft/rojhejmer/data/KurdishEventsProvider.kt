@@ -658,11 +658,19 @@ object KurdishEventsProvider {
         list
     }
 
+    private val eventsByDateMap: Map<Pair<Int, Int>, List<KurdishEvent>> by lazy {
+        events.groupBy { Pair(it.month, it.day) }
+    }
+
+    private val eventsByMonthMap: Map<Int, List<KurdishEvent>> by lazy {
+        events.groupBy { it.month }
+    }
+
     /**
      * Gets events for a specific day in the Kurdish/Solar calendar, optionally appending Hijri/Islamic events.
      */
     fun getEventsForDay(month: Int, day: Int, hijriMonth: Int? = null, hijriDay: Int? = null): List<KurdishEvent> {
-        val solarEvents = events.filter { it.month == month && it.day == day }
+        val solarEvents = eventsByDateMap[Pair(month, day)].orEmpty()
         if (hijriMonth == null || hijriDay == null) return solarEvents
 
         val islamicEvents = islamicEventsMap[Pair(hijriMonth, hijriDay)].orEmpty()
@@ -670,6 +678,6 @@ object KurdishEventsProvider {
     }
 
     fun getEventsForMonth(month: Int): List<KurdishEvent> {
-        return events.filter { it.month == month }
+        return eventsByMonthMap[month].orEmpty()
     }
 }

@@ -98,17 +98,19 @@ fun EventsListScreen(
     var selectedCategoryFilter by remember { mutableStateOf<EventCategory?>(null) }
     var onlyHolidaysFilter by remember { mutableStateOf(false) }
 
-    val allEvents = KurdishEventsProvider.events
+    val allEvents = remember { KurdishEventsProvider.events }
 
-    val filteredEvents = allEvents.filter { event ->
-        val title = AppLocalization.toLatinDigits(if (lang.isRtl) event.titleSorani else event.titleKurmanji)
-        val desc = AppLocalization.toLatinDigits(if (lang.isRtl) event.descriptionSorani else event.descriptionKurmanji)
+    val filteredEvents = remember(allEvents, searchQuery, selectedCategoryFilter, onlyHolidaysFilter, lang) {
+        allEvents.filter { event ->
+            val title = AppLocalization.toLatinDigits(if (lang.isRtl) event.titleSorani else event.titleKurmanji)
+            val desc = AppLocalization.toLatinDigits(if (lang.isRtl) event.descriptionSorani else event.descriptionKurmanji)
 
-        val matchesSearch = searchQuery.isBlank() || title.contains(searchQuery, ignoreCase = true) || desc.contains(searchQuery, ignoreCase = true)
-        val matchesCategory = selectedCategoryFilter == null || event.category == selectedCategoryFilter
-        val matchesHoliday = !onlyHolidaysFilter || event.isHoliday
+            val matchesSearch = searchQuery.isBlank() || title.contains(searchQuery, ignoreCase = true) || desc.contains(searchQuery, ignoreCase = true)
+            val matchesCategory = selectedCategoryFilter == null || event.category == selectedCategoryFilter
+            val matchesHoliday = !onlyHolidaysFilter || event.isHoliday
 
-        matchesSearch && matchesCategory && matchesHoliday
+            matchesSearch && matchesCategory && matchesHoliday
+        }
     }
 
     val chipColors = FilterChipDefaults.filterChipColors(

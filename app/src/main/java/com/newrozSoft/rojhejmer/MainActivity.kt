@@ -24,11 +24,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             MainAppScreen(viewModel = calendarViewModel)
         }
-        lifecycleScope.launch(Dispatchers.Default) {
-            SalnameWidgetProvider.updateAllWidgets(this@MainActivity)
-            PrayerTimesWidgetProvider.updateAllWidgets(this@MainActivity)
-            SalnameNotificationManager.updateNotification(this@MainActivity)
-        }
     }
 
     override fun onResume() {

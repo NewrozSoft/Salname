@@ -962,13 +962,15 @@ fun SelectedDayDetailsCard(
     val themeOnPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
     val themeOutline = MaterialTheme.colorScheme.outline
 
-    val cardBorderBrush = Brush.linearGradient(
-        colors = listOf(
-            themePrimary.copy(alpha = 0.9f),
-            themeSecondary.copy(alpha = 0.8f),
-            themePrimary.copy(alpha = 0.7f)
+    val cardBorderBrush = remember(themePrimary, themeSecondary) {
+        Brush.linearGradient(
+            colors = listOf(
+                themePrimary.copy(alpha = 0.9f),
+                themeSecondary.copy(alpha = 0.8f),
+                themePrimary.copy(alpha = 0.7f)
+            )
         )
-    )
+    }
 
     Card(
         modifier = modifier.shadow(

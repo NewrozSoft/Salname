@@ -191,7 +191,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                     val lng = prefs.prayerLongitude
                     val cityName = prefs.prayerCityName
                     val dateString = String.format(Locale.US, "%02d-%02d", gMonth, gDay)
-                    val dbHelper = PrayerTimesDatabaseHelper(context)
+                    val dbHelper = PrayerTimesDatabaseHelper.getInstance(context)
                     val dbTimes = dbHelper.getPrayerTimesForLocation(lat, lng, dateString)
 
                     val fajrOffset = prefs.prayerFajrOffset
@@ -274,26 +274,6 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                 }
             } else {
                 views.setViewVisibility(R.id.widget_salname_prayer_container, View.GONE)
-            }
-
-            // Daily Event
-            if (prefs.isWidgetShowEvent) {
-                val eventTitle = resolveWidgetEventTitle(
-                    prefs = prefs,
-                    lang = lang,
-                    kMonth = today.kurdishDate.month,
-                    kDay = today.kurdishDate.day,
-                    gMonth = gMonth,
-                    gDay = gDay
-                )
-                if (eventTitle != null) {
-                    views.setTextViewText(R.id.widget_event_text, "🎉 $eventTitle")
-                    views.setViewVisibility(R.id.widget_event_text, View.VISIBLE)
-                } else {
-                    views.setViewVisibility(R.id.widget_event_text, View.GONE)
-                }
-            } else {
-                views.setViewVisibility(R.id.widget_event_text, View.GONE)
             }
 
             // Today in History (Scrollable ListView)

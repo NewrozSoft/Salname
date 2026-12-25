@@ -205,7 +205,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             val tzOffsetHours = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 3600000.0
 
             val dateString = String.format(Locale.US, "%02d-%02d", gMonth, gDay)
-            val dbHelper = PrayerTimesDatabaseHelper(context)
+            val dbHelper = PrayerTimesDatabaseHelper.getInstance(context)
             val dbTimes = dbHelper.getPrayerTimesForLocation(lat, lng, dateString)
 
             val fajrOffset = prefs.prayerFajrOffset

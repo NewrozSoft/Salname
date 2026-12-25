@@ -1431,7 +1431,7 @@ fun PrayerCityDialog(
 ) {
     val layoutDir = if (currentLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val context = LocalContext.current
-    val dbHelper = remember { PrayerTimesDatabaseHelper(context.applicationContext) }
+    val dbHelper = remember { PrayerTimesDatabaseHelper.getInstance(context.applicationContext) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<PrayerCity>>(emptyList()) }
     var isSearching by remember { mutableStateOf(false) }

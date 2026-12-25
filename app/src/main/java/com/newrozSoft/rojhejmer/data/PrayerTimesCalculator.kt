@@ -208,8 +208,11 @@ object PrayerTimesCalculator {
             remainingMillis = next.second.time - currentTime.time
         } else {
             nextType = PrayerType.FAJR
-            val tomorrowFajrTime = prayerTimes.fajrDate.time + 24 * 3600 * 1000L
-            remainingMillis = (tomorrowFajrTime - currentTime.time).coerceAtLeast(0L)
+            val cal = Calendar.getInstance().apply {
+                time = prayerTimes.fajrDate
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+            remainingMillis = (cal.timeInMillis - currentTime.time).coerceAtLeast(0L)
         }
 
         val totalSecs = remainingMillis / 1000

@@ -8,12 +8,22 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
-class PrayerTimesDatabaseHelper(private val context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
+class PrayerTimesDatabaseHelper private constructor(private val context: Context) :
+    SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION) {
 
     companion object {
         private const val DB_NAME = "rojhejmer_offline_times.db"
         private const val DB_VERSION = 5
         private const val TAG = "PrayerTimesDB"
+
+        @Volatile
+        private var instance: PrayerTimesDatabaseHelper? = null
+
+        fun getInstance(context: Context): PrayerTimesDatabaseHelper {
+            return instance ?: synchronized(this) {
+                instance ?: PrayerTimesDatabaseHelper(context.applicationContext).also { instance = it }
+            }
+        }
     }
 
     private val dbPath: String = context.getDatabasePath(DB_NAME).path
@@ -147,18 +157,20 @@ class PrayerTimesDatabaseHelper(private val context: Context) : SQLiteOpenHelper
      */
     fun getNearestCityName(lat: Double, lng: Double): String? {
         var cityName: String? = null
+        val threshold = 1.5
         try {
             val db = readableDatabase
             val cursor = db.rawQuery(
                 "SELECT name, ((lat - ?) * (lat - ?) + (lon - ?) * (lon - ?)) AS dist " +
-                    "FROM cities ORDER BY dist ASC LIMIT 1",
-                arrayOf(lat.toString(), lat.toString(), lng.toString(), lng.toString())
+                    "FROM cities WHERE abs(lat - ?) < ? AND abs(lon - ?) < ? ORDER BY dist ASC LIMIT 1",
+                arrayOf(
+                    lat.toString(), lat.toString(), lng.toString(), lng.toString(),
+                    lat.toString(), threshold.toString(), lng.toString(), threshold.toString()
+                )
             )
             if (cursor.moveToFirst()) {
                 val distSq = cursor.getDouble(1)
-                // Only accept cities within ~150 km so users far from the offline
-                // database region are not assigned a wrong city.
-                if (distSq <= 1.5 * 1.5) {
+                if (distSq <= threshold * threshold) {
                     cityName = cursor.getString(0)
                 }
             }

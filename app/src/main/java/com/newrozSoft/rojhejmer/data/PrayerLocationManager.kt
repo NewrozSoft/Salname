@@ -21,7 +21,7 @@ data class UserLocationResult(
 
 class PrayerLocationManager(private val context: Context) {
 
-    private val dbHelper = PrayerTimesDatabaseHelper(context)
+    private val dbHelper = PrayerTimesDatabaseHelper.getInstance(context)
     private val locationManager: LocationManager? =
         context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
 
