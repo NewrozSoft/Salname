@@ -613,7 +613,7 @@ object KurdishEventsProvider {
     )
 
     private val topicsKurmanji = listOf(
-        Pair("Bûyera Dîrokî, Keşahsiyet û Çanda Kurdistanê", "Bîranîna kesayetî, çand, dîrok û kevneşopiya delal a gelê Kurd"),
+        Pair("Bûyera Dîrokî, Kesayet û Çanda Kurdistanê", "Bîranîna kesayetî, çand, dîrok û kevneşopiya delal a gelê Kurd"),
         Pair("Dîroka Edebiyata Kurdî û Helbestvanan", "Rêzgirtina li helbestvan û edîbên mezin ên edebiyata klasîk û nûjen a Kurdî"),
         Pair("Xweza, Folklor û Hunerê Kurdistanê", "Bîranîna adet, cejnên kevnar û hunera delal a Kurdistanê"),
         Pair("Dîroka Serhildan, Têkoşîn û Berxwedanê", "Rêzgirtina li têkoşer, rêber û qahremanên rêya azadiyê"),
