@@ -779,7 +779,12 @@ fun MonthGrid(
                 val isToday = (fullDate.jdn == todayDate.jdn)
                 val isSelected = (fullDate.jdn == selectedDate.jdn)
                 val isWeekend = uiState.weekendDays.contains(fullDate.dayOfWeek)
-                val hasEvents = KurdishEventsProvider.getEventsForDay(fullDate.kurdishDate.month, fullDate.kurdishDate.day).isNotEmpty()
+                val hasEvents = KurdishEventsProvider.getEventsForDay(
+                    fullDate.kurdishDate.month,
+                    fullDate.kurdishDate.day,
+                    fullDate.hijriDate.month,
+                    fullDate.hijriDate.day
+                ).isNotEmpty()
                 val hasNotes = userNotes.any {
                     it.kurdishYear == fullDate.kurdishDate.year &&
                             it.kurdishMonth == fullDate.kurdishDate.month &&

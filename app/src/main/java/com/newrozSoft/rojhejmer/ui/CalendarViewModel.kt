@@ -493,8 +493,15 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun getEventsForSelectedDate(): List<KurdishEvent> {
-        val kDate = _uiState.value.selectedDate.kurdishDate
-        return KurdishEventsProvider.getEventsForDay(kDate.month, kDate.day)
+        val selected = _uiState.value.selectedDate
+        val kDate = selected.kurdishDate
+        val hDate = selected.hijriDate
+        return KurdishEventsProvider.getEventsForDay(
+            month = kDate.month,
+            day = kDate.day,
+            hijriMonth = hDate.month,
+            hijriDay = hDate.day
+        )
     }
 
     fun getHistoricalEventsForSelectedDate(): List<HistoricalEvent> {

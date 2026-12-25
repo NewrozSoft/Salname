@@ -112,7 +112,12 @@ object SalnameNotificationManager {
         val eventLines = mutableListOf<String>()
 
         if (prefs.isNotificationShowEvent) {
-            val events = KurdishEventsProvider.getEventsForDay(today.kurdishDate.month, today.kurdishDate.day)
+            val events = KurdishEventsProvider.getEventsForDay(
+                today.kurdishDate.month,
+                today.kurdishDate.day,
+                today.hijriDate.month,
+                today.hijriDate.day
+            )
             if (events.isNotEmpty()) {
                 val evTitle = if (lang.isRtl) {
                     events.first().titleSorani
