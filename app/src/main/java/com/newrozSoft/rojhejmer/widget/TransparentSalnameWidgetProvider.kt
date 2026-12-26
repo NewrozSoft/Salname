@@ -32,4 +32,9 @@ class TransparentSalnameWidgetProvider : AppWidgetProvider() {
             SalnameNotificationManager.updateNotification(context)
         }
     }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        SalnameWidgetProvider.scheduleClockTick(context)
+    }
 }

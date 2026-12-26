@@ -10,8 +10,12 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.core.content.ContextCompat
 import java.util.Locale
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 data class UserLocationResult(
     val latitude: Double,
@@ -24,6 +28,7 @@ class PrayerLocationManager(private val context: Context) {
     private val dbHelper = PrayerTimesDatabaseHelper.getInstance(context)
     private val locationManager: LocationManager? =
         context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     fun hasLocationPermission(): Boolean {
         val finePermission = ContextCompat.checkSelfPermission(
@@ -46,60 +51,88 @@ class PrayerLocationManager(private val context: Context) {
 
     @SuppressLint("MissingPermission")
     fun fetchCurrentLocation(onResult: (UserLocationResult?) -> Unit) {
-        if (!hasLocationPermission() || locationManager == null) {
+        val lm = locationManager
+        if (!hasLocationPermission() || lm == null) {
             onResult(null)
             return
         }
 
-        var lastLocation: Location? = null
-        try {
-            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                lastLocation = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-            }
-            if (lastLocation == null && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                lastLocation = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-            }
+        // All blocking work (last-known lookup, Geocoder lookup, SQLite fallback) runs off the
+        // main thread so app startup and UI interaction are never blocked by GPS resolution.
+        backgroundExecutor.execute {
+            var lastLocation: Location? = null
+            try {
+                if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                    lastLocation = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                }
+                if (lastLocation == null && lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                    lastLocation = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                }
 
-            if (lastLocation != null) {
-                val city = resolveCityName(lastLocation.latitude, lastLocation.longitude)
-                onResult(UserLocationResult(lastLocation.latitude, lastLocation.longitude, city))
-                return
-            }
+                if (lastLocation != null) {
+                    val lat = lastLocation.latitude
+                    val lng = lastLocation.longitude
+                    val city = resolveCityName(lat, lng)
+                    postResult(onResult, UserLocationResult(lat, lng, city))
+                    return@execute
+                }
 
-            // Single location update fallback listener
-            val singleListener = object : LocationListener {
-                override fun onLocationChanged(location: Location) {
-                    val city = resolveCityName(location.latitude, location.longitude)
-                    onResult(UserLocationResult(location.latitude, location.longitude, city))
+                val provider = when {
+                    lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+                    lm.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+                    else -> null
+                }
+
+                if (provider == null) {
+                    postResult(onResult, null)
+                    return@execute
+                }
+
+                // Listener registration needs a Looper, so register it on the main thread.
+                mainHandler.post {
+                    val singleListener = object : LocationListener {
+                        private var handled = false
+
+                        override fun onLocationChanged(location: Location) {
+                            if (handled) return
+                            handled = true
+                            try {
+                                lm.removeUpdates(this)
+                            } catch (_: Exception) {}
+                            val lat = location.latitude
+                            val lng = location.longitude
+                            backgroundExecutor.execute {
+                                val city = resolveCityName(lat, lng)
+                                postResult(onResult, UserLocationResult(lat, lng, city))
+                            }
+                        }
+
+                        @Deprecated("Deprecated in Java")
+                        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                        override fun onProviderEnabled(provider: String) {}
+                        override fun onProviderDisabled(provider: String) {}
+                    }
+
                     try {
-                        locationManager.removeUpdates(this)
-                    } catch (_: Exception) {}
+                        lm.requestLocationUpdates(
+                            provider,
+                            0L,
+                            0f,
+                            singleListener,
+                            Looper.getMainLooper()
+                        )
+                    } catch (_: Exception) {
+                        postResult(onResult, null)
+                    }
                 }
-
-                @Deprecated("Deprecated in Java")
-                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
-                override fun onProviderEnabled(provider: String) {}
-                override fun onProviderDisabled(provider: String) {}
+            } catch (_: Exception) {
+                postResult(onResult, null)
             }
-
-            val provider = when {
-                locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
-                locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
-                else -> null
-            }
-
-            if (provider != null) {
-                try {
-                    locationManager.requestLocationUpdates(provider, 0L, 0f, singleListener)
-                } catch (_: Exception) {
-                    onResult(null)
-                }
-            } else {
-                onResult(null)
-            }
-        } catch (_: Exception) {
-            onResult(null)
         }
+    }
+
+    private fun postResult(onResult: (UserLocationResult?) -> Unit, result: UserLocationResult?) {
+        mainHandler.post { onResult(result) }
     }
 
     @Suppress("UNUSED_PARAMETER")
@@ -124,5 +157,12 @@ class PrayerLocationManager(private val context: Context) {
         }
 
         return String.format(Locale.US, "%.2f, %.2f", lat, lng)
+    }
+
+    companion object {
+        private val backgroundExecutor: ExecutorService =
+            Executors.newSingleThreadExecutor { runnable ->
+                Thread(runnable, "PrayerLocationWorker").apply { isDaemon = true }
+            }
     }
 }

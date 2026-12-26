@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 enum class AppNavigationTab {
     CALENDAR,
@@ -200,19 +202,29 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         _uiState = MutableStateFlow(initialState)
         uiState = _uiState.asStateFlow()
 
-        SalnameNotificationManager.updateNotification(application)
+        runInBackground {
+            SalnameNotificationManager.updateNotification(application)
+        }
+    }
 
-        if (savedPrayerEnabled && savedPrayerAutoGps) {
-            fetchGpsLocation()
+    private fun runInBackground(block: () -> Unit) {
+        backgroundExecutor.execute {
+            try {
+                block()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
     fun setAppLanguage(language: AppLanguage) {
         prefsManager.language = language
         _uiState.value = _uiState.value.copy(currentLanguage = language)
-        SalnameWidgetProvider.updateAllWidgets(getApplication())
-        PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
-        SalnameNotificationManager.updateNotification(getApplication())
+        runInBackground {
+            SalnameWidgetProvider.updateAllWidgets(getApplication())
+            PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+            SalnameNotificationManager.updateNotification(getApplication())
+        }
     }
 
     fun setDarkTheme(enabled: Boolean) {
@@ -232,13 +244,17 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             currentLanguage = language,
             isOnboardingCompleted = true
         )
-        SalnameWidgetProvider.updateAllWidgets(getApplication())
-        SalnameNotificationManager.updateNotification(getApplication())
+        runInBackground {
+            SalnameWidgetProvider.updateAllWidgets(getApplication())
+            SalnameNotificationManager.updateNotification(getApplication())
+        }
     }
 
     fun setActiveCalendar(calendarType: ActiveCalendarType) {
         prefsManager.activeCalendar = calendarType
-        SalnameWidgetProvider.updateAllWidgets(getApplication())
+        runInBackground {
+            SalnameWidgetProvider.updateAllWidgets(getApplication())
+        }
         val selected = _uiState.value.selectedDate
         val newYear = when (calendarType) {
             ActiveCalendarType.KURDISH -> selected.kurdishDate.year
@@ -306,8 +322,10 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             widgetTextSize = textSize
         )
 
-        SalnameWidgetProvider.updateAllWidgets(getApplication())
-        PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+        runInBackground {
+            SalnameWidgetProvider.updateAllWidgets(getApplication())
+            PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+        }
     }
 
     fun updateNotificationSettings(
@@ -337,7 +355,9 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             notificationShowHijri = showHijri
         )
 
-        SalnameNotificationManager.updateNotification(getApplication())
+        runInBackground {
+            SalnameNotificationManager.updateNotification(getApplication())
+        }
     }
 
     fun selectTab(tab: AppNavigationTab) {
@@ -591,6 +611,9 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             return false
         }
 
+        val wasEnabled = prefsManager.isPrayerTimesEnabled
+        val wasAutoGps = prefsManager.isPrayerAutoGps
+
         prefsManager.isPrayerTimesEnabled = enabled
         prefsManager.isPrayerAutoGps = autoGps
         prefsManager.prayerFajrOffset = fajrOffset
@@ -614,9 +637,11 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             prayerTimes = pTimes
         )
 
-        PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+        runInBackground {
+            PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+        }
 
-        if (enabled && autoGps) {
+        if (enabled && autoGps && (!wasEnabled || !wasAutoGps)) {
             fetchGpsLocation()
         }
         return true
@@ -651,7 +676,9 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             prayerTimes = newPrayerTimes,
             isUpdatingLocation = false
         )
-        PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+        runInBackground {
+            PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+        }
     }
 
     fun fetchGpsLocation(onResult: ((Boolean) -> Unit)? = null) {
@@ -682,5 +709,12 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
                 onResult?.invoke(false)
             }
         }
+    }
+
+    companion object {
+        private val backgroundExecutor: ExecutorService =
+            Executors.newSingleThreadExecutor { runnable ->
+                Thread(runnable, "SalnameBgWorker").apply { isDaemon = true }
+            }
     }
 }

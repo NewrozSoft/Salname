@@ -25,18 +25,16 @@
             android:id="@+id/widget_clock_container_ltr"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="start|center_vertical"
+            android:gravity="left|center_vertical"
             android:layout_marginTop="2dp"
             android:layout_marginBottom="4dp"
             android:visibility="gone">
 
-            <TextClock
+            <TextView
                 android:id="@+id/widget_clock_ltr"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:format12Hour="HH:mm"
-                android:format24Hour="HH:mm"
-                android:gravity="start"
+                android:gravity="left"
                 android:textColor="#FFD700"
                 android:textSize="30sp"
                 android:textStyle="bold"
@@ -52,18 +50,16 @@
             android:id="@+id/widget_clock_container_rtl"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="end|center_vertical"
+            android:gravity="right|center_vertical"
             android:layout_marginTop="2dp"
             android:layout_marginBottom="4dp"
             android:visibility="gone">
 
-            <TextClock
+            <TextView
                 android:id="@+id/widget_clock_rtl"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:format12Hour="HH:mm"
-                android:format24Hour="HH:mm"
-                android:gravity="end"
+                android:gravity="right"
                 android:textColor="#FFD700"
                 android:textSize="30sp"
                 android:textStyle="bold"
@@ -90,7 +86,7 @@
                     android:id="@+id/widget_day_header_row_ltr"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical|start"
+                    android:gravity="center_vertical|left"
                     android:orientation="horizontal"
                     android:visibility="gone">
 
@@ -118,7 +114,7 @@
                     android:id="@+id/widget_day_header_row_rtl"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical|end"
+                    android:gravity="center_vertical|right"
                     android:orientation="horizontal"
                     android:visibility="gone">
 

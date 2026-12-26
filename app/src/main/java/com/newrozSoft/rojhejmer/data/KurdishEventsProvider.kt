@@ -5,18 +5,6 @@ import com.newrozSoft.rojhejmer.model.KurdishEvent
 
 object KurdishEventsProvider {
 
-    private val soraniMonths = listOf(
-        "خاکەلێوە", "گوڵان", "جۆزەردان", "پۆشپەڕ", "گەلاوێژ", "خەرمانان",
-        "ڕەزبەر", "گەڵاڕێزان", "سەرماوەز", "بەفرانبار", "ڕێبەندان", "ڕەشەمە"
-    )
-
-    private val kurmanjiMonths = listOf(
-        "Xakelêve", "Gulan", "Cozerdan", "Pûşper", "Gelawêj", "Xermanan",
-        "Rezber", "Gellarêzan", "Sermawez", "Befranbar", "Rêbendan", "Reşeme"
-    )
-
-    private val monthDays = listOf(31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29)
-
     // Hijri / Islamic Events Map (Dynamic lookup by Hijri month & day)
     private val islamicEventsMap = mapOf(
         Pair(1, 1) to listOf(
@@ -283,9 +271,9 @@ object KurdishEventsProvider {
         Pair(4, 20) to listOf(
             KurdishEvent("ev_4_20_1", 4, 20, "ڕۆژی جیهانیی دانیشتووان", "Roja Cîhanî ya Nifûsê", "ڕۆژی ڕێزگرتن لە گەشە و هاوسەنگیی جەماوەر لە جیهاندا", "Roja rêzgirtina li hevsengiya nifûsa cîhanê", false, EventCategory.GLOBAL)
         ),
-        Pair(4, 22) to listOf(
+   /*     Pair(4, 22) to listOf(
             KurdishEvent("ev_4_22_1", 4, 22, "ترۆرکردنی د. عەبدولڕەحمان قاسملوو", "Terorkirina Dr. Ebdulrehman Qasimlo", "ساڵیادی ترۆرکردنی ڕێبەری کورد د. عەبدولڕەحمان قاسملوو (۱۹۸۹)", "Salvegera terorkirina rêberê Kurd Dr. Qasimlo (1989)", true, EventCategory.HOLIDAY)
-        ),
+        ),*/
         Pair(4, 23) to listOf(
             KurdishEvent("ev_4_23_1", 4, 23, "کۆمەڵکوژی دۆڵی زیلان (١٩٣٠)", "Komkujiya Geliyê Zîlanê (1930)", "ساڵیادی کارەساتی قڕکردنی هەزاران کوردی بێتاوان لە دۆڵی زیلان", "Komkujiya bi hezaran Kurdan li geliyê Zîlanê ji aliyê dewletê ve", false, EventCategory.HISTORICAL),
             KurdishEvent("ev_4_23_2", 4, 23, "دەستپێکردنی کەناڵی مۆسیقای Vîn TV (٢٠٠٧)", "Weşana Yekem a Vîn TV (2007)", "ساڵیادی بلاوبوونەوەی کەناڵی ئاسمانیی مۆسیقای کوردی ڤین تیڤی", "Derketina kanala muzîkê Vîn TV li Duhokê", false, EventCategory.KURDISH)
@@ -322,7 +310,7 @@ object KurdishEventsProvider {
             KurdishEvent("ev_5_10_1", 5, 10, "ڕۆژی جیهانیی شیری دایک", "Roja Cîhanî ya Şîrê Dayikê", "ڕۆژی هۆشیاری سەبارەت بە گرنگیی شیری دایک بۆ منداڵ", "Roja hişyariya li ser giringiya şîrê dayikê", false, EventCategory.GLOBAL)
         ),
         Pair(5, 15) to listOf(
-            KurdishEvent("ev_5_15_1", 5, 15, "دەستپێکردنی خەباتی چەکداری (۱۵ی تەباخ)", "Destpêkirina Têkoşîna Çekdarî (15 Tebax)", "ساڵیادی دەستپێکردنی خەباتی رزگاریخوازی گەلی کورد (۱۹۸۴)", "Destpêkirina têkoşîna rizgariya neteweyî (1984)", false, EventCategory.HISTORICAL),
+         //   KurdishEvent("ev_5_15_1", 5, 15, "دەستپێکردنی خەباتی چەکداری (۱۵ی تەباخ)", "Destpêkirina Têkoşîna Çekdarî (15 Tebax)", "ساڵیادی دەستپێکردنی خەباتی رزگاریخوازی گەلی کورد (۱۹۸۴)", "Destpêkirina têkoşîna rizgariya neteweyî (1984)", false, EventCategory.HISTORICAL),
             KurdishEvent("ev_5_15_2", 5, 15, "کۆچی دوایی سەید عەلی ئەسغەری کوردستانی (١٩٣٧)", "Koça Dawî ya Seyîd Elî Esxer Kurdistanî", "ساڵیادی کۆچی دوایی مامۆستای گۆرانی و مەقامی ڕەسەنی سنە سەید عەلی ئەسغەری کوردستانی", "Salvegera koça dawî ya hunermendê navdar Seyîd Elî Esxer Kurdistanî", false, EventCategory.DEATH)
         ),
         Pair(5, 17) to listOf(
@@ -377,20 +365,18 @@ object KurdishEventsProvider {
         Pair(6, 25) to listOf(
             KurdishEvent("ev_6_25_1", 6, 25, "ڕیفراندۆمی سەربەخۆیی کوردستان", "Referandûma Serxwebûna Kurdistanê", "دەنگدانی مێژوویی گەلی کوردستان بۆ سەربەخۆیی (۲۰۱۷)", "Dengdana dîrokî ya gelê Kurdistanê ji bo serxwebûnê (2017)", true, EventCategory.HOLIDAY)
         ),
-        Pair(6, 26) to listOf(
+      /*  Pair(6, 26) to listOf(
             KurdishEvent("ev_6_26_1", 6, 26, "ترۆرکردنی د. صادق شەرەفكەندی", "Terorkirina Dr. Sadiq Şerefkendî", "ساڵیادی ترۆرکردنی د. صادق شەرەفكەندی لە بەرلین (۱۹۹۲)", "Salvegera terorkirina Dr. Sadiq Şerefkendî li Berlinê (1992)", false, EventCategory.HISTORICAL)
-        ),
+        ),*/
         Pair(6, 29) to listOf(
             KurdishEvent("ev_6_29_1", 6, 29, "ڕزگارکردنی قودس لەلایەن سەلاحەدینی ایوبی (١١٨٧)", "Girtina Beyt-ul-Muqeddes ji aliyê Selahedîn Eyûbî", "ساڵیادی فەتحی قودس بە دەستی فەرماندەی ناوداری کورد سەلاحەدینی ایوبی", "Girtina bajarê Beyt-ul-Muqeddesê ji aliyê Siltan Selahedîn Eyûbî ve (1187)", false, EventCategory.HISTORICAL)
         ),
         Pair(6, 30) to listOf(
-            KurdishEvent("ev_6_30_1", 6, 30, "ڕۆژی جیهانیی نەخۆشیی ئۆلزهایمەر", "Roja Cîhanî ya Alzaymerê", "ڕۆژی ئاگاداری و پشدانی نەخۆشانی لەبیرچوونەوە", "Roja hişyariya li ser nexweşiya Alzaymerê", false, EventCategory.GLOBAL)
+            KurdishEvent("ev_6_30_1", 6, 30, "ڕۆژی جیهانیی نەخۆشیی ئۆلزهایمەر", "Roja Cîhanî ya Alzaymerê", "ڕۆژی ئاگاداری و پشدانی نەخۆشانی لەبیرچوونەوە", "Roja hişyariya li ser nexweşiya Alzaymerê", false, EventCategory.GLOBAL),
+            KurdishEvent("ev_6_30_2", 6, 30, "ڕۆژی جیهانیی ئاشتی", "Roja Cîhanî ya Aştiyê", "ڕۆژی جیهانیی خەبات بۆ ئاشتی و تەبا لە جیهان", "Roja cîhanî ya têkoşîna ji bo aştiyê", false, EventCategory.GLOBAL)
         ),
 
         // Month 7: Rezber (ڕەزبەر)
-        Pair(7, 1) to listOf(
-            KurdishEvent("ev_7_1_1", 7, 1, "ڕۆژی جیهانیی ئاشتی", "Roja Cîhanî ya Aştiyê", "ڕۆژی جیهانیی خەبات بۆ ئاشتی و تەبا لە جیهان", "Roja cîhanî ya têkoşîna ji bo aştiyê", false, EventCategory.GLOBAL)
-        ),
         Pair(7, 5) to listOf(
             KurdishEvent("ev_7_5_1", 7, 5, "ڕۆژی جیهانیی گەشتیاری", "Roja Cîhanî ya Geştiyariyê", "ڕۆژی نیشاندانی فەرهەنگ و سروشتی وڵاتان بۆ گەشتیاران", "Roja cîhanî ya nasandina çand û geştiyariyê", false, EventCategory.GLOBAL)
         ),
@@ -603,59 +589,12 @@ object KurdishEventsProvider {
         )
     )
 
-    private val topicsSorani = listOf(
-        Pair("یادکردی مێژوویی و فەرهەنگی کوردستان", "یادکردنەوەی کەلەپوور، کەسایەتییەکان و مێژووی پرشنگداری گەلی کورد"),
-        Pair("مێژووی ئەدەبیاتی کوردی و شاعیران", "ڕێزگرتن لە شاعیران و ئەدیبانی گەورەی ئەدەبی کلاسیک و هاوچەرخی کوردی"),
-        Pair("سروشت، فۆلکلۆری و که‌له‌پووری کوردستان", "یادکردنەوەی دابۆنەریت، جەژنە کەلەپوورییەکان و هونەری ڕەسەنی کوردی"),
-        Pair("مێژووی سەرهەڵدان، تێکۆشان و بەرخۆدان", "ڕێزلێنان لە تێکۆشەران، سەرکردەکان و قارەمانانی ڕێگەی ئازادی"),
-        Pair("فەرهەنگ، هونەر و مۆسیقای کوردی", "گەشەپێدان و پاراستنی فەرهەنگ، مۆسیقا، ڕەسەناتی و هونەری کوردی"),
-        Pair("یادکردی زانایان، نووسەران و ڕۆشنبیرانی کورد", "ڕێزگرتن لە مامۆستایان، زانایان، نووسەران و کەسایەتییە نەتەوەییەکانی کوردستان")
-    )
-
-    private val topicsKurmanji = listOf(
-        Pair("Bûyera Dîrokî, Kesayet û Çanda Kurdistanê", "Bîranîna kesayetî, çand, dîrok û kevneşopiya delal a gelê Kurd"),
-        Pair("Dîroka Edebiyata Kurdî û Helbestvanan", "Rêzgirtina li helbestvan û edîbên mezin ên edebiyata klasîk û nûjen a Kurdî"),
-        Pair("Xweza, Folklor û Hunerê Kurdistanê", "Bîranîna adet, cejnên kevnar û hunera delal a Kurdistanê"),
-        Pair("Dîroka Serhildan, Têkoşîn û Berxwedanê", "Rêzgirtina li têkoşer, rêber û qahremanên rêya azadiyê"),
-        Pair("Çand, Muzîk û Hunera Kurdî", "Geşepêdan û parastina çand, muzîk û hunera resen a Kurdî"),
-        Pair("Bîranîna Zana, Nivîskar û Ronakbîrên Kurd", "Rêzgirtina li mamoste, zana, nivîskar û kesayetiyên neteweyî yên Kurdistanê")
-    )
-
-    // Complete generated list of events for all 365 days of the year
+    // Complete list of defined events, ordered by month and day.
+    // Days without a specifically defined event stay empty (no placeholder topics are generated).
     val events: List<KurdishEvent> by lazy {
-        val list = mutableListOf<KurdishEvent>()
-
-        for (m in 1..12) {
-            val daysInMonth = monthDays[m - 1]
-            val sMonthName = soraniMonths[m - 1]
-            val kMonthName = kurmanjiMonths[m - 1]
-
-            for (d in 1..daysInMonth) {
-                val existingList = multiEventsMap[Pair(m, d)]
-                if (existingList != null && existingList.isNotEmpty()) {
-                    list.addAll(existingList)
-                } else {
-                    val topicIdx = (m * 31 + d) % topicsSorani.size
-                    val (tSBase, dSBase) = topicsSorani[topicIdx]
-                    val (tKBase, dKBase) = topicsKurmanji[topicIdx]
-
-                    list.add(
-                        KurdishEvent(
-                            id = "ev_${m}_${d}",
-                            month = m,
-                            day = d,
-                            titleSorani = "$tSBase (${d}ی $sMonthName)",
-                            titleKurmanji = "$tKBase (${d}'ê $kMonthName)",
-                            descriptionSorani = "$dSBase - ڕووداو و گەشەهاتەکانی ڕۆژی ${d}ی مانگی $sMonthName",
-                            descriptionKurmanji = "$dKBase - Bûyer û geşedanên roja ${d}'ê meha $kMonthName",
-                            isHoliday = false,
-                            category = EventCategory.KURDISH
-                        )
-                    )
-                }
-            }
-        }
-        list
+        multiEventsMap.entries
+            .sortedWith(compareBy({ it.key.first }, { it.key.second }))
+            .flatMap { it.value }
     }
 
     private val eventsByDateMap: Map<Pair<Int, Int>, List<KurdishEvent>> by lazy {

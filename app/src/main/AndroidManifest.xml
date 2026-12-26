@@ -4,6 +4,7 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
@@ -85,6 +86,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/prayer_times_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".notification.SalnameDailyRefreshReceiver"
+            android:exported="true"
+            android:label="Salname Daily Refresh">
+            <intent-filter>
+                <action android:name="com.newrozSoft.rojhejmer.action.DAILY_NOTIFICATION_REFRESH" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
         </receiver>
 
         <service

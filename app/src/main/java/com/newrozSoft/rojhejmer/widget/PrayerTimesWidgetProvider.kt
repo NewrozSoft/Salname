@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -27,6 +28,7 @@ import com.newrozSoft.rojhejmer.data.PrayerType
 import com.newrozSoft.rojhejmer.data.PreferencesManager
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.model.DigitType
+import java.text.DecimalFormatSymbols
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -69,6 +71,9 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 }
                 context.startActivity(openIntent)
             }
+        } else if (action == ACTION_COUNTDOWN_TICK) {
+            updateCountdownViews(context)
+            scheduleCountdownTick(context)
         } else if (action == Intent.ACTION_DATE_CHANGED ||
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED ||
@@ -77,7 +82,14 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             action == ACTION_REFRESH_TIMER
         ) {
             updateAllWidgets(context)
+            SalnameWidgetProvider.scheduleClockTick(context)
         }
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        SalnameWidgetProvider.scheduleClockTick(context)
+        scheduleCountdownTick(context)
     }
 
     companion object {
@@ -87,6 +99,133 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         private const val ACTION_REFRESH_GPS =
             "com.newrozSoft.rojhejmer.action.REFRESH_PRAYER_GPS"
         private const val GPS_REFRESH_REQUEST_CODE = 2002
+        private const val ACTION_COUNTDOWN_TICK =
+            "com.newrozSoft.rojhejmer.action.COUNTDOWN_TICK"
+        private const val COUNTDOWN_TICK_REQUEST_CODE = 3004
+        private const val WIDGET_STATE_PREFS = "salname_prayer_widget_state"
+        private const val KEY_NEXT_PRAYER_TARGET_MS = "next_prayer_target_ms"
+
+        private fun usesLatinDigits(): Boolean {
+            return try {
+                val systemLocale = Resources.getSystem().configuration.locales[0]
+                DecimalFormatSymbols.getInstance(systemLocale).zeroDigit == '0'
+            } catch (_: Exception) {
+                true
+            }
+        }
+
+        private fun saveNextPrayerTarget(context: Context, targetMs: Long) {
+            try {
+                context.applicationContext
+                    .getSharedPreferences(WIDGET_STATE_PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putLong(KEY_NEXT_PRAYER_TARGET_MS, targetMs)
+                    .apply()
+            } catch (_: Exception) {
+            }
+        }
+
+        private fun formatCountdownText(remainingMillis: Long): String {
+            val totalSeconds = remainingMillis.coerceAtLeast(0L) / 1000L
+            val hours = totalSeconds / 3600L
+            val minutes = (totalSeconds % 3600L) / 60L
+            val seconds = totalSeconds % 60L
+            val timeText = if (hours > 0L) {
+                String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+            } else {
+                String.format(Locale.US, "%02d:%02d", minutes, seconds)
+            }
+            return "⏳ $timeText"
+        }
+
+        /**
+         * Lightweight partial update of the countdown text only, using Latin digits
+         * independent of the device locale.
+         */
+        fun updateCountdownViews(context: Context) {
+            val appContext = context.applicationContext
+            try {
+                val targetMs = appContext
+                    .getSharedPreferences(WIDGET_STATE_PREFS, Context.MODE_PRIVATE)
+                    .getLong(KEY_NEXT_PRAYER_TARGET_MS, 0L)
+                if (targetMs <= 0L) return
+
+                val appWidgetManager = AppWidgetManager.getInstance(appContext)
+                val ids = appWidgetManager.getAppWidgetIds(
+                    ComponentName(appContext, PrayerTimesWidgetProvider::class.java)
+                )
+                if (ids.isEmpty()) return
+
+                val text = formatCountdownText(targetMs - System.currentTimeMillis())
+                for (id in ids) {
+                    try {
+                        val partial = RemoteViews(appContext.packageName, R.layout.widget_prayer_times)
+                        partial.setTextViewText(R.id.widget_prayer_timer_countdown_latin, text)
+                        appWidgetManager.partiallyUpdateAppWidget(id, partial)
+                    } catch (_: Exception) {
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        fun scheduleCountdownTick(context: Context) {
+            val appContext = context.applicationContext
+            val alarmManager =
+                appContext.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val intent = Intent(appContext, PrayerTimesWidgetProvider::class.java).apply {
+                action = ACTION_COUNTDOWN_TICK
+            }
+            val pendingIntent = PendingIntent.getBroadcast(
+                appContext,
+                COUNTDOWN_TICK_REQUEST_CODE,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val appWidgetManager = AppWidgetManager.getInstance(appContext)
+            val hasPrayerWidgets = appWidgetManager.getAppWidgetIds(
+                ComponentName(appContext, PrayerTimesWidgetProvider::class.java)
+            ).isNotEmpty()
+
+            if (!hasPrayerWidgets || usesLatinDigits()) {
+                try {
+                    alarmManager.cancel(pendingIntent)
+                } catch (_: Exception) {
+                }
+                return
+            }
+
+            val nextSecond = ((System.currentTimeMillis() / 1000L) + 1L) * 1000L + 60L
+            try {
+                val canUseExact = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    alarmManager.canScheduleExactAlarms()
+                } else {
+                    true
+                }
+                if (canUseExact) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        nextSecond,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        nextSecond,
+                        pendingIntent
+                    )
+                }
+            } catch (_: Exception) {
+                try {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        nextSecond,
+                        pendingIntent
+                    )
+                } catch (_: Exception) {
+                }
+            }
+        }
 
         fun updateAllWidgets(context: Context) {
             val appWidgetManager = AppWidgetManager.getInstance(context)
@@ -95,6 +234,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             for (id in appWidgetIds) {
                 updateAppWidget(context, appWidgetManager, id)
             }
+            scheduleCountdownTick(context)
         }
 
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
@@ -109,6 +249,13 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             val currentTime = Date()
 
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
+
+            // Follow the selected app language, not the device locale, for RTL/LTR.
+            views.setInt(
+                R.id.widget_prayer_root,
+                "setLayoutDirection",
+                if (lang.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            )
 
             // Dynamic background with rounded golden border (22:66 aspect ratio: 660x220)
             val bgBitmap = createWidgetBackgroundBitmap(660, 220, prefs.widgetTransparency)
@@ -252,17 +399,30 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_prayer_timer_badge, View.VISIBLE)
             views.setTextViewText(R.id.widget_prayer_city, "📍 $cityName")
 
-            // Timer Badge: Chronometer ticks automatically every second
+            // Timer Badge: native Chronometer when system uses Latin digits, otherwise
+            // a Latin-digit TextView refreshed every second by our own countdown alarm.
             val nextPrayerName = AppLocalization.getPrayerName(nextInfo.nextPrayer, lang)
             views.setTextViewText(R.id.widget_prayer_timer_name, nextPrayerName)
-            val countdownBase = SystemClock.elapsedRealtime() + nextInfo.timeRemainingMillis.coerceAtLeast(0L)
-            views.setChronometer(
-                R.id.widget_prayer_timer_countdown,
-                countdownBase,
-                "⏳ %s",
-                true
-            )
-            views.setChronometerCountDown(R.id.widget_prayer_timer_countdown, true)
+            saveNextPrayerTarget(context, System.currentTimeMillis() + nextInfo.timeRemainingMillis.coerceAtLeast(0L))
+            if (usesLatinDigits()) {
+                views.setViewVisibility(R.id.widget_prayer_timer_countdown, View.VISIBLE)
+                views.setViewVisibility(R.id.widget_prayer_timer_countdown_latin, View.GONE)
+                val countdownBase = SystemClock.elapsedRealtime() + nextInfo.timeRemainingMillis.coerceAtLeast(0L)
+                views.setChronometer(
+                    R.id.widget_prayer_timer_countdown,
+                    countdownBase,
+                    "⏳ %s",
+                    true
+                )
+                views.setChronometerCountDown(R.id.widget_prayer_timer_countdown, true)
+            } else {
+                views.setViewVisibility(R.id.widget_prayer_timer_countdown, View.GONE)
+                views.setViewVisibility(R.id.widget_prayer_timer_countdown_latin, View.VISIBLE)
+                views.setTextViewText(
+                    R.id.widget_prayer_timer_countdown_latin,
+                    formatCountdownText(nextInfo.timeRemainingMillis)
+                )
+            }
             scheduleTimerRefresh(context, nextInfo.timeRemainingMillis)
 
             for ((type, containerId, textIds) in items) {

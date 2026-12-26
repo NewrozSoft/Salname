@@ -56,8 +56,11 @@ object SalnameNotificationManager {
 
         if (!prefs.isNotificationEnabled) {
             notificationManager.cancel(NOTIFICATION_ID)
+            SalnameNotificationScheduler.cancel(context)
             return
         }
+
+        SalnameNotificationScheduler.scheduleNext(context)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (androidx.core.content.ContextCompat.checkSelfPermission(

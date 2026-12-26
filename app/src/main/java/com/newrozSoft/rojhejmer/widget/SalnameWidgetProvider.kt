@@ -45,7 +45,10 @@ class SalnameWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         val action = intent.action
-        if (action == Intent.ACTION_DATE_CHANGED ||
+        if (action == ACTION_CLOCK_TICK) {
+            updateClockViews(context)
+            scheduleClockTick(context)
+        } else if (action == Intent.ACTION_DATE_CHANGED ||
             action == Intent.ACTION_TIME_CHANGED ||
             action == Intent.ACTION_TIMEZONE_CHANGED ||
             action == Intent.ACTION_BOOT_COMPLETED ||
@@ -56,10 +59,140 @@ class SalnameWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        scheduleClockTick(context)
+    }
+
     companion object {
+        internal const val ACTION_CLOCK_TICK =
+            "com.newrozSoft.rojhejmer.action.WIDGET_CLOCK_TICK"
+        private const val CLOCK_TICK_REQUEST_CODE = 3003
+
         fun updateAllWidgets(context: Context) {
             updateAllWidgets(context, SalnameWidgetProvider::class.java, transparent = false)
             updateAllWidgets(context, TransparentSalnameWidgetProvider::class.java, transparent = true)
+            scheduleClockTick(context)
+            PrayerTimesWidgetProvider.scheduleCountdownTick(context)
+        }
+
+        /**
+         * Updates only the digital clock text using Latin digits, so the clock does not
+         * depend on the device locale (which can force Persian/Arabic digits in the
+         * platform TextClock) and avoids a full widget rebuild every minute.
+         */
+        fun updateClockViews(context: Context) {
+            val appContext = context.applicationContext
+            val appWidgetManager = AppWidgetManager.getInstance(appContext)
+            val cal = Calendar.getInstance()
+            val clockText = String.format(
+                Locale.US,
+                "%02d:%02d",
+                cal.get(Calendar.HOUR_OF_DAY),
+                cal.get(Calendar.MINUTE)
+            )
+
+            updateClockViewsForProvider(
+                appContext,
+                appWidgetManager,
+                SalnameWidgetProvider::class.java,
+                R.layout.widget_salname,
+                clockText
+            )
+            updateClockViewsForProvider(
+                appContext,
+                appWidgetManager,
+                TransparentSalnameWidgetProvider::class.java,
+                R.layout.widget_salname_transparent,
+                clockText
+            )
+            PrayerTimesWidgetProvider.updateCountdownViews(appContext)
+        }
+
+        private fun updateClockViewsForProvider(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            providerClass: Class<*>,
+            layoutRes: Int,
+            clockText: String
+        ) {
+            val ids = appWidgetManager.getAppWidgetIds(ComponentName(context, providerClass))
+            if (ids.isEmpty()) return
+            for (id in ids) {
+                try {
+                    val partial = RemoteViews(context.packageName, layoutRes)
+                    partial.setTextViewText(R.id.widget_clock_ltr, clockText)
+                    partial.setTextViewText(R.id.widget_clock_rtl, clockText)
+                    appWidgetManager.partiallyUpdateAppWidget(id, partial)
+                } catch (_: Exception) {
+                }
+            }
+        }
+
+        fun scheduleClockTick(context: Context) {
+            val appContext = context.applicationContext
+            val appWidgetManager = AppWidgetManager.getInstance(appContext)
+            val hasWidgets =
+                appWidgetManager.getAppWidgetIds(ComponentName(appContext, SalnameWidgetProvider::class.java)).isNotEmpty() ||
+                    appWidgetManager.getAppWidgetIds(ComponentName(appContext, TransparentSalnameWidgetProvider::class.java)).isNotEmpty() ||
+                    appWidgetManager.getAppWidgetIds(ComponentName(appContext, PrayerTimesWidgetProvider::class.java)).isNotEmpty()
+
+            val alarmManager =
+                appContext.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager ?: return
+            val intent = Intent(appContext, SalnameWidgetProvider::class.java).apply {
+                action = ACTION_CLOCK_TICK
+            }
+            val pendingIntent = PendingIntent.getBroadcast(
+                appContext,
+                CLOCK_TICK_REQUEST_CODE,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            if (!hasWidgets) {
+                try {
+                    alarmManager.cancel(pendingIntent)
+                } catch (_: Exception) {
+                }
+                return
+            }
+
+            val nextMinute = Calendar.getInstance().apply {
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                add(Calendar.MINUTE, 1)
+                add(Calendar.MILLISECOND, 250)
+            }.timeInMillis
+
+            try {
+                val canUseExact = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    alarmManager.canScheduleExactAlarms()
+                } else {
+                    true
+                }
+                if (canUseExact) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        android.app.AlarmManager.RTC_WAKEUP,
+                        nextMinute,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.setAndAllowWhileIdle(
+                        android.app.AlarmManager.RTC_WAKEUP,
+                        nextMinute,
+                        pendingIntent
+                    )
+                }
+            } catch (_: Exception) {
+                try {
+                    alarmManager.setAndAllowWhileIdle(
+                        android.app.AlarmManager.RTC_WAKEUP,
+                        nextMinute,
+                        pendingIntent
+                    )
+                } catch (_: Exception) {
+                }
+            }
         }
 
         internal fun updateAllWidgets(context: Context, providerClass: Class<*>, transparent: Boolean) {
@@ -121,6 +254,15 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             }
             val views = RemoteViews(context.packageName, layoutRes)
 
+            // Widgets inherit layout direction from the device locale, not from the
+            // in-app language. Force it from the selected app language so Kurmanji /
+            // Turkish content stays LTR even on Persian/Arabic (RTL) devices.
+            views.setInt(
+                R.id.widget_root,
+                "setLayoutDirection",
+                if (lang.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            )
+
             if (!transparent) {
                 // Dynamic Background Image with Transparency (35:64 aspect ratio: 640x350)
                 val bgBitmap = createWidgetBackgroundBitmap(640, 350, prefs.widgetTransparency)
@@ -148,7 +290,15 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.widget_secondary_dates, TypedValue.COMPLEX_UNIT_SP, 11f * textScale)
             views.setTextViewTextSize(R.id.widget_event_text, TypedValue.COMPLEX_UNIT_SP, 12f * textScale)
 
-            // Digital Clock (Hours, Minutes, Seconds)
+            // Digital Clock (Hours, Minutes, Seconds) — always Latin digits
+            val clockText = String.format(
+                Locale.US,
+                "%02d:%02d",
+                cal.get(Calendar.HOUR_OF_DAY),
+                cal.get(Calendar.MINUTE)
+            )
+            views.setTextViewText(R.id.widget_clock_ltr, clockText)
+            views.setTextViewText(R.id.widget_clock_rtl, clockText)
             if (prefs.isWidgetShowClock) {
                 if (lang.isRtl) {
                     views.setViewVisibility(R.id.widget_clock_container_rtl, View.VISIBLE)

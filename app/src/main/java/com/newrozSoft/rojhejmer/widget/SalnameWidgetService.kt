@@ -27,6 +27,7 @@ class SalnameHistoryWidgetFactory(
 
     private var historyList: List<HistoryRow> = emptyList()
     private var textScale: Float = PreferencesManager(context).widgetTextSize.scale
+    private var isRtl: Boolean = PreferencesManager(context).language.isRtl
 
     override fun onCreate() {
         loadData()
@@ -39,6 +40,8 @@ class SalnameHistoryWidgetFactory(
     private fun loadData() {
         val prefs = PreferencesManager(context)
         textScale = prefs.widgetTextSize.scale
+        val lang = prefs.language
+        isRtl = lang.isRtl
         if (!prefs.isWidgetShowHistory) {
             historyList = emptyList()
             return
@@ -48,7 +51,6 @@ class SalnameHistoryWidgetFactory(
         val gMonth = cal.get(Calendar.MONTH) + 1
         val gDay = cal.get(Calendar.DAY_OF_MONTH)
 
-        val lang = prefs.language
         val histEvents = DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gMonth, gDay)
 
         val grouped = histEvents.groupBy {
@@ -77,6 +79,8 @@ class SalnameHistoryWidgetFactory(
         }
 
         val views = RemoteViews(context.packageName, R.layout.widget_history_item)
+        val layoutDirection = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        views.setInt(R.id.widget_history_root, "setLayoutDirection", layoutDirection)
         val row = historyList[position]
 
         if (row.isHeader) {
