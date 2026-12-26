@@ -2,6 +2,7 @@
     <string name="app_name">Salnameya Kurdî</string>
     <string name="widget_prayer_times_name">Demên nimêjê</string>
     <string name="widget_salname_transparent_name">Salnameya Kurdî (Bê Paşrû)</string>
+    <string name="widget_small_date_name">Wîceta Dîroka Piçûk</string>
 
     <!-- About Us Screen -->
     <string name="about_us_title">Derbareya Me</string>

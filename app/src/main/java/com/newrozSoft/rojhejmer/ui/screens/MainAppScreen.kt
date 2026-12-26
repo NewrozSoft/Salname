@@ -77,6 +77,7 @@ import com.newrozSoft.rojhejmer.ui.theme.SalnameTheme
 import com.newrozSoft.rojhejmer.ui.theme.dayBackgroundGradient
 import com.newrozSoft.rojhejmer.widget.PrayerTimesWidgetProvider
 import com.newrozSoft.rojhejmer.widget.SalnameWidgetProvider
+import com.newrozSoft.rojhejmer.widget.SmallDateWidgetProvider
 import com.newrozSoft.rojhejmer.widget.TransparentSalnameWidgetProvider
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -755,16 +756,31 @@ private fun requestPinWidget(context: Context, lang: AppLanguage, kind: WidgetKi
         WidgetKind.CALENDAR -> SalnameWidgetProvider::class.java
         WidgetKind.TRANSPARENT_CALENDAR -> TransparentSalnameWidgetProvider::class.java
         WidgetKind.PRAYER_TIMES -> PrayerTimesWidgetProvider::class.java
+        WidgetKind.SMALL_DATE -> SmallDateWidgetProvider::class.java
     }
     val appWidgetManager = AppWidgetManager.getInstance(context)
+    var requested = false
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
         appWidgetManager.isRequestPinAppWidgetSupported
     ) {
-        appWidgetManager.requestPinAppWidget(
-            ComponentName(context, providerClass),
-            null,
-            null
-        )
+        requested = try {
+            appWidgetManager.requestPinAppWidget(
+                ComponentName(context, providerClass),
+                null,
+                null
+            )
+        } catch (_: Exception) {
+            false
+        }
+    }
+    if (requested) {
+        val successMessage = when (lang) {
+            AppLanguage.KURMANJI -> "Wîcet bi serkeftî hate çalak kirin."
+            AppLanguage.SORANI -> "ویجت بە سەرکەوتوویی چالاک کرا."
+            AppLanguage.PERSIAN -> "ویجت با موفقیت فعال شد."
+            AppLanguage.TURKISH -> "Widget başarıyla etkinleştirildi."
+        }
+        SalnameToast.show(context, successMessage)
     } else {
         val message = when (lang) {
             AppLanguage.KURMANJI ->

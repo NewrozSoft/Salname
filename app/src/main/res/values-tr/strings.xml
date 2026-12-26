@@ -2,6 +2,7 @@
     <string name="app_name">Kürtçe Takvim</string>
     <string name="widget_prayer_times_name">Namaz Vakitleri</string>
     <string name="widget_salname_transparent_name">Kürtçe Takvim (Şeffaf)</string>
+    <string name="widget_small_date_name">Küçük Tarih Widget\'ı</string>
 
     <!-- About Us Screen -->
     <string name="about_us_title">Hakkımızda</string>

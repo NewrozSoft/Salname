@@ -72,6 +72,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
         fun updateAllWidgets(context: Context) {
             updateAllWidgets(context, SalnameWidgetProvider::class.java, transparent = false)
             updateAllWidgets(context, TransparentSalnameWidgetProvider::class.java, transparent = true)
+            SmallDateWidgetProvider.updateAllWidgets(context)
             scheduleClockTick(context)
             PrayerTimesWidgetProvider.scheduleCountdownTick(context)
         }

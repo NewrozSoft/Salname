@@ -292,7 +292,8 @@ private fun SeasonalColorPreviewBadge(mode: AppThemeMode) {
 enum class WidgetKind {
     CALENDAR,
     TRANSPARENT_CALENDAR,
-    PRAYER_TIMES
+    PRAYER_TIMES,
+    SMALL_DATE
 }
 
 @Composable
@@ -413,6 +414,12 @@ fun WidgetSettingsDialog(
         AppLanguage.PERSIAN -> "ویجت اوقات شرعی"
         AppLanguage.TURKISH -> "Namaz Vakitleri Widget'ı"
     }
+    val widgetSmallDateLabel = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Wîceta Dîroka Piçûk"
+        AppLanguage.SORANI -> "ویجتی بچووکی بەروار"
+        AppLanguage.PERSIAN -> "ویجت کوچک تاریخ"
+        AppLanguage.TURKISH -> "Küçük Tarih Widget'ı"
+    }
     val sectionEventType = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Cureyê bûyerê"
         AppLanguage.SORANI -> "جۆری بۆنە"
@@ -511,7 +518,8 @@ fun WidgetSettingsDialog(
                     listOf(
                         WidgetKind.CALENDAR to widgetCalendarLabel,
                         WidgetKind.TRANSPARENT_CALENDAR to widgetTransparentLabel,
-                        WidgetKind.PRAYER_TIMES to widgetPrayerLabel
+                        WidgetKind.PRAYER_TIMES to widgetPrayerLabel,
+                        WidgetKind.SMALL_DATE to widgetSmallDateLabel
                     ).forEach { (kind, label) ->
                         Row(
                             modifier = Modifier

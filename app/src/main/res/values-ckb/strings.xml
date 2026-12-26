@@ -2,6 +2,7 @@
     <string name="app_name">ساڵنامەی کوردی</string>
     <string name="widget_prayer_times_name">کاتەکانی نوێژ</string>
     <string name="widget_salname_transparent_name">ساڵنامەی کوردی (بێ پاشبنەما)</string>
+    <string name="widget_small_date_name">ویجتی بچووکی بەروار</string>
 
     <!-- About Us Screen -->
     <string name="about_us_title">دەربارەی ئێمە</string>
