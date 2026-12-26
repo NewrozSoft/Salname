@@ -473,12 +473,8 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             return when (prefs.widgetEventType) {
                 WidgetEventType.ALL -> {
                     val ev = kurdishEvents.firstOrNull { it.isHoliday } ?: kurdishEvents.firstOrNull()
-                    if (ev != null) {
-                        AppLocalization.toLatinDigits(if (lang.isRtl) ev.titleSorani else ev.titleKurmanji)
-                    } else {
-                        DiDirokeDeIroProvider.getHistoricalEventsForGregorianDate(gMonth, gDay)
-                            .firstOrNull()
-                            ?.let { AppLocalization.toLatinDigits(if (lang.isRtl) it.textSorani else it.textKurmanji) }
+                    ev?.let {
+                        AppLocalization.toLatinDigits(if (lang.isRtl) it.titleSorani else it.titleKurmanji)
                     }
                 }
                 WidgetEventType.HOLIDAYS -> {
