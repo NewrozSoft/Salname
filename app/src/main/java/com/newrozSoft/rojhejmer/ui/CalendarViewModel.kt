@@ -587,7 +587,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         lat: Double, lng: Double
     ): PrayerTimes {
         val dateString = String.format(Locale.US, "%02d-%02d", month, day) // format MM-DD for muslim db
-        val dbTimes = prayerDbHelper.getPrayerTimesForLocation(lat, lng, dateString, year)
+        val zone = com.newrozSoft.rojhejmer.data.prayerTimeZone(getApplication<Application>(), lat, lng)
+        val dbTimes = prayerDbHelper.getPrayerTimesForLocation(lat, lng, dateString, year, zone)
 
         val fajrOffset = prefsManager.prayerFajrOffset
         val dhuhrOffset = prefsManager.prayerDhuhrOffset
@@ -603,12 +604,13 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
                 asr = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.asr, asrOffset),
                 maghrib = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.maghrib, maghribOffset),
                 isha = PrayerTimesCalculator.formatDbTimeWithOffset(dbTimes.isha, ishaOffset),
-                fajrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.fajr, fajrOffset),
-                sunriseDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.sunrise, 0),
-                dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.dhuhr, dhuhrOffset),
-                asrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.asr, asrOffset),
-                maghribDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.maghrib, maghribOffset),
-                ishaDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.isha, ishaOffset)
+                fajrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.fajr, fajrOffset, zone),
+                sunriseDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.sunrise, 0, zone),
+                dhuhrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.dhuhr, dhuhrOffset, zone),
+                asrDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.asr, asrOffset, zone),
+                maghribDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.maghrib, maghribOffset, zone),
+                ishaDate = PrayerTimesCalculator.parseDbTimeToDate(year, month, day, dbTimes.isha, ishaOffset, zone),
+                fromTable = true
             )
         }
 
@@ -619,6 +621,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             day = day,
             latitude = lat,
             longitude = lng,
+            timeZone = zone,
             method = prefsManager.prayerCalculationMethod,
             asrMethod = prefsManager.prayerAsrMethod,
             fajrOffsetMinutes = fajrOffset,

@@ -429,6 +429,10 @@ fun AboutScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(20.dp))
+
+                DataSourcesCard(lang)
+
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Action Buttons Section (3 distinct, beautiful buttons)
@@ -487,6 +491,80 @@ fun AboutScreen(
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DataSourcesCard(lang: AppLanguage) {
+    val context = LocalContext.current
+    fun pick(kmr: String, ckb: String, fa: String, tr: String) = when (lang) {
+        AppLanguage.KURMANJI -> kmr
+        AppLanguage.SORANI -> ckb
+        AppLanguage.PERSIAN -> fa
+        AppLanguage.TURKISH -> tr
+    }
+    fun open(url: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: ActivityNotFoundException) {
+            SalnameToast.show(context, url, isLong = true)
+        }
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
+            Text(
+                text = pick("Çavkaniyên daneyan", "سەرچاوەی زانیارییەکان", "منابع داده‌ها", "Veri kaynakları"),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            val body = listOf(
+                pick(
+                    "Bûyerên dîrokî: Wîkîpediya Kurdî (CC BY-SA 4.0). Nivîs hatine kurtkirin û wergerandin; wergera Soranî bi makîneyê ye û dibe ku şaşî tê de hebin.",
+                    "ڕووداوە مێژووییەکان: ویکیپیدیای کوردی (CC BY-SA 4.0). دەقەکان کورت کراونەتەوە و وەرگێڕدراون؛ وەرگێڕانی سۆرانی ماشینییە و لەوانەیە هەڵەی تێدا بێت.",
+                    "رویدادهای تاریخی: ویکی‌پدیای کوردی (CC BY-SA 4.0). متن‌ها کوتاه و ترجمه شده‌اند؛ ترجمه‌ی سورانی ماشینی است و ممکن است خطا داشته باشد.",
+                    "Tarihî olaylar: Kürtçe Vikipedi (CC BY-SA 4.0). Metinler kısaltıldı ve çevrildi; Sorani çeviri makine çevirisidir ve hata içerebilir."
+                ),
+                pick(
+                    "Demên nimêjê: ji bo hin bajaran tabloyên amade yên muslim_db; ji bo cihên din hesabkirina astronomîk.",
+                    "کاتەکانی بانگ: بۆ هەندێک شار خشتەی ئامادەی muslim_db؛ بۆ شوێنەکانی تر ژمێریاری گەردوونی.",
+                    "اوقات شرعی: برای برخی شهرها جدول آماده‌ی muslim_db و برای بقیه محاسبه‌ی نجومی.",
+                    "Namaz vakitleri: bazı şehirler için hazır muslim_db tabloları, diğer yerler için astronomik hesaplama."
+                ),
+                pick(
+                    "Dîroka Hîcrî hesabkirî ye û dibe ku bi dîtina hîvê re rojek an du roj cuda be.",
+                    "ڕێکەوتی کۆچی بە ژمێریارییە و لەوانەیە ڕۆژێک یان دوو لەگەڵ بینینی مانگ جیاواز بێت.",
+                    "تاریخ قمری محاسباتی است و ممکن است یک یا دو روز با رؤیت هلال تفاوت داشته باشد.",
+                    "Hicrî tarih hesaplamayla bulunur ve hilalin görülmesinden bir iki gün farklı olabilir."
+                )
+            )
+            body.forEach {
+                Text(
+                    text = it,
+                    fontSize = 13.sp,
+                    lineHeight = 21.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            listOf(
+                "ku.wikipedia.org" to "https://ku.wikipedia.org",
+                "CC BY-SA 4.0" to "https://creativecommons.org/licenses/by-sa/4.0/"
+            ).forEach { (label, url) ->
+                Text(
+                    text = label,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { open(url) }.padding(vertical = 6.dp)
+                )
             }
         }
     }

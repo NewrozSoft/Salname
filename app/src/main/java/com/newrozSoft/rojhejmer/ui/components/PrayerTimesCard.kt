@@ -257,6 +257,19 @@ fun PrayerTimesCard(
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                val fromTable = prayerTimes.fromTable
+                Text(
+                    text = when (lang) {
+                        AppLanguage.KURMANJI -> if (fromTable) "Çavkanî: tabloya amade" else "Çavkanî: hesabkirin"
+                        AppLanguage.SORANI -> if (fromTable) "سەرچاوە: خشتەی ئامادە" else "سەرچاوە: ژمێریاری"
+                        AppLanguage.PERSIAN -> if (fromTable) "منبع: جدول آماده" else "منبع: محاسبه"
+                        AppLanguage.TURKISH -> if (fromTable) "Kaynak: hazır tablo" else "Kaynak: hesaplama"
+                    },
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

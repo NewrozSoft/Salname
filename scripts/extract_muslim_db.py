@@ -1,8 +1,9 @@
+import os
 import sqlite3
 import math
 
-SOURCE_DB = r"C:\Users\ADAR\Desktop\muslim_db_v2.5.1.db"
-TARGET_DB = "F:/Salname/scripts/rojhejmer_offline_times.db"
+SOURCE_DB = os.environ["MUSLIM_DB"]
+TARGET_DB = os.path.join(os.path.dirname(__file__), "rojhejmer_offline_times.db")
 
 # Haversine distance formula
 def haversine(lat1, lon1, lat2, lon2):

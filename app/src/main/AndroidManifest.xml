@@ -51,7 +51,6 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.TIME_TICK" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -68,7 +67,6 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.TIME_TICK" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -85,7 +83,6 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.TIME_TICK" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -102,7 +99,6 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.TIME_TICK" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -111,7 +107,7 @@
 
         <receiver
             android:name=".notification.SalnameDailyRefreshReceiver"
-            android:exported="true"
+            android:exported="false"
             android:label="Salname Daily Refresh">
             <intent-filter>
                 <action android:name="com.newrozSoft.rojhejmer.action.DAILY_NOTIFICATION_REFRESH" />

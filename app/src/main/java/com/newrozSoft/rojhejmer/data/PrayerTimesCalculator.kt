@@ -57,7 +57,8 @@ data class PrayerTimes(
     val dhuhrDate: Date,
     val asrDate: Date,
     val maghribDate: Date,
-    val ishaDate: Date
+    val ishaDate: Date,
+    val fromTable: Boolean = false
 )
 
 data class NextPrayerInfo(
@@ -74,10 +75,11 @@ object PrayerTimesCalculator {
         day: Int,
         latitude: Double,
         longitude: Double,
+        timeZone: TimeZone = TimeZone.getDefault(),
         // The offset of the requested date, not of today, so daylight saving is right.
-        timeZoneOffsetHours: Double = Calendar.getInstance().run {
+        timeZoneOffsetHours: Double = Calendar.getInstance(timeZone).run {
             set(year, month - 1, day, 12, 0)
-            TimeZone.getDefault().getOffset(timeInMillis) / 3600000.0
+            timeZone.getOffset(timeInMillis) / 3600000.0
         },
         method: PrayerCalculationMethod = PrayerCalculationMethod.MWL,
         asrMethod: PrayerAsrMethod = PrayerAsrMethod.SHAFI_STANDARD,
@@ -169,12 +171,12 @@ object PrayerTimesCalculator {
         val maghribFinal = fixHour(tMaghrib + maghribOffsetMinutes / 60.0)
         val ishaFinal = fixHour(tIsha + ishaOffsetMinutes / 60.0)
 
-        val fajrDate = hoursToDate(year, month, day, fajrFinal)
-        val sunriseDate = hoursToDate(year, month, day, sunriseFinal)
-        val dhuhrDate = hoursToDate(year, month, day, dhuhrFinal)
-        val asrDate = hoursToDate(year, month, day, asrFinal)
-        val maghribDate = hoursToDate(year, month, day, maghribFinal)
-        val ishaDate = hoursToDate(year, month, day, ishaFinal)
+        val fajrDate = hoursToDate(year, month, day, fajrFinal, timeZone)
+        val sunriseDate = hoursToDate(year, month, day, sunriseFinal, timeZone)
+        val dhuhrDate = hoursToDate(year, month, day, dhuhrFinal, timeZone)
+        val asrDate = hoursToDate(year, month, day, asrFinal, timeZone)
+        val maghribDate = hoursToDate(year, month, day, maghribFinal, timeZone)
+        val ishaDate = hoursToDate(year, month, day, ishaFinal, timeZone)
 
         return PrayerTimes(
             fajr = formatTime(fajrFinal),
@@ -300,8 +302,8 @@ object PrayerTimesCalculator {
         return if (h < 0) h + 24.0 else h
     }
 
-    private fun hoursToDate(year: Int, month: Int, day: Int, hours: Double): Date {
-        val cal = Calendar.getInstance()
+    private fun hoursToDate(year: Int, month: Int, day: Int, hours: Double, zone: TimeZone): Date {
+        val cal = Calendar.getInstance(zone)
         cal.set(Calendar.YEAR, year)
         cal.set(Calendar.MONTH, month - 1)
         cal.set(Calendar.DAY_OF_MONTH, day)
@@ -337,7 +339,7 @@ object PrayerTimesCalculator {
         return String.format(Locale.US, "%02d:%02d", h, m)
     }
 
-    fun parseDbTimeToDate(year: Int, month: Int, day: Int, timeStr: String, offsetMinutes: Int = 0): Date {
+    fun parseDbTimeToDate(year: Int, month: Int, day: Int, timeStr: String, offsetMinutes: Int = 0, zone: TimeZone = TimeZone.getDefault()): Date {
         val parts = timeStr.split(":")
         var h = if (parts.isNotEmpty()) parts[0].toIntOrNull() ?: 0 else 0
         var m = if (parts.size > 1) parts[1].toIntOrNull() ?: 0 else 0
@@ -347,7 +349,7 @@ object PrayerTimesCalculator {
         h = (totalMinutes / 60) % 24
         m = totalMinutes % 60
 
-        val cal = Calendar.getInstance()
+        val cal = Calendar.getInstance(zone)
         cal.set(Calendar.YEAR, year)
         cal.set(Calendar.MONTH, month - 1)
         cal.set(Calendar.DAY_OF_MONTH, day)

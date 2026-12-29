@@ -2,20 +2,21 @@ package com.newrozSoft.rojhejmer.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
 import android.location.Location
 import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.Calendar
+import java.util.TimeZone
 
-class PrayerTimesDatabaseHelper private constructor(private val context: Context) :
-    SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION) {
+class PrayerTimesDatabaseHelper private constructor(private val context: Context) {
 
     companion object {
-        private const val DB_NAME = "rojhejmer_offline_times.db"
-        private const val DB_VERSION = 5
+        private const val ASSET_NAME = "rojhejmer_offline_times.db"
+        // Raise this whenever the asset changes.
+        private const val DB_VERSION = 6
+        private const val DB_NAME = "prayer_times_v$DB_VERSION.db"
         private const val TAG = "PrayerTimesDB"
 
         // A table is only valid around the place it was made for.
@@ -31,47 +32,41 @@ class PrayerTimesDatabaseHelper private constructor(private val context: Context
         }
     }
 
-    private val dbPath: String = context.getDatabasePath(DB_NAME).path
-
-    init {
-        copyDatabaseIfNotExist()
+    private val readableDatabase: SQLiteDatabase by lazy {
+        SQLiteDatabase.openDatabase(installDatabase().path, null, SQLiteDatabase.OPEN_READONLY)
     }
 
-    private fun copyDatabaseIfNotExist() {
-        val dbFile = File(dbPath)
-        if (!dbFile.exists()) {
-            dbFile.parentFile?.mkdirs()
-            try {
-                copyDatabase()
-                Log.d(TAG, "Database copied successfully.")
-            } catch (e: IOException) {
-                Log.e(TAG, "Error copying database", e)
+    /** Copies to a temporary file first, so an interrupted copy is never used. */
+    private fun installDatabase(): File {
+        val target = context.getDatabasePath(DB_NAME)
+        if (target.exists()) return target
+        val dir = checkNotNull(target.parentFile)
+        dir.mkdirs()
+        val temp = File(dir, "$DB_NAME.tmp")
+        context.assets.open("databases/$ASSET_NAME").use { input ->
+            FileOutputStream(temp).use { output ->
+                input.copyTo(output)
+                output.fd.sync()
             }
         }
+        if (!temp.renameTo(target)) throw IOException("Could not install $DB_NAME")
+        // Remove the copy made by older app versions.
+        context.deleteDatabase(ASSET_NAME)
+        return target
     }
 
-    private fun copyDatabase() {
-        context.assets.open("databases/$DB_NAME").use { inputStream ->
-            FileOutputStream(dbPath).use { outputStream ->
-                val buffer = ByteArray(1024)
-                var length: Int
-                while (inputStream.read(buffer).also { length = it } > 0) {
-                    outputStream.write(buffer, 0, length)
-                }
-                outputStream.flush()
-            }
-        }
-    }
-
-    override fun onCreate(db: SQLiteDatabase?) {
-        // Nothing to do here since we're using a pre-populated DB
-    }
-
-    override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
-        // Drop and recopy if version changes
-        if (newVersion > oldVersion) {
-            File(dbPath).delete()
-            copyDatabaseIfNotExist()
+    /** Time zone of the nearest known city, or null if none is close. */
+    fun getTimeZoneAt(lat: Double, lng: Double): TimeZone? {
+        return try {
+            readableDatabase.rawQuery(
+                "SELECT z.name FROM cities c JOIN zones z ON z.id = c.tz_id " +
+                    "WHERE c.lat BETWEEN ? - 1.5 AND ? + 1.5 AND c.lon BETWEEN ? - 1.5 AND ? + 1.5 " +
+                    "ORDER BY (c.lat - ?) * (c.lat - ?) + (c.lon - ?) * (c.lon - ?) LIMIT 1",
+                arrayOf(lat, lat, lng, lng, lat, lat, lng, lng).map { it.toString() }.toTypedArray()
+            ).use { if (it.moveToFirst()) TimeZone.getTimeZone(it.getString(0)) else null }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error resolving time zone", e)
+            null
         }
     }
 
@@ -80,7 +75,7 @@ class PrayerTimesDatabaseHelper private constructor(private val context: Context
      * @param cityId The ID of the city (e.g. "ir_sanandaj")
      * @param dateString The date in "DD-MM-YYYY" format
      */
-    fun getPrayerTimesForLocation(lat: Double, lng: Double, dateString: String, year: Int): PrayerTimesFromDb? {
+    fun getPrayerTimesForLocation(lat: Double, lng: Double, dateString: String, year: Int, zone: TimeZone): PrayerTimesFromDb? {
         var result: PrayerTimesFromDb? = null
         val db = readableDatabase
         
@@ -110,7 +105,7 @@ class PrayerTimesDatabaseHelper private constructor(private val context: Context
 
             if (cursor.moveToFirst()) {
                 // The tables hold standard time, so add daylight saving for that date.
-                val dst = daylightSavingMinutes(year, dateString)
+                val dst = daylightSavingMinutes(year, dateString, zone)
                 fun time(column: Int) =
                     PrayerTimesCalculator.formatDbTimeWithOffset(cursor.getString(column), dst)
                 result = PrayerTimesFromDb(
@@ -139,10 +134,10 @@ class PrayerTimesDatabaseHelper private constructor(private val context: Context
         }
     }
 
-    /** Daylight saving in the device time zone on the given "MM-DD" date. */
-    private fun daylightSavingMinutes(year: Int, dateString: String): Int {
+    /** Daylight saving in [zone] on the given "MM-DD" date. */
+    private fun daylightSavingMinutes(year: Int, dateString: String, zone: TimeZone): Int {
         val (month, day) = dateString.split("-").map { it.toInt() }
-        val calendar = Calendar.getInstance()
+        val calendar = Calendar.getInstance(zone)
         calendar.set(year, month - 1, day, 12, 0)
         return calendar.get(Calendar.DST_OFFSET) / 60_000
     }
