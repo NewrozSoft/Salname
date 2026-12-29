@@ -71,7 +71,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 }
                 context.startActivity(openIntent)
             }
-        } else if (action == ACTION_COUNTDOWN_TICK) {
+        } else if (action == ACTION_COUNTDOWN_TICK || action == Intent.ACTION_TIME_TICK) {
             updateCountdownViews(context)
             scheduleCountdownTick(context)
         } else if (action == Intent.ACTION_DATE_CHANGED ||
@@ -258,8 +258,14 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             )
 
             // Dynamic background with rounded golden border (22:66 aspect ratio: 660x220)
-            val bgBitmap = createWidgetBackgroundBitmap(660, 220, prefs.widgetTransparency)
+            val bgBitmap = createWidgetBackgroundBitmap(660, 220, prefs.widgetTransparency, prefs.widgetColorTheme)
             views.setImageViewBitmap(R.id.widget_prayer_bg, bgBitmap)
+            views.setLong(R.id.widget_prayer_bg, "setTag", System.currentTimeMillis())
+
+            val grav = if (prefs.isWidgetCentered) android.view.Gravity.CENTER else (if (lang.isRtl) android.view.Gravity.RIGHT else android.view.Gravity.LEFT)
+            views.setInt(R.id.widget_prayer_title, "setGravity", grav)
+            views.setInt(R.id.widget_prayer_date, "setGravity", grav)
+            views.setInt(R.id.widget_prayer_city, "setGravity", grav)
 
             // Top Bar
             val titleText = AppLocalization.getPrayerTimesTitle(lang)
@@ -469,7 +475,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        private fun createWidgetBackgroundBitmap(width: Int, height: Int, transparencyPercent: Int): Bitmap {
+        private fun createWidgetBackgroundBitmap(width: Int, height: Int, transparencyPercent: Int, colorTheme: com.newrozSoft.rojhejmer.data.WidgetColorTheme): Bitmap {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
 
@@ -478,16 +484,22 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             val rect = RectF(4f, 4f, width - 4f, height - 4f)
 
             if (alpha > 0) {
+                val bgR = (colorTheme.backgroundColor shr 16) and 0xFF
+                val bgG = (colorTheme.backgroundColor shr 8) and 0xFF
+                val bgB = colorTheme.backgroundColor and 0xFF
                 val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.argb(alpha, 0x16, 0x1C, 0x24)
+                    color = Color.argb(alpha, bgR, bgG, bgB)
                     style = Paint.Style.FILL
                 }
                 canvas.drawRoundRect(rect, rx, rx, bgPaint)
             }
 
             val strokeAlpha = alpha.coerceAtLeast(140).coerceIn(140, 255)
+            val borderR = (colorTheme.borderColor shr 16) and 0xFF
+            val borderG = (colorTheme.borderColor shr 8) and 0xFF
+            val borderB = colorTheme.borderColor and 0xFF
             val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.argb(strokeAlpha, 0xFF, 0xC1, 0x07)
+                color = Color.argb(strokeAlpha, borderR, borderG, borderB)
                 style = Paint.Style.STROKE
                 strokeWidth = 1.75f
             }

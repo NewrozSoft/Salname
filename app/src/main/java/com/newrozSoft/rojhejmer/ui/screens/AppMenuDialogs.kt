@@ -2,6 +2,11 @@ package com.newrozSoft.rojhejmer.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -66,6 +71,7 @@ import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
 import com.newrozSoft.rojhejmer.data.PrayerType
 import com.newrozSoft.rojhejmer.data.WidgetEventType
 import com.newrozSoft.rojhejmer.data.WidgetTextSize
+import com.newrozSoft.rojhejmer.data.WidgetColorTheme
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 import com.newrozSoft.rojhejmer.ui.theme.previewColors
@@ -307,6 +313,7 @@ fun WidgetSettingsDialog(
     primaryCalendar: ActiveCalendarType,
     transparency: Int,
     textSize: WidgetTextSize,
+    isCentered: Boolean,
     onAddWidget: (WidgetKind) -> Unit,
     onSave: (
         showEvent: Boolean,
@@ -316,7 +323,8 @@ fun WidgetSettingsDialog(
         eventType: WidgetEventType,
         primaryCalendar: ActiveCalendarType,
         transparency: Int,
-        textSize: WidgetTextSize
+        textSize: WidgetTextSize,
+        isCentered: Boolean
     ) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -329,6 +337,7 @@ fun WidgetSettingsDialog(
     var localPrimaryCalendar by remember { mutableStateOf(primaryCalendar) }
     var localTransparency by remember { mutableFloatStateOf(transparency.toFloat()) }
     var localTextSize by remember { mutableStateOf(textSize) }
+    var localIsCentered by remember { mutableStateOf(isCentered) }
 
     val title = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Rêkxistina Wîcetan"
@@ -487,6 +496,12 @@ fun WidgetSettingsDialog(
         AppLanguage.SORANI -> "پاشگەزبوونەوە"
         AppLanguage.PERSIAN -> "انصراف"
         AppLanguage.TURKISH -> "İptal"
+    }
+    val sectionCentered = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Naverok û nivîs li navendê"
+        AppLanguage.SORANI -> "ناوەڕاستکردنی نووسین و ناوەڕۆک"
+        AppLanguage.PERSIAN -> "وسط‌چین کردن متن‌ها و محتوا"
+        AppLanguage.TURKISH -> "Metinleri ve içeriği ortala"
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
@@ -765,6 +780,27 @@ fun WidgetSettingsDialog(
                         valueRange = 0f..100f,
                         steps = 19
                     )
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { localIsCentered = !localIsCentered }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = sectionCentered,
+                            modifier = Modifier.weight(1f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Switch(
+                            checked = localIsCentered,
+                            onCheckedChange = { localIsCentered = it }
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -778,7 +814,8 @@ fun WidgetSettingsDialog(
                             localEventType,
                             localPrimaryCalendar,
                             localTransparency.roundToInt(),
-                            localTextSize
+                            localTextSize,
+                            localIsCentered
                         )
                         onDismiss()
                     }
@@ -867,6 +904,12 @@ fun NotificationSettingsDialog(
         AppLanguage.SORANI -> "پاشگەزبوونەوە"
         AppLanguage.PERSIAN -> "انصراف"
         AppLanguage.TURKISH -> "İptal"
+    }
+    val sectionCentered = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Naverok û nivîs li navendê"
+        AppLanguage.SORANI -> "ناوەڕاستکردنی نووسین و ناوەڕۆک"
+        AppLanguage.PERSIAN -> "وسط‌چین کردن متن‌ها و محتوا"
+        AppLanguage.TURKISH -> "Metinleri ve içeriği ortala"
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {

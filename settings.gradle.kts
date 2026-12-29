@@ -1,10 +1,10 @@
 pluginManagement {
     repositories {
         google()
-        maven { url = java.net.URI("https://maven.aliyun.com/repository/google") }
         mavenCentral()
-        maven { url = java.net.URI("https://maven.aliyun.com/repository/public") }
         gradlePluginPortal()
+        maven { url = java.net.URI("https://maven.aliyun.com/repository/google") }
+        maven { url = java.net.URI("https://maven.aliyun.com/repository/public") }
     }
 }
 plugins {
@@ -14,8 +14,8 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        maven { url = java.net.URI("https://maven.aliyun.com/repository/google") }
         mavenCentral()
+        maven { url = java.net.URI("https://maven.aliyun.com/repository/google") }
         maven { url = java.net.URI("https://maven.aliyun.com/repository/public") }
     }
 }

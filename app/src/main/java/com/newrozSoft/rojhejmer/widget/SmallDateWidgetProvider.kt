@@ -35,6 +35,7 @@ class SmallDateWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
+            Intent.ACTION_TIME_TICK,
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
@@ -106,6 +107,11 @@ class SmallDateWidgetProvider : AppWidgetProvider() {
                     "setLayoutDirection",
                     if (lang.isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
                 )
+                val grav = if (prefs.isWidgetCentered) android.view.Gravity.CENTER else (if (lang.isRtl) android.view.Gravity.RIGHT else android.view.Gravity.LEFT)
+                views.setInt(R.id.widget_small_date_day_name, "setGravity", grav)
+                views.setInt(R.id.widget_small_date_day_number, "setGravity", grav)
+                views.setInt(R.id.widget_small_date_meta_ltr, "setGravity", grav)
+                views.setInt(R.id.widget_small_date_meta_rtl, "setGravity", grav)
                 views.setTextViewText(R.id.widget_small_date_day_name, dayName)
                 views.setTextViewText(R.id.widget_small_date_day_number, dayNumberText)
                 views.setTextViewTextSize(

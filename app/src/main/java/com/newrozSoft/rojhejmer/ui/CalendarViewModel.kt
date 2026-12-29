@@ -16,6 +16,7 @@ import com.newrozSoft.rojhejmer.data.PrayerTimesCalculator
 import com.newrozSoft.rojhejmer.data.PrayerTimesDatabaseHelper
 import com.newrozSoft.rojhejmer.data.WidgetEventType
 import com.newrozSoft.rojhejmer.data.WidgetTextSize
+import com.newrozSoft.rojhejmer.data.WidgetColorTheme
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
 import com.newrozSoft.rojhejmer.model.DigitType
 import com.newrozSoft.rojhejmer.model.FullCalendarDate
@@ -61,12 +62,14 @@ data class CalendarUiState(
     // Widget settings
     val widgetShowEvent: Boolean = true,
     val widgetShowHistory: Boolean = false,
-    val widgetShowClock: Boolean = true,
+    val widgetShowClock: Boolean = false,
     val widgetShowPrayerTimes: Boolean = false,
     val widgetEventType: WidgetEventType = WidgetEventType.ALL,
     val widgetPrimaryCalendar: ActiveCalendarType = ActiveCalendarType.KURDISH,
     val widgetTransparency: Int = 20,
     val widgetTextSize: WidgetTextSize = WidgetTextSize.MEDIUM,
+    val widgetColorTheme: WidgetColorTheme = WidgetColorTheme.DEFAULT,
+    val isWidgetCentered: Boolean = false,
     // Notification Bar settings
     val notificationEnabled: Boolean = true,
     val notificationShowEvent: Boolean = false,
@@ -178,6 +181,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             widgetPrimaryCalendar = prefsManager.widgetPrimaryCalendar,
             widgetTransparency = prefsManager.widgetTransparency,
             widgetTextSize = prefsManager.widgetTextSize,
+            widgetColorTheme = prefsManager.widgetColorTheme,
+            isWidgetCentered = prefsManager.isWidgetCentered,
             notificationEnabled = prefsManager.isNotificationEnabled,
             notificationShowEvent = prefsManager.isNotificationShowEvent,
             notificationPrimaryCalendar = prefsManager.notificationPrimaryCalendar,
@@ -300,7 +305,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         eventType: WidgetEventType,
         primaryCalendar: ActiveCalendarType,
         transparency: Int,
-        textSize: WidgetTextSize
+        textSize: WidgetTextSize,
+        isCentered: Boolean
     ) {
         prefsManager.isWidgetShowEvent = showEvent
         prefsManager.isWidgetShowHistory = showHistory
@@ -310,6 +316,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         prefsManager.widgetPrimaryCalendar = primaryCalendar
         prefsManager.widgetTransparency = transparency
         prefsManager.widgetTextSize = textSize
+        prefsManager.isWidgetCentered = isCentered
 
         _uiState.value = _uiState.value.copy(
             widgetShowEvent = showEvent,
@@ -319,7 +326,8 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             widgetEventType = eventType,
             widgetPrimaryCalendar = primaryCalendar,
             widgetTransparency = transparency,
-            widgetTextSize = textSize
+            widgetTextSize = textSize,
+            isWidgetCentered = isCentered
         )
 
         runInBackground {

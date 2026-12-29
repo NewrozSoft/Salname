@@ -1,8 +1,8 @@
 buildscript {
     repositories {
         google()
-        maven { url = java.net.URI("https://maven.aliyun.com/repository/google") }
         mavenCentral()
+        maven { url = java.net.URI("https://maven.aliyun.com/repository/google") }
     }
     dependencies {
         classpath("com.android.tools.build:gradle:9.5.3")

@@ -25,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -90,8 +89,7 @@ fun SplashScreen(
 
     val sunOffsetY = remember { Animatable(initialOffsetPx) }
     var isSunArrived by remember { mutableStateOf(false) }
-    var visibleCharCount by remember { mutableIntStateOf(0) }
-    var isTypingComplete by remember { mutableStateOf(false) }
+    val sloganAlpha = remember { Animatable(0f) }
 
     // Infinite transition for sun rotation and glowing shine effect
     val infiniteTransition = rememberInfiniteTransition(label = "SunShineAndRotate")
@@ -128,39 +126,29 @@ fun SplashScreen(
         label = "SunGlowAlpha"
     )
 
-    // Blinking cursor state while typing
-    val cursorVisible by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 400, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "BlinkingCursor"
-    )
-
     // Launch Animations Sequence
     LaunchedEffect(Unit) {
-        // Step 1: Rise sun from bottom to 20% higher than screen center
+        // Step 1: Rise sun from bottom to center (faster duration)
         sunOffsetY.animateTo(
             targetValue = targetOffsetPx,
             animationSpec = tween(
-                durationMillis = 1300,
+                durationMillis = 650,
                 easing = FastOutSlowInEasing
             )
         )
         isSunArrived = true
 
-        // Step 2: Type out slogan letter by letter
-        delay(200) // Brief pause after arrival
-        for (i in 1..sloganText.length) {
-            visibleCharCount = i
-            delay(75) // Typing speed per character
-        }
-        isTypingComplete = true
+        // Step 2: Fade in slogan text smoothly
+        sloganAlpha.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(
+                durationMillis = 450,
+                easing = FastOutSlowInEasing
+            )
+        )
 
-        // Step 3: Pause to showcase full splash before finishing
-        delay(1200)
+        // Step 3: Brief display pause before finishing
+        delay(400)
         onSplashFinished()
     }
 
@@ -233,17 +221,14 @@ fun SplashScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Animated Typed Slogan under the sun
+            // Animated Fade-in Slogan under the sun
             Box(
                 modifier = Modifier.height(50.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (isSunArrived) {
-                    val displayedText = sloganText.take(visibleCharCount)
-                    val cursorText = if (!isTypingComplete && cursorVisible > 0.5f) " ❘" else ""
-
                     Text(
-                        text = displayedText + cursorText,
+                        text = sloganText,
                         style = TextStyle(
                             color = Color(0xFFFFF176), // Bright golden yellow
                             fontSize = 22.sp,
@@ -255,7 +240,8 @@ fun SplashScreen(
                                 offset = Offset(0f, 2f),
                                 blurRadius = 8f
                             )
-                        )
+                        ),
+                        modifier = Modifier.alpha(sloganAlpha.value)
                     )
                 }
             }

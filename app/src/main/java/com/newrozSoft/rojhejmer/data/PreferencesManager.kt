@@ -25,6 +25,52 @@ enum class WidgetEventType(val id: String) {
     HISTORICAL("historical")
 }
 
+enum class WidgetColorTheme(val id: String, val backgroundColor: Int, val borderColor: Int) {
+    DEFAULT("default", 0x161C24, 0xFFC107),
+    BLUE("blue", 0x1A2332, 0x42A5F5),
+    GREEN("green", 0x1B2E23, 0x66BB6A),
+    PURPLE("purple", 0x281C32, 0xAB47BC),
+    DARK("dark", 0x121212, 0x9E9E9E),
+    BURGUNDY("burgundy", 0x321A1A, 0xEF5350);
+
+    fun getLocalizedTitle(lang: AppLanguage): String {
+        return when (lang) {
+            AppLanguage.KURMANJI -> when (this) {
+                DEFAULT -> "Zêrînê Klasîk"
+                BLUE -> "Şîna Okyanûsê"
+                GREEN -> "Keskê Zumrodî"
+                PURPLE -> "Pransa Qral"
+                DARK -> "Reşê Tarî"
+                BURGUNDY -> "Sorê Xwîn"
+            }
+            AppLanguage.SORANI -> when (this) {
+                DEFAULT -> "زێڕینی کلاسیک"
+                BLUE -> "شینی زەریا"
+                GREEN -> "سەوزی زمڕوودی"
+                PURPLE -> "پەمەیی پاشایەتی"
+                DARK -> "ڕەشی تۆخ"
+                BURGUNDY -> "سوری تێر"
+            }
+            AppLanguage.PERSIAN -> when (this) {
+                DEFAULT -> "طلایی کلاسیک"
+                BLUE -> "آبی اقیانوس"
+                GREEN -> "سبز زمردی"
+                PURPLE -> "بنفش سلطنتی"
+                DARK -> "دودی تیره"
+                BURGUNDY -> "سرخ / بورگاندی"
+            }
+            AppLanguage.TURKISH -> when (this) {
+                DEFAULT -> "Klasik Altın"
+                BLUE -> "Okyanus Mavisi"
+                GREEN -> "Zümrüt Yeşili"
+                PURPLE -> "Kraliyet Moru"
+                DARK -> "Koyu Gri"
+                BURGUNDY -> "Bordo"
+            }
+        }
+    }
+}
+
 class PreferencesManager(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("salname_prefs", Context.MODE_PRIVATE)
@@ -50,6 +96,8 @@ class PreferencesManager(context: Context) {
         private const val KEY_WIDGET_PRIMARY_CALENDAR = "key_widget_primary_calendar"
         private const val KEY_WIDGET_TRANSPARENCY = "key_widget_transparency"
         private const val KEY_WIDGET_TEXT_SIZE = "key_widget_text_size"
+        private const val KEY_WIDGET_COLOR_THEME = "key_widget_color_theme"
+        private const val KEY_WIDGET_CENTERED = "key_widget_centered"
 
         // Notification Bar Settings
         private const val KEY_NOTIF_ENABLED = "key_notif_enabled"
@@ -181,9 +229,24 @@ class PreferencesManager(context: Context) {
         }
 
     var isWidgetShowClock: Boolean
-        get() = prefs.getBoolean(KEY_WIDGET_SHOW_CLOCK, true)
+        get() = prefs.getBoolean(KEY_WIDGET_SHOW_CLOCK, false)
         set(value) {
-            prefs.edit().putBoolean(KEY_WIDGET_SHOW_CLOCK, value).apply()
+            prefs.edit().putBoolean(KEY_WIDGET_SHOW_CLOCK, value).commit()
+        }
+
+    var widgetColorTheme: WidgetColorTheme
+        get() {
+            val id = prefs.getString(KEY_WIDGET_COLOR_THEME, WidgetColorTheme.DEFAULT.id) ?: WidgetColorTheme.DEFAULT.id
+            return WidgetColorTheme.entries.firstOrNull { it.id == id } ?: WidgetColorTheme.DEFAULT
+        }
+        set(value) {
+            prefs.edit().putString(KEY_WIDGET_COLOR_THEME, value.id).commit()
+        }
+
+    var isWidgetCentered: Boolean
+        get() = prefs.getBoolean(KEY_WIDGET_CENTERED, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_WIDGET_CENTERED, value).commit()
         }
 
     var isWidgetShowPrayerTimes: Boolean

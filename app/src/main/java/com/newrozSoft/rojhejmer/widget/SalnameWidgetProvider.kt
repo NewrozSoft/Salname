@@ -45,7 +45,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         val action = intent.action
-        if (action == ACTION_CLOCK_TICK) {
+        if (action == ACTION_CLOCK_TICK || action == Intent.ACTION_TIME_TICK) {
             updateClockViews(context)
             scheduleClockTick(context)
         } else if (action == Intent.ACTION_DATE_CHANGED ||
@@ -266,9 +266,23 @@ class SalnameWidgetProvider : AppWidgetProvider() {
 
             if (!transparent) {
                 // Dynamic Background Image with Transparency (35:64 aspect ratio: 640x350)
-                val bgBitmap = createWidgetBackgroundBitmap(640, 350, prefs.widgetTransparency)
+                val bgBitmap = createWidgetBackgroundBitmap(640, 350, prefs.widgetTransparency, prefs.widgetColorTheme)
                 views.setImageViewBitmap(R.id.widget_background_image, bgBitmap)
+                views.setLong(R.id.widget_background_image, "setTag", System.currentTimeMillis())
             }
+
+            val grav = if (prefs.isWidgetCentered) android.view.Gravity.CENTER else (if (lang.isRtl) android.view.Gravity.RIGHT else android.view.Gravity.LEFT)
+            val ltrGrav = if (prefs.isWidgetCentered) android.view.Gravity.CENTER else (android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.LEFT)
+            val rtlGrav = if (prefs.isWidgetCentered) android.view.Gravity.CENTER else (android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.RIGHT)
+
+            views.setInt(R.id.widget_clock_container_ltr, "setGravity", ltrGrav)
+            views.setInt(R.id.widget_clock_container_rtl, "setGravity", rtlGrav)
+            views.setInt(R.id.widget_day_header_row_ltr, "setGravity", ltrGrav)
+            views.setInt(R.id.widget_day_header_row_rtl, "setGravity", rtlGrav)
+            views.setInt(R.id.widget_kurdish_date, "setGravity", grav)
+            views.setInt(R.id.widget_secondary_dates, "setGravity", grav)
+            views.setInt(R.id.widget_event_text, "setGravity", grav)
+            views.setInt(R.id.widget_salname_prayer_city, "setGravity", grav)
 
             views.setTextViewText(R.id.widget_kurdish_date, mainDateText)
             views.setTextViewText(R.id.widget_secondary_dates, secondaryText)
@@ -496,7 +510,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun createWidgetBackgroundBitmap(width: Int, height: Int, transparencyPercent: Int): Bitmap {
+        private fun createWidgetBackgroundBitmap(width: Int, height: Int, transparencyPercent: Int, colorTheme: com.newrozSoft.rojhejmer.data.WidgetColorTheme): Bitmap {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
 
@@ -505,16 +519,22 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             val rect = RectF(4f, 4f, width - 4f, height - 4f)
 
             if (alpha > 0) {
+                val bgR = (colorTheme.backgroundColor shr 16) and 0xFF
+                val bgG = (colorTheme.backgroundColor shr 8) and 0xFF
+                val bgB = colorTheme.backgroundColor and 0xFF
                 val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.argb(alpha, 0x16, 0x1C, 0x24)
+                    color = Color.argb(alpha, bgR, bgG, bgB)
                     style = Paint.Style.FILL
                 }
                 canvas.drawRoundRect(rect, rx, rx, bgPaint)
             }
 
             val strokeAlpha = alpha.coerceAtLeast(140).coerceIn(140, 255)
+            val borderR = (colorTheme.borderColor shr 16) and 0xFF
+            val borderG = (colorTheme.borderColor shr 8) and 0xFF
+            val borderB = colorTheme.borderColor and 0xFF
             val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.argb(strokeAlpha, 0xFF, 0xC1, 0x07)
+                color = Color.argb(strokeAlpha, borderR, borderG, borderB)
                 style = Paint.Style.STROKE
                 strokeWidth = 1.75f // Reduced border thickness by 50% (from 3.5f to 1.75f)
             }

@@ -565,6 +565,7 @@ fun MainAppScreen(
                                 primaryCalendar = uiState.widgetPrimaryCalendar,
                                 transparency = uiState.widgetTransparency,
                                 textSize = uiState.widgetTextSize,
+                                isCentered = uiState.isWidgetCentered,
                                 onAddWidget = { kind ->
                                     if (kind == WidgetKind.PRAYER_TIMES && uiState.prayerCityName.isBlank()) {
                                         showWidgetSettingsDialog = false
@@ -575,8 +576,8 @@ fun MainAppScreen(
                                         requestPinWidget(context, lang, kind)
                                     }
                                 },
-                                onSave = { ev, hist, clock, pTimes, evType, pri, trans, size ->
-                                    viewModel.updateWidgetSettings(ev, hist, clock, pTimes, evType, pri, trans, size)
+                                onSave = { ev, hist, clock, pTimes, evType, pri, trans, size, centered ->
+                                    viewModel.updateWidgetSettings(ev, hist, clock, pTimes, evType, pri, trans, size, centered)
                                 },
                                 onDismiss = { showWidgetSettingsDialog = false }
                             )
