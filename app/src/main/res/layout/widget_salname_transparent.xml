@@ -10,7 +10,10 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:padding="10dp">
+        android:paddingLeft="18dp"
+        android:paddingTop="10dp"
+        android:paddingRight="18dp"
+        android:paddingBottom="10dp">
 
         <!-- LTR Digital Clock (Kurmanji / Turkish): Left-aligned -->
         <LinearLayout
