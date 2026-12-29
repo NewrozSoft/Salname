@@ -90,9 +90,8 @@ class PrayerLocationManager(private val context: Context) {
 
                 // Listener registration needs a Looper, so register it on the main thread.
                 mainHandler.post {
+                    var handled = false
                     val singleListener = object : LocationListener {
-                        private var handled = false
-
                         override fun onLocationChanged(location: Location) {
                             if (handled) return
                             handled = true
@@ -113,6 +112,18 @@ class PrayerLocationManager(private val context: Context) {
                         override fun onProviderDisabled(provider: String) {}
                     }
 
+                    // Give up if no fix arrives, so the UI does not wait forever.
+                    val timeout = Runnable {
+                        if (!handled) {
+                            handled = true
+                            try {
+                                lm.removeUpdates(singleListener)
+                            } catch (_: Exception) {}
+                            onResult(null)
+                        }
+                    }
+                    mainHandler.postDelayed(timeout, 20_000L)
+
                     try {
                         lm.requestLocationUpdates(
                             provider,
@@ -122,6 +133,8 @@ class PrayerLocationManager(private val context: Context) {
                             Looper.getMainLooper()
                         )
                     } catch (_: Exception) {
+                        handled = true
+                        mainHandler.removeCallbacks(timeout)
                         postResult(onResult, null)
                     }
                 }

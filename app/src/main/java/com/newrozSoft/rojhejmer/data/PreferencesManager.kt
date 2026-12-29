@@ -3,6 +3,9 @@ package com.newrozSoft.rojhejmer.data
 import android.content.Context
 import android.content.SharedPreferences
 import com.newrozSoft.rojhejmer.model.ActiveCalendarType
+import com.newrozSoft.rojhejmer.model.UserNote
+import org.json.JSONArray
+import org.json.JSONObject
 import com.newrozSoft.rojhejmer.ui.theme.AppThemeMode
 
 enum class AppLanguage(val code: String, val nativeName: String, val isRtl: Boolean) {
@@ -344,6 +347,43 @@ class PreferencesManager(context: Context) {
         get() = Double.fromBits(prefs.getLong(KEY_PRAYER_LONGITUDE, 0.0.toBits()))
         set(value) {
             prefs.edit().putLong(KEY_PRAYER_LONGITUDE, value.toBits()).apply()
+        }
+
+    // --- User Notes ---
+
+    var userNotes: List<UserNote>
+        get() = try {
+            val array = JSONArray(prefs.getString("key_user_notes", "[]"))
+            (0 until array.length()).map { i ->
+                val o = array.getJSONObject(i)
+                UserNote(
+                    id = o.getString("id"),
+                    kurdishYear = o.getInt("year"),
+                    kurdishMonth = o.getInt("month"),
+                    kurdishDay = o.getInt("day"),
+                    title = o.getString("title"),
+                    content = o.getString("content"),
+                    timestamp = o.getLong("timestamp")
+                )
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        set(value) {
+            val array = JSONArray()
+            value.forEach { note ->
+                array.put(
+                    JSONObject()
+                        .put("id", note.id)
+                        .put("year", note.kurdishYear)
+                        .put("month", note.kurdishMonth)
+                        .put("day", note.kurdishDay)
+                        .put("title", note.title)
+                        .put("content", note.content)
+                        .put("timestamp", note.timestamp)
+                )
+            }
+            prefs.edit().putString("key_user_notes", array.toString()).apply()
         }
 
     var prayerCityName: String

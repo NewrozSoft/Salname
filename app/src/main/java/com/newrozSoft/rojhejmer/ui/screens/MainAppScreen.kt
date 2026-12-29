@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import com.newrozSoft.rojhejmer.AboutActivity
+import com.newrozSoft.rojhejmer.notification.SalnameNotificationManager
 import com.newrozSoft.rojhejmer.ui.components.SalnameToast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -114,6 +115,27 @@ fun MainAppScreen(
     var showCompassDialog by remember { mutableStateOf(false) }
     var showSplash by rememberSaveable { mutableStateOf(true) }
     var headerMonth by remember { mutableIntStateOf(currentKurdishMonth()) }
+
+    // Android 13+ shows no notification until the user grants this permission.
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            SalnameNotificationManager.updateNotification(context)
+        }
+    }
+
+    LaunchedEffect(uiState.isOnboardingCompleted, showSplash, uiState.notificationEnabled) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            uiState.isOnboardingCompleted && !showSplash && uiState.notificationEnabled &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     val enableGpsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()

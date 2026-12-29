@@ -169,6 +169,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             firstDayOfWeek = prefsManager.firstDayOfWeek,
             weekendDays = prefsManager.weekendDays,
             showDiDirokeDeIro = prefsManager.isDiDirokeDeIroShow,
+            userNotes = prefsManager.userNotes,
             todayDate = todayFullDate,
             selectedDate = todayFullDate,
             displayedYear = initialDispYear,
@@ -472,11 +473,13 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             content = content
         )
         val updatedNotes = _uiState.value.userNotes + newNote
+        prefsManager.userNotes = updatedNotes
         _uiState.value = _uiState.value.copy(userNotes = updatedNotes)
     }
 
     fun deleteUserNote(noteId: String) {
         val updatedNotes = _uiState.value.userNotes.filterNot { it.id == noteId }
+        prefsManager.userNotes = updatedNotes
         _uiState.value = _uiState.value.copy(userNotes = updatedNotes)
     }
 

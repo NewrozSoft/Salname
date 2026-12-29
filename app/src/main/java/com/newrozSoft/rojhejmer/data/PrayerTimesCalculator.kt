@@ -305,7 +305,7 @@ object PrayerTimesCalculator {
         val totalMinutes = Math.round(hours * 60.0).toInt()
         val h = (totalMinutes / 60) % 24
         val m = totalMinutes % 60
-        val s = ((hours * 3600.0) % 60.0).toInt()
+        val s = 0
 
         cal.set(Calendar.HOUR_OF_DAY, h)
         cal.set(Calendar.MINUTE, m)

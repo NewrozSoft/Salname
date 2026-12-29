@@ -204,13 +204,13 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 }
                 if (canUseExact) {
                     alarmManager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
+                        AlarmManager.RTC,
                         nextSecond,
                         pendingIntent
                     )
                 } else {
                     alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
+                        AlarmManager.RTC,
                         nextSecond,
                         pendingIntent
                     )
@@ -218,7 +218,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             } catch (_: Exception) {
                 try {
                     alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
+                        AlarmManager.RTC,
                         nextSecond,
                         pendingIntent
                     )

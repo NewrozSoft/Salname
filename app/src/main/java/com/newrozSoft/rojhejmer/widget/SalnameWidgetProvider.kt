@@ -173,13 +173,13 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                 }
                 if (canUseExact) {
                     alarmManager.setExactAndAllowWhileIdle(
-                        android.app.AlarmManager.RTC_WAKEUP,
+                        android.app.AlarmManager.RTC,
                         nextMinute,
                         pendingIntent
                     )
                 } else {
                     alarmManager.setAndAllowWhileIdle(
-                        android.app.AlarmManager.RTC_WAKEUP,
+                        android.app.AlarmManager.RTC,
                         nextMinute,
                         pendingIntent
                     )
@@ -187,7 +187,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             } catch (_: Exception) {
                 try {
                     alarmManager.setAndAllowWhileIdle(
-                        android.app.AlarmManager.RTC_WAKEUP,
+                        android.app.AlarmManager.RTC,
                         nextMinute,
                         pendingIntent
                     )

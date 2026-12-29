@@ -23,7 +23,7 @@ object KurdishEventsProvider {
             KurdishEvent("ev_h_8_15", 8, 15, "شەوی بەرات (١٥ی شەعبان)", "Şeva Beratê (15ê Şeban)", "شەوی نیوەی شەعبان و جەژنی بەرات", "Şeva nîveka meha Şeban û cejna Beratê", false, EventCategory.HOLIDAY)
         ),
         Pair(9, 1) to listOf(
-            KurdishEvent("ev_h_9_1", 9, 1, "دەستپێکی مانگی پیرۆزی ڕەمەزان", "Destpêka Meha Remezanê", "دەستپێکردنی مانگی پیرۆزی ڕەمەزان و ڕۆژوگرتن", "Destpêkirina meha pîroz a Remezanê û rojîگرتن", false, EventCategory.HOLIDAY)
+            KurdishEvent("ev_h_9_1", 9, 1, "دەستپێکی مانگی پیرۆزی ڕەمەزان", "Destpêka Meha Remezanê", "دەستپێکردنی مانگی پیرۆزی ڕەمەزان و ڕۆژوگرتن", "Destpêkirina meha pîroz a Remezanê û rojîgirtin", false, EventCategory.HOLIDAY)
         ),
         Pair(9, 27) to listOf(
             KurdishEvent("ev_h_9_27", 9, 27, "شەوی قەدر (٢٧ی ڕەمەزان)", "Şeva Qedrê (27ê Remezan)", "شەوی پیرۆزی قەدر و دابەزینی قورئان", "Şeva pîroz a Qedrê û daxistina Quranê", false, EventCategory.HOLIDAY)
@@ -50,7 +50,7 @@ object KurdishEventsProvider {
             KurdishEvent("ev_h_12_12", 12, 12, "جەژنی قوربان (ڕۆژی سێیەم)", "Eyda Qurbanê (Roja 3yem)", "ڕۆژی سێیەمی جەژنی قوربان", "Roja sêyem a cejna mezin a Qurbanê", true, EventCategory.HOLIDAY)
         ),
         Pair(12, 13) to listOf(
-            KurdishEvent("ev_h_12_13", 12, 13, "جەژنی قوربان (ڕۆژی چوارەم)", "Eyda Qurbanê (Roja 4em)", "ڕۆژی چوارەمی جەژنی قوربان", "Roja چوارەم a cejna mezin a Qurbanê", true, EventCategory.HOLIDAY)
+            KurdishEvent("ev_h_12_13", 12, 13, "جەژنی قوربان (ڕۆژی چوارەم)", "Eyda Qurbanê (Roja 4em)", "ڕۆژی چوارەمی جەژنی قوربان", "Roja 4em a cejna mezin a Qurbanê", true, EventCategory.HOLIDAY)
         )
     )
 
@@ -197,7 +197,7 @@ object KurdishEventsProvider {
         Pair(2, 31) to listOf(
             KurdishEvent("ev_2_31_1", 2, 31, "کۆچی دوایی قالەمەڕە ژەنیاری شمشاڵ (٢٠٠٩)", "Koça Dawî ya Qalemere (2009)", "ساڵیادی کۆچی دوایی ژەنیاری نەمری شمشاڵ قالەمەڕە لە بووکان", "Salvegera koça dawî ya hunermendê şimşalvan Qalemere", false, EventCategory.DEATH),
             KurdishEvent("ev_2_31_2", 2, 31, "کۆچی دوایی عەرەبێ شەمو باوکی ڕۆمانی کوردی (١٩٧٨)", "Koça Dawî ya Erebê Şemo (1978)", "ساڵیادی کۆچی دوایی نووسەری بەناوبانگ و باوکی ڕۆمانی کوردی عەرەبێ شەمو", "Salvegera koça dawî ya bavê romana Kurdî Erebê Şemo", false, EventCategory.DEATH),
-            KurdishEvent("ev_2_31_3", 2, 31, "کۆچی دوایی هونەرمەند عەباس کەمەندی (٢٠١٤)", "Koça Dawî ya Ebas Kemendî (2014)", "ساڵیادی کۆچی دوایی گۆرانیبێژ، شاعیر و شێوەکاری دیاری سنە عەباس کەمەندی", "Salvegera koça dawî ya hunermendê فرە بەهرە Ebas Kemendî", false, EventCategory.DEATH)
+            KurdishEvent("ev_2_31_3", 2, 31, "کۆچی دوایی هونەرمەند عەباس کەمەندی (٢٠١٤)", "Koça Dawî ya Ebas Kemendî (2014)", "ساڵیادی کۆچی دوایی گۆرانیبێژ، شاعیر و شێوەکاری دیاری سنە عەباس کەمەندی", "Salvegera koça dawî ya hunermendê pirhunermend Ebas Kemendî", false, EventCategory.DEATH)
         ),
 
         // Month 3: Cozerdan (جۆزەردان)
