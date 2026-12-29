@@ -748,7 +748,7 @@ fun MonthGrid(
     val (rows, cellsData) = remember(
         activeCalendar, displayedYear, displayedMonth,
         todayDate.jdn, selectedDate.jdn, userNotes,
-        uiState.firstDayOfWeek, uiState.weekendDays
+        uiState.firstDayOfWeek, uiState.weekendDays, uiState.hijriOffsetDays
     ) {
         val firstDayOfMonthFullDate = when (activeCalendar) {
             ActiveCalendarType.KURDISH -> KurdishCalendarHelper.getFullCalendarDateFromKurdish(displayedYear, displayedMonth, 1)

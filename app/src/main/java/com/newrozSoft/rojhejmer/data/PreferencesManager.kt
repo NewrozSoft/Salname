@@ -349,6 +349,12 @@ class PreferencesManager(context: Context) {
             prefs.edit().putLong(KEY_PRAYER_LONGITUDE, value.toBits()).apply()
         }
 
+    var hijriOffsetDays: Int
+        get() = prefs.getInt("key_hijri_offset", 0).coerceIn(-2, 2)
+        set(value) {
+            prefs.edit().putInt("key_hijri_offset", value.coerceIn(-2, 2)).apply()
+        }
+
     // --- User Notes ---
 
     var userNotes: List<UserNote>

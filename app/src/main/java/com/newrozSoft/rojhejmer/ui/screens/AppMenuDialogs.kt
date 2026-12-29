@@ -1696,11 +1696,13 @@ fun CalendarSettingsDialog(
     firstDayOfWeek: Int,
     weekendDays: Set<Int>,
     showDiDirokeDeIro: Boolean,
+    hijriOffsetDays: Int,
     onSave: (
         activeCalendar: ActiveCalendarType,
         firstDayOfWeek: Int,
         weekendDays: Set<Int>,
-        showDiDirokeDeIro: Boolean
+        showDiDirokeDeIro: Boolean,
+        hijriOffsetDays: Int
     ) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -1710,6 +1712,15 @@ fun CalendarSettingsDialog(
     var localFirstDayOfWeek by remember { mutableIntStateOf(firstDayOfWeek) }
     var localWeekendDays by remember { mutableStateOf(weekendDays) }
     var localShowDiDiroke by remember { mutableStateOf(showDiDirokeDeIro) }
+
+    var localHijriOffset by remember { mutableIntStateOf(hijriOffsetDays) }
+
+    val sectionHijriOffset = when (currentLanguage) {
+        AppLanguage.KURMANJI -> "Rastkirina dîroka Hicrî (roj)"
+        AppLanguage.SORANI -> "ڕاستکردنەوەی ڕێکەوتی کۆچی (ڕۆژ)"
+        AppLanguage.PERSIAN -> "تنظیم تاریخ قمری (روز)"
+        AppLanguage.TURKISH -> "Hicri tarih düzeltmesi (gün)"
+    }
 
     val title = when (currentLanguage) {
         AppLanguage.KURMANJI -> "Rêkxistina Salnameyê"
@@ -1887,6 +1898,31 @@ fun CalendarSettingsDialog(
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
+                    Text(
+                        text = sectionHijriOffset,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        (-2..2).forEach { days ->
+                            FilterChip(
+                                selected = days == localHijriOffset,
+                                onClick = { localHijriOffset = days },
+                                // LTR mark keeps the sign on the left in RTL languages.
+                                label = { Text("\u200E" + if (days > 0) "+$days" else "$days") }
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+
                     // 4. Di Dîrokê De Îro Card Toggle
                     Row(
                         modifier = Modifier
@@ -1916,7 +1952,8 @@ fun CalendarSettingsDialog(
                             localActiveCalendar,
                             localFirstDayOfWeek,
                             localWeekendDays,
-                            localShowDiDiroke
+                            localShowDiDiroke,
+                            localHijriOffset
                         )
                     }
                 ) {

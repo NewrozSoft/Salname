@@ -53,6 +53,7 @@ data class CalendarUiState(
     val firstDayOfWeek: Int = 0,
     val weekendDays: Set<Int> = setOf(6),
     val showDiDirokeDeIro: Boolean = true,
+    val hijriOffsetDays: Int = 0,
     val digitType: DigitType = DigitType.LATIN,
     val displayedYear: Int = 2726,
     val displayedMonth: Int = 1,
@@ -170,6 +171,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             weekendDays = prefsManager.weekendDays,
             showDiDirokeDeIro = prefsManager.isDiDirokeDeIroShow,
             userNotes = prefsManager.userNotes,
+            hijriOffsetDays = prefsManager.hijriOffsetDays,
             todayDate = todayFullDate,
             selectedDate = todayFullDate,
             displayedYear = initialDispYear,
@@ -296,6 +298,29 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
             weekendDays = weekendDays,
             showDiDirokeDeIro = showDiDirokeDeIro
         )
+    }
+
+    fun setHijriOffset(days: Int) {
+        prefsManager.hijriOffsetDays = days
+        val offset = prefsManager.hijriOffsetDays
+        if (offset == _uiState.value.hijriOffsetDays) return
+        KurdishCalendarHelper.hijriOffsetDays = offset
+
+        // Dates already held in the state carry the old Hijri value, so rebuild them.
+        fun FullCalendarDate.refreshed() = KurdishCalendarHelper.getFullCalendarDateFromJdn(jdn)
+        val state = _uiState.value
+        _uiState.value = state.copy(
+            hijriOffsetDays = offset,
+            todayDate = state.todayDate.refreshed(),
+            selectedDate = state.selectedDate.refreshed(),
+            converterResultDate = state.converterResultDate?.refreshed()
+        )
+
+        runInBackground {
+            SalnameWidgetProvider.updateAllWidgets(getApplication())
+            PrayerTimesWidgetProvider.updateAllWidgets(getApplication())
+            SalnameNotificationManager.updateNotification(getApplication())
+        }
     }
 
     fun updateWidgetSettings(

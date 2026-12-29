@@ -563,7 +563,9 @@ fun MainAppScreen(
                                 firstDayOfWeek = uiState.firstDayOfWeek,
                                 weekendDays = uiState.weekendDays,
                                 showDiDirokeDeIro = uiState.showDiDirokeDeIro,
-                                onSave = { activeCalendar, firstDayOfWeek, weekendDays, showDiDirokeDeIro ->
+                                hijriOffsetDays = uiState.hijriOffsetDays,
+                                onSave = { activeCalendar, firstDayOfWeek, weekendDays, showDiDirokeDeIro, hijriOffsetDays ->
+                                    viewModel.setHijriOffset(hijriOffsetDays)
                                     viewModel.updateCalendarSettings(
                                         activeCalendar = activeCalendar,
                                         firstDayOfWeek = firstDayOfWeek,

@@ -12,6 +12,13 @@ object KurdishCalendarHelper {
     const val KURDISH_JALALI_OFFSET = 1321
 
     /**
+     * User correction for the tabular Hijri calendar, to match local moon sighting.
+     * Loaded from preferences in SalnameApp, so widgets and receivers see it too.
+     */
+    @Volatile
+    var hijriOffsetDays: Int = 0
+
+    /**
      * Converts Gregorian date to Jalali (Solar Hijri) date (jy, jm, jd).
      */
     fun gregorianToJalali(gYear: Int, gMonth: Int, gDay: Int): Triple<Int, Int, Int> {
@@ -233,7 +240,7 @@ object KurdishCalendarHelper {
         val kDate = jdnToKurdish(jdn)
         val pDate = jdnToPersian(jdn)
         val gDate = jdnToGregorian(jdn)
-        val hDate = jdnToHijri(jdn)
+        val hDate = jdnToHijri(jdn + hijriOffsetDays)
         val dow = ((jdn + 2) % 7).toInt() // 0 = Saturday, 1 = Sunday, ..., 6 = Friday
         return FullCalendarDate(kDate, pDate, gDate, hDate, dow, jdn)
     }
