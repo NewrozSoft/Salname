@@ -587,7 +587,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         lat: Double, lng: Double
     ): PrayerTimes {
         val dateString = String.format(Locale.US, "%02d-%02d", month, day) // format MM-DD for muslim db
-        val dbTimes = prayerDbHelper.getPrayerTimesForLocation(lat, lng, dateString)
+        val dbTimes = prayerDbHelper.getPrayerTimesForLocation(lat, lng, dateString, year)
 
         val fajrOffset = prefsManager.prayerFajrOffset
         val dhuhrOffset = prefsManager.prayerDhuhrOffset

@@ -356,7 +356,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                     val cityName = prefs.prayerCityName
                     val dateString = String.format(Locale.US, "%02d-%02d", gMonth, gDay)
                     val dbHelper = PrayerTimesDatabaseHelper.getInstance(context)
-                    val dbTimes = dbHelper.getPrayerTimesForLocation(lat, lng, dateString)
+                    val dbTimes = dbHelper.getPrayerTimesForLocation(lat, lng, dateString, gYear)
 
                     val fajrOffset = prefs.prayerFajrOffset
                     val dhuhrOffset = prefs.prayerDhuhrOffset

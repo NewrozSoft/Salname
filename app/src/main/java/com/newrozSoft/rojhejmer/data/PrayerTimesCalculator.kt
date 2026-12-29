@@ -74,7 +74,11 @@ object PrayerTimesCalculator {
         day: Int,
         latitude: Double,
         longitude: Double,
-        timeZoneOffsetHours: Double = (TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 3600000.0),
+        // The offset of the requested date, not of today, so daylight saving is right.
+        timeZoneOffsetHours: Double = Calendar.getInstance().run {
+            set(year, month - 1, day, 12, 0)
+            TimeZone.getDefault().getOffset(timeInMillis) / 3600000.0
+        },
         method: PrayerCalculationMethod = PrayerCalculationMethod.MWL,
         asrMethod: PrayerAsrMethod = PrayerAsrMethod.SHAFI_STANDARD,
         highLatRule: HighLatitudeRule = HighLatitudeRule.ANGLE_BASED,
