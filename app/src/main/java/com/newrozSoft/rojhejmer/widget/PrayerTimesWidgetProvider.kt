@@ -260,7 +260,6 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             // Dynamic background with rounded golden border (22:66 aspect ratio: 660x220)
             val bgBitmap = createWidgetBackgroundBitmap(660, 220, prefs.widgetTransparency, prefs.widgetColorTheme)
             views.setImageViewBitmap(R.id.widget_prayer_bg, bgBitmap)
-            views.setLong(R.id.widget_prayer_bg, "setTag", System.currentTimeMillis())
 
             val grav = if (prefs.isWidgetCentered) android.view.Gravity.CENTER else (if (lang.isRtl) android.view.Gravity.RIGHT else android.view.Gravity.LEFT)
             views.setInt(R.id.widget_prayer_title, "setGravity", grav)

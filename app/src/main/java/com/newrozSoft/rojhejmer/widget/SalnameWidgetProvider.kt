@@ -268,7 +268,6 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                 // Dynamic Background Image with Transparency (35:64 aspect ratio: 640x350)
                 val bgBitmap = createWidgetBackgroundBitmap(640, 350, prefs.widgetTransparency, prefs.widgetColorTheme)
                 views.setImageViewBitmap(R.id.widget_background_image, bgBitmap)
-                views.setLong(R.id.widget_background_image, "setTag", System.currentTimeMillis())
             }
 
             val grav = if (prefs.isWidgetCentered) android.view.Gravity.CENTER else (if (lang.isRtl) android.view.Gravity.RIGHT else android.view.Gravity.LEFT)
