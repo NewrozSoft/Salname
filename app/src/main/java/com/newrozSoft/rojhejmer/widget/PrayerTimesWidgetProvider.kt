@@ -354,7 +354,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             val nextPrayerName = AppLocalization.getPrayerName(nextInfo.nextPrayer, lang)
             views.setTextViewText(R.id.widget_prayer_timer_name, nextPrayerName)
             saveNextPrayerTarget(context, System.currentTimeMillis() + nextInfo.timeRemainingMillis.coerceAtLeast(0L))
-            if (usesLatinDigits()) {
+            if (USE_SYSTEM_CLOCK || usesLatinDigits()) {
                 views.setViewVisibility(R.id.widget_prayer_timer_countdown, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_prayer_timer_countdown_latin, View.GONE)
                 val countdownBase = SystemClock.elapsedRealtime() + nextInfo.timeRemainingMillis.coerceAtLeast(0L)

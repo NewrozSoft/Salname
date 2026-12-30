@@ -150,7 +150,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            if (!hasWidgets || usesLatinDigits()) {
+            if (!hasWidgets || USE_SYSTEM_CLOCK || usesLatinDigits()) {
                 try {
                     alarmManager.cancel(pendingIntent)
                 } catch (_: Exception) {
@@ -315,7 +315,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_clock_rtl, clockText)
             // TextClock is updated by the system, so it needs no alarm. It follows the
             // device locale, so keep our own TextView where digits are not Latin.
-            val systemClock = usesLatinDigits()
+            val systemClock = USE_SYSTEM_CLOCK || usesLatinDigits()
             for ((textId, clockId) in listOf(
                 R.id.widget_clock_ltr to R.id.widget_textclock_ltr,
                 R.id.widget_clock_rtl to R.id.widget_textclock_rtl

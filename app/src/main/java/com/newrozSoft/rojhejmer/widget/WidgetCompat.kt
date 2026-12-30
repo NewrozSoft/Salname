@@ -25,6 +25,13 @@ internal fun widgetText(text: CharSequence, centered: Boolean): CharSequence {
     }
 }
 
+/**
+ * Let the system draw the clock and countdown on every device, so they need no
+ * per-minute alarm. On Persian/Arabic system languages the digits are then local.
+ * Set to false to force Latin digits (less reliable there).
+ */
+internal const val USE_SYSTEM_CLOCK = true
+
 internal fun usesLatinDigits(): Boolean = try {
     val locale = Resources.getSystem().configuration.locales[0]
     DecimalFormatSymbols.getInstance(locale).zeroDigit == '0'
