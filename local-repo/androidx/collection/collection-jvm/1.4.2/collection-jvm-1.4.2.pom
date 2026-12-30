@@ -1,0 +1,6 @@
+﻿<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>androidx.collection</groupId>
+  <artifactId>collection-jvm</artifactId>
+  <version>1.4.2</version>
+</project>

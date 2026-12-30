@@ -123,7 +123,20 @@ class PreferencesManager(context: Context) {
 
     var language: AppLanguage
         get() {
-            val code = prefs.getString(KEY_LANGUAGE, AppLanguage.SORANI.code) ?: AppLanguage.SORANI.code
+            val code = prefs.getString(KEY_LANGUAGE, null)
+            if (code == null) {
+                val systemLang = try {
+                    android.content.res.Resources.getSystem().configuration.locales[0].language
+                } catch (_: Exception) {
+                    "ckb"
+                }
+                return when (systemLang) {
+                    "fa" -> AppLanguage.PERSIAN
+                    "tr" -> AppLanguage.TURKISH
+                    "kmr", "ku" -> AppLanguage.KURMANJI
+                    else -> AppLanguage.SORANI
+                }
+            }
             return AppLanguage.entries.firstOrNull { it.code == code || (code == "ku" && it == AppLanguage.KURMANJI) } ?: AppLanguage.SORANI
         }
         set(value) {

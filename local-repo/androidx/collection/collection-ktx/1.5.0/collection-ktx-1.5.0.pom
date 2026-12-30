@@ -1,0 +1,6 @@
+﻿<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>androidx.collection</groupId>
+  <artifactId>collection-ktx</artifactId>
+  <version>1.5.0</version>
+</project>

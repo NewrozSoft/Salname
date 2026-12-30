@@ -44,7 +44,7 @@
         <receiver
             android:name=".widget.SalnameWidgetProvider"
             android:exported="true"
-            android:label="Salnameya Kurdî Widget">
+            android:label="@string/widget_salname_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.DATE_CHANGED" />

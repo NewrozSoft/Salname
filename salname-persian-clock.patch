@@ -1,0 +1,53 @@
+diff --git a/app/src/main/java/com/newrozSoft/rojhejmer/widget/PrayerTimesWidgetProvider.kt b/app/src/main/java/com/newrozSoft/rojhejmer/widget/PrayerTimesWidgetProvider.kt
+index d769b9b..61e472f 100644
+--- a/app/src/main/java/com/newrozSoft/rojhejmer/widget/PrayerTimesWidgetProvider.kt
++++ b/app/src/main/java/com/newrozSoft/rojhejmer/widget/PrayerTimesWidgetProvider.kt
+@@ -354,7 +354,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
+             val nextPrayerName = AppLocalization.getPrayerName(nextInfo.nextPrayer, lang)
+             views.setTextViewText(R.id.widget_prayer_timer_name, nextPrayerName)
+             saveNextPrayerTarget(context, System.currentTimeMillis() + nextInfo.timeRemainingMillis.coerceAtLeast(0L))
+-            if (usesLatinDigits()) {
++            if (USE_SYSTEM_CLOCK || usesLatinDigits()) {
+                 views.setViewVisibility(R.id.widget_prayer_timer_countdown, View.VISIBLE)
+                 views.setViewVisibility(R.id.widget_prayer_timer_countdown_latin, View.GONE)
+                 val countdownBase = SystemClock.elapsedRealtime() + nextInfo.timeRemainingMillis.coerceAtLeast(0L)
+diff --git a/app/src/main/java/com/newrozSoft/rojhejmer/widget/SalnameWidgetProvider.kt b/app/src/main/java/com/newrozSoft/rojhejmer/widget/SalnameWidgetProvider.kt
+index 44caf8b..f032cd5 100644
+--- a/app/src/main/java/com/newrozSoft/rojhejmer/widget/SalnameWidgetProvider.kt
++++ b/app/src/main/java/com/newrozSoft/rojhejmer/widget/SalnameWidgetProvider.kt
+@@ -150,7 +150,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
+                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+             )
+ 
+-            if (!hasWidgets || usesLatinDigits()) {
++            if (!hasWidgets || USE_SYSTEM_CLOCK || usesLatinDigits()) {
+                 try {
+                     alarmManager.cancel(pendingIntent)
+                 } catch (_: Exception) {
+@@ -315,7 +315,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
+             views.setTextViewText(R.id.widget_clock_rtl, clockText)
+             // TextClock is updated by the system, so it needs no alarm. It follows the
+             // device locale, so keep our own TextView where digits are not Latin.
+-            val systemClock = usesLatinDigits()
++            val systemClock = USE_SYSTEM_CLOCK || usesLatinDigits()
+             for ((textId, clockId) in listOf(
+                 R.id.widget_clock_ltr to R.id.widget_textclock_ltr,
+                 R.id.widget_clock_rtl to R.id.widget_textclock_rtl
+diff --git a/app/src/main/java/com/newrozSoft/rojhejmer/widget/WidgetCompat.kt b/app/src/main/java/com/newrozSoft/rojhejmer/widget/WidgetCompat.kt
+index 9bffedc..6ff5391 100644
+--- a/app/src/main/java/com/newrozSoft/rojhejmer/widget/WidgetCompat.kt
++++ b/app/src/main/java/com/newrozSoft/rojhejmer/widget/WidgetCompat.kt
+@@ -25,6 +25,13 @@ internal fun widgetText(text: CharSequence, centered: Boolean): CharSequence {
+     }
+ }
+ 
++/**
++ * Let the system draw the clock and countdown on every device, so they need no
++ * per-minute alarm. On Persian/Arabic system languages the digits are then local.
++ * Set to false to force Latin digits (less reliable there).
++ */
++internal const val USE_SYSTEM_CLOCK = true
++
+ internal fun usesLatinDigits(): Boolean = try {
+     val locale = Resources.getSystem().configuration.locales[0]
+     DecimalFormatSymbols.getInstance(locale).zeroDigit == '0'
