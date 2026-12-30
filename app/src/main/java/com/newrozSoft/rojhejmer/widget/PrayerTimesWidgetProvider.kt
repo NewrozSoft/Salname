@@ -105,15 +105,6 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         private const val WIDGET_STATE_PREFS = "salname_prayer_widget_state"
         private const val KEY_NEXT_PRAYER_TARGET_MS = "next_prayer_target_ms"
 
-        private fun usesLatinDigits(): Boolean {
-            return try {
-                val systemLocale = Resources.getSystem().configuration.locales[0]
-                DecimalFormatSymbols.getInstance(systemLocale).zeroDigit == '0'
-            } catch (_: Exception) {
-                true
-            }
-        }
-
         private fun saveNextPrayerTarget(context: Context, targetMs: Long) {
             try {
                 context.applicationContext
@@ -126,16 +117,8 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         }
 
         private fun formatCountdownText(remainingMillis: Long): String {
-            val totalSeconds = remainingMillis.coerceAtLeast(0L) / 1000L
-            val hours = totalSeconds / 3600L
-            val minutes = (totalSeconds % 3600L) / 60L
-            val seconds = totalSeconds % 60L
-            val timeText = if (hours > 0L) {
-                String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
-            } else {
-                String.format(Locale.US, "%02d:%02d", minutes, seconds)
-            }
-            return "⏳ $timeText"
+            val totalMinutes = (remainingMillis.coerceAtLeast(0L) + 59_999L) / 60_000L
+            return String.format(Locale.US, "⏳ %02d:%02d", totalMinutes / 60L, totalMinutes % 60L)
         }
 
         /**
@@ -182,49 +165,10 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val appWidgetManager = AppWidgetManager.getInstance(appContext)
-            val hasPrayerWidgets = appWidgetManager.getAppWidgetIds(
-                ComponentName(appContext, PrayerTimesWidgetProvider::class.java)
-            ).isNotEmpty()
-
-            if (!hasPrayerWidgets || usesLatinDigits()) {
-                try {
-                    alarmManager.cancel(pendingIntent)
-                } catch (_: Exception) {
-                }
-                return
-            }
-
-            val nextSecond = ((System.currentTimeMillis() / 1000L) + 1L) * 1000L + 60L
-            try {
-                val canUseExact = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                    alarmManager.canScheduleExactAlarms()
-                } else {
-                    true
-                }
-                if (canUseExact) {
-                    alarmManager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC,
-                        nextSecond,
-                        pendingIntent
-                    )
-                } else {
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC,
-                        nextSecond,
-                        pendingIntent
-                    )
-                }
-            } catch (_: Exception) {
-                try {
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC,
-                        nextSecond,
-                        pendingIntent
-                    )
-                } catch (_: Exception) {
-                }
-            }
+            // A per-second alarm is throttled by Android and drains the app's alarm
+            // quota. The countdown now follows the minute clock tick; this only
+            // cancels an alarm left over from an older version.
+            alarmManager.cancel(pendingIntent)
         }
 
         fun updateAllWidgets(context: Context) {
@@ -262,9 +206,9 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             views.setImageViewBitmap(R.id.widget_prayer_bg, bgBitmap)
 
             val grav = if (prefs.isWidgetCentered) android.view.Gravity.CENTER else (if (lang.isRtl) android.view.Gravity.RIGHT else android.view.Gravity.LEFT)
-            views.setInt(R.id.widget_prayer_title, "setGravity", grav)
-            views.setInt(R.id.widget_prayer_date, "setGravity", grav)
-            views.setInt(R.id.widget_prayer_city, "setGravity", grav)
+            views.setTextGravity(R.id.widget_prayer_title, grav)
+            views.setTextGravity(R.id.widget_prayer_date, grav)
+            views.setTextGravity(R.id.widget_prayer_city, grav)
 
             // Top Bar
             val titleText = AppLocalization.getPrayerTimesTitle(lang)

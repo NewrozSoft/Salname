@@ -150,7 +150,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            if (!hasWidgets) {
+            if (!hasWidgets || usesLatinDigits()) {
                 try {
                     alarmManager.cancel(pendingIntent)
                 } catch (_: Exception) {
@@ -278,13 +278,13 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.widget_clock_container_rtl, "setGravity", rtlGrav)
             views.setInt(R.id.widget_day_header_row_ltr, "setGravity", ltrGrav)
             views.setInt(R.id.widget_day_header_row_rtl, "setGravity", rtlGrav)
-            views.setInt(R.id.widget_kurdish_date, "setGravity", grav)
-            views.setInt(R.id.widget_secondary_dates, "setGravity", grav)
-            views.setInt(R.id.widget_event_text, "setGravity", grav)
-            views.setInt(R.id.widget_salname_prayer_city, "setGravity", grav)
+            views.setTextGravity(R.id.widget_kurdish_date, grav)
+            views.setTextGravity(R.id.widget_secondary_dates, grav)
+            views.setTextGravity(R.id.widget_event_text, grav)
+            views.setTextGravity(R.id.widget_salname_prayer_city, grav)
 
-            views.setTextViewText(R.id.widget_kurdish_date, mainDateText)
-            views.setTextViewText(R.id.widget_secondary_dates, secondaryText)
+            views.setTextViewText(R.id.widget_kurdish_date, widgetText(mainDateText, prefs.isWidgetCentered))
+            views.setTextViewText(R.id.widget_secondary_dates, widgetText(secondaryText, prefs.isWidgetCentered))
 
             // Header row switching for RTL (Sorani / Persian) vs LTR (Kurmanji / Turkish)
             val textScale = prefs.widgetTextSize.scale
@@ -313,6 +313,17 @@ class SalnameWidgetProvider : AppWidgetProvider() {
             )
             views.setTextViewText(R.id.widget_clock_ltr, clockText)
             views.setTextViewText(R.id.widget_clock_rtl, clockText)
+            // TextClock is updated by the system, so it needs no alarm. It follows the
+            // device locale, so keep our own TextView where digits are not Latin.
+            val systemClock = usesLatinDigits()
+            for ((textId, clockId) in listOf(
+                R.id.widget_clock_ltr to R.id.widget_textclock_ltr,
+                R.id.widget_clock_rtl to R.id.widget_textclock_rtl
+            )) {
+                views.setViewVisibility(textId, if (systemClock) View.GONE else View.VISIBLE)
+                views.setViewVisibility(clockId, if (systemClock) View.VISIBLE else View.GONE)
+                views.setTextViewTextSize(clockId, TypedValue.COMPLEX_UNIT_SP, 30f * textScale)
+            }
             if (prefs.isWidgetShowClock) {
                 if (lang.isRtl) {
                     views.setViewVisibility(R.id.widget_clock_container_rtl, View.VISIBLE)
@@ -339,7 +350,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                     gDay = gDay
                 )
                 if (eventTitle != null) {
-                    views.setTextViewText(R.id.widget_event_text, "🎉 $eventTitle")
+                    views.setTextViewText(R.id.widget_event_text, widgetText("🎉 $eventTitle", prefs.isWidgetCentered))
                     views.setViewVisibility(R.id.widget_event_text, View.VISIBLE)
                 } else {
                     views.setViewVisibility(R.id.widget_event_text, View.GONE)
@@ -399,7 +410,7 @@ class SalnameWidgetProvider : AppWidgetProvider() {
                         )
                     }
 
-                    views.setTextViewText(R.id.widget_salname_prayer_city, "📍 $cityName")
+                    views.setTextViewText(R.id.widget_salname_prayer_city, widgetText("📍 $cityName", prefs.isWidgetCentered))
 
                     views.setTextViewText(R.id.widget_salname_pname_fajr, AppLocalization.getPrayerName(PrayerType.FAJR, lang))
                     views.setTextViewText(R.id.widget_salname_ptime_fajr, pTimes.fajr)

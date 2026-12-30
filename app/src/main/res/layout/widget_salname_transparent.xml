@@ -41,6 +41,23 @@
                 android:shadowDx="1.5"
                 android:shadowDy="2.5"
                 android:shadowRadius="5" />
+
+            <TextClock
+                android:id="@+id/widget_textclock_ltr"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:visibility="gone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="left"
+                android:textColor="#FFD700"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace"
+                android:shadowColor="#D0000000"
+                android:shadowDx="1.5"
+                android:shadowDy="2.5"
+                android:shadowRadius="5" />
         </LinearLayout>
 
         <!-- RTL Digital Clock (Sorani / Persian): Right-aligned -->
@@ -55,6 +72,23 @@
 
             <TextView
                 android:id="@+id/widget_clock_rtl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="right"
+                android:textColor="#FFD700"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace"
+                android:shadowColor="#D0000000"
+                android:shadowDx="1.5"
+                android:shadowDy="2.5"
+                android:shadowRadius="5" />
+
+            <TextClock
+                android:id="@+id/widget_textclock_rtl"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="right"
